@@ -5,7 +5,7 @@ const DESIGNS = [[3, 'M Digital'], [5, 'My car'], [1, 'Drive'], [0, 'Miami'], [2
 const LAST = 47;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ctx = $('screen').getContext('2d');
-let design = 3, at = 0, held = false, auto = 0, shown = '', raf = 0, then = 0, booting = false;
+let design = 3, at = 0, held = false, auto = 0, shown = '', raf = 0, then = 0, booting = false, old = null, since = 0;
 
 function picture(src) {
   const im = new Image();
@@ -15,13 +15,24 @@ function picture(src) {
 }
 const steps = {};
 const step = (d, i) => (steps[d] ??= [])[i] ??= picture(`img/${d}/${String(i).padStart(2, '0')}.webp`);
+const smooth = f => { f = Math.min(1, Math.max(0, f)); return f * f * (3 - 2 * f); };
 const ready = im => im.complete && im.naturalWidth > 0;
 
 function draw() {
   const i = Math.round(at), key = `${design}/${i}`, im = step(design, i);
-  if (key === shown || booting) return;
-  if (ready(im)) { ctx.drawImage(im, 0, 0); shown = key; light(i); }
+  if (booting || key === shown && !old) return;
+  if (ready(im)) { ctx.drawImage(im, 0, 0); shown = key; light(i); if (old) wipe(); }
   else im.ok.then(ok => { if (ok && design + '/' + Math.round(at) === key) draw(); });
+}
+// A new design comes in over the old one from the left.
+function wipe() {
+  since ||= performance.now();
+  const f = smooth((performance.now() - since) / 520), x = Math.round(800 * f);
+  if (f >= 1) { old = null; return; }
+  ctx.drawImage(old, x, 0, 800 - x, 480, x, 0, 800 - x, 480);
+  ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--mark');
+  ctx.fillRect(x - 3, 0, 4, 480);
+  requestAnimationFrame(draw);
 }
 // The trim in front of the screen takes its light: brighter with the revs, red at the shift point.
 function light(i) {
@@ -29,22 +40,27 @@ function light(i) {
   $('stage').style.setProperty('--power', i >= 44 ? 1 : .45 + i / 110);
 }
 
-// Lays the canvas on the screen in the picture: where its corners lie comes from tools/site_render.py.
+// Lays a picture of 800 x 480 on the screen in a photo: where its corners lie comes from tools/site_render.py.
 const CORNERS = {
-  wide: [[.44631, .39103], [.75085, .30952], [.79783, .62813], [.4889, .73433]],
-  tall: [[.1894, .59276], [.5813, .54728], [.64231, .7137], [.24585, .77207]],
+  wide: [[0.5355, 0.33006], [0.79744, 0.1634], [0.8617, 0.46658], [0.6246, 0.75338]],
+  tall: [[0.27433, 0.53673], [0.67991, 0.43222], [0.7794, 0.62234], [0.41229, 0.8022]],
+  near: [[0.35529, 0.48116], [0.63562, 0.42001], [0.67319, 0.59868], [0.39065, 0.67176]],
+  far: [[0.40282, 0.57991], [0.55233, 0.51468], [0.57237, 0.70526], [0.42168, 0.78321]],
 };
-function lay() {
-  const { clientWidth: w, clientHeight: h } = $('stage');
-  const [a, b, c, d] = CORNERS[matchMedia('(max-width: 36rem)').matches ? 'tall' : 'wide'].map(([x, y]) => [x * w, y * h]);
+function lay(el, box, corners) {
+  const { clientWidth: w, clientHeight: h } = box;
+  const [a, b, c, d] = corners.map(([x, y]) => [x * w, y * h]);
   const [dx1, dx2, dx3] = [b[0] - c[0], d[0] - c[0], a[0] - b[0] + c[0] - d[0]];
   const [dy1, dy2, dy3] = [b[1] - c[1], d[1] - c[1], a[1] - b[1] + c[1] - d[1]];
   const n = dx1 * dy2 - dx2 * dy1, g = (dx3 * dy2 - dx2 * dy3) / n, k = (dx1 * dy3 - dx3 * dy1) / n;
   const m = [[b[0] - a[0] + g * b[0], b[1] - a[1] + g * b[1], g], [d[0] - a[0] + k * d[0], d[1] - a[1] + k * d[1], k]];
   const [x, y] = [m[0].map(v => v / 800), m[1].map(v => v / 480)];
-  $('screen').style.transform = `matrix3d(${x[0]},${x[1]},0,${x[2]},${y[0]},${y[1]},0,${y[2]},0,0,1,0,${a[0]},${a[1]},0,1)`;
+  el.style.transform = `matrix3d(${x[0]},${x[1]},0,${x[2]},${y[0]},${y[1]},0,${y[2]},0,0,1,0,${a[0]},${a[1]},0,1)`;
 }
-new ResizeObserver(lay).observe($('stage'));
+const small = matchMedia('(max-width: 36rem)');
+for (const [el, box, corners] of [['screen', 'stage', () => small.matches ? CORNERS.tall : CORNERS.wide], ['face', 'near', () => CORNERS.near], ['lamp', 'far', () => CORNERS.far]]) {
+  new ResizeObserver(() => lay($(el), $(box), corners())).observe($(box));
+}
 
 async function load(d) {  // the one on the screen first, then the rest of the pull
   await step(d, Math.round(at)).ok;
@@ -73,15 +89,17 @@ async function boot() {
   cancelAnimationFrame(raf);
   raf = at = 0;
   const [colours, dial, needle] = ['colours', 'dial', 'needle'].map(n => picture(`img/boot/${n}.webp`));
+  $('stage').classList.add('asleep');  // the car is dark, and the logo lights it
   const all = await Promise.all([colours.ok, dial.ok, needle.ok]);
-  if (!all.every(Boolean) || held) { booting = false; shown = ''; draw(); return; }
-  const ramp = (e, a, b) => { const f = Math.min(1, Math.max(0, (e - a) / (b - a))); return f * f * (3 - 2 * f); };
+  if (!all.every(Boolean) || held) { booting = false; $('stage').classList.remove('asleep'); shown = ''; draw(); return; }
+  const ramp = (e, a, b) => smooth((e - a) / (b - a));
   const start = performance.now();
   light(0);
   await new Promise(done => {
     const frame = now => {
       const e = now - start;
       if (e > 3900 || held) return done();
+      $('stage').style.setProperty('--power', (.35 * ramp(e, 0, 650) + .65 * ramp(e, 650, 2000)).toFixed(3));
       ctx.fillStyle = '#000';
       ctx.fillRect(0, 0, 800, 480);
       ctx.globalAlpha = ramp(e, 0, 650);
@@ -106,6 +124,7 @@ async function boot() {
   });
   ctx.globalAlpha = 1;
   booting = false;
+  $('stage').classList.remove('asleep');
   shown = '';
   draw();
   if (!held) auto = performance.now() + 3600;  // one short pull by itself, then it is yours
@@ -127,6 +146,11 @@ pedal.addEventListener('keyup', () => press(false));
 pedal.addEventListener('contextmenu', e => e.preventDefault());
 
 function choose(d) {
+  if (!calm && !booting && shown && d !== design) {
+    old = Object.assign(document.createElement('canvas'), { width: 800, height: 480 });
+    old.getContext('2d').drawImage($('screen'), 0, 0);
+    since = 0;
+  }
   design = d;
   document.body.dataset.design = d;
   for (const b of $('designs').children) b.setAttribute('aria-pressed', b.value === String(d));
@@ -154,22 +178,36 @@ const seen = new IntersectionObserver(es => { for (const e of es) if (e.isInters
 asks.forEach(li => seen.observe(li));
 ask(0);
 
-// The fitting: 72 pictures, turned by the scroll.
-const TOUR = 72, tour = $('tour').getContext('2d'), frames = [], stops = [0, .42, .76];
-let turned = -1;
-function turn() {
-  const box = document.querySelector('.fitting').getBoundingClientRect(), f = Math.min(1, Math.max(0, -box.top / (box.height - innerHeight)));
+// What the scroll turns: the fitting, 72 pictures that end in a photo, and the evening that comes. It follows a little behind, so that it runs evenly.
+const TOUR = 72, tour = $('tour').getContext('2d'), frames = [], stops = [0, .38, .7], END = .88;
+const parts = ['.fitting', '.dark'].map(s => ({ box: document.querySelector(s), now: 0 }));
+let turned = -1, turning = 0;
+function follow() {
+  turning = 0;
+  let still = true;
+  for (const p of parts) {
+    const { top, height } = p.box.getBoundingClientRect(), want = Math.min(1, Math.max(0, -top / (height - innerHeight)));
+    p.now = calm || Math.abs(want - p.now) < .0008 ? want : p.now + (want - p.now) * .16;
+    still &&= p.now === want;
+  }
+  turn(parts[0].now);
+  if (!calm) parts[1].box.style.setProperty('--late', smooth((parts[1].now - .12) / .6).toFixed(3));
+  if (!still) again();
+}
+const again = () => { turning ||= requestAnimationFrame(follow); };
+function turn(f) {
   const k = stops.findLastIndex(s => f >= s);
   [...$('steps').children].forEach((li, i) => li.classList.toggle('on', i === k));
-  let i = Math.round(f * (TOUR - 1));
+  let i = Math.round(Math.min(1, f / END) * (TOUR - 1));
   while (i > 0 && !(frames[i] && ready(frames[i]))) i--;
   if (i !== turned && frames[i] && ready(frames[i])) { tour.drawImage(frames[i], 0, 0); turned = i; }
+  $('real').style.opacity = smooth((f - END) / (1 - END) * 1.25);
 }
-addEventListener('scroll', () => requestAnimationFrame(turn), { passive: true });
+addEventListener('scroll', again, { passive: true });
 new IntersectionObserver(([e], me) => {
   if (!e.isIntersecting) return;
   me.disconnect();
-  for (let i = 0; i < TOUR; i++) (frames[i] = picture(`img/tour/${String(i).padStart(2, '0')}.webp`)).ok.then(turn);
+  for (let i = 0; i < TOUR; i++) (frames[i] = picture(`img/tour/${String(i).padStart(2, '0')}.webp`)).ok.then(again);
 }, { rootMargin: '200% 0px' }).observe(document.querySelector('.fitting'));
 
 // Model -> the engines it came with -> what each one tells (the table in the README).
@@ -190,6 +228,15 @@ const ENGINES = [
   ['S65', 'M3', 'V8', 'Oil, Torque, Air flow, Fuel use, Lambda, Ignition timing', 8300],
 ];
 const MODELS = ['316d', '318d', '320d', '325d', '330d', '335d', '316i', '318i', '320i', '320si', '323i', '325i', '328i', '330i', '335i', '335is', 'M3'];
+// The Norwegian page (no.html) shares this file.
+const NO = document.documentElement.lang === 'no' && {
+  'Oil': 'Olje', 'Water': 'Vann', 'Battery': 'Batteri', 'Intake air': 'Innsugsluft', 'Boost and target': 'Ladetrykk og ønsket trykk',
+  'Rail pressure and target': 'Railtrykk og ønsket trykk', 'Rail pressure': 'Railtrykk', 'Torque': 'Dreiemoment', 'Exhaust temperature': 'Eksostemperatur',
+  'Soot': 'Sot', 'Four injectors': 'Fire dyser', 'Six injectors': 'Seks dyser', 'Air flow': 'Luftmengde', 'Fuel use': 'Forbruk', 'Lambda': 'Lambda',
+  'Ignition timing': 'Tenning', 'to 2007': 'til 2007', 'from 2007': 'fra 2007', 'from 2008': 'fra 2008', 'from 2010': 'fra 2010', 'to 2011': 'til 2011',
+  'to 2013': 'til 2013', 'six cylinders': 'seks sylindre', 'also the N51': 'også N51', 'V8': 'V8',
+};
+const say = t => { if (NO && !NO[t]) console.error('no Norwegian for', t); return NO ? NO[t] ?? t : t; };
 const button = (text, act) => Object.assign(document.createElement('button'), { type: 'button', textContent: text, onclick: act });
 const press1 = (group, b) => { for (const c of group.children) c.setAttribute('aria-pressed', c === b); };
 
@@ -197,21 +244,21 @@ function engine(e, model) {
   const [name, , when, shows, red] = e;
   press1($('tabs'), [...$('tabs').children].find(b => b.value === name));
   $('engine-pic').src = `img/engine/${name}.webp`;
-  $('engine-pic').alt = `The Engine page as the ${name} shows it`;
-  $('engine-name').textContent = `${model}, red line at ${red}`;
-  $('engine-shows').replaceChildren(...[...shows.split(', '), 'Water', 'Intake air', 'Battery'].map(t => Object.assign(document.createElement('li'), { textContent: t })));
-  $('engine-proof').textContent = "The readings follow BMW's own diagnostic files.";
+  $('engine-pic').alt = NO ? `Motorsiden slik ${name} viser den` : `The Engine page as the ${name} shows it`;
+  $('engine-name').textContent = NO ? `${model}, rødt felt fra ${red}` : `${model}, red line at ${red}`;
+  $('engine-shows').replaceChildren(...[...shows.split(', '), 'Water', 'Intake air', 'Battery'].map(t => Object.assign(document.createElement('li'), { textContent: say(t) })));
+  $('engine-proof').textContent = NO ? 'Avlesningene følger BMWs egne diagnosefiler.' : "The readings follow BMW's own diagnostic files.";
 }
 function model(m) {
   press1($('models'), [...$('models').children].find(b => b.textContent === m));
   const fit = ENGINES.filter(e => e[1].split(' ').includes(m));
-  $('tabs').replaceChildren(...fit.map(e => Object.assign(button(`${e[0]}, ${e[2]}`, () => engine(e, m)), { value: e[0] })));
+  $('tabs').replaceChildren(...fit.map(e => Object.assign(button(`${e[0]}, ${say(e[2])}`, () => engine(e, m)), { value: e[0] })));
   engine(fit[fit.length - 1], m);
 }
 for (const m of MODELS) $('models').append(button(m, () => model(m)));
 model('320d');
 
 $('start').onclick = boot;  // asked for, so it plays with reduced motion too
-if (calm) at = 26;
+if (calm) { at = 26; $('stage').classList.remove('asleep'); }
 choose(3);
 if (!calm) boot();

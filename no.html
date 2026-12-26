@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RR Gauge, touchmåleren til BMW 3-serie E90 til E93 og M3</title>
+<meta name="description" content="Ladetrykk, temperaturer, gir og feilkoder på en touchskjerm på 4,3 tommer, felt inn i midtkonsollen på E9x-en din. Prøv den i nettleseren.">
+<meta name="theme-color" content="#07090c">
+<meta property="og:title" content="RR Gauge: målerne E9x-en din mangler">
+<meta property="og:description" content="Ladetrykk, temperaturer, gir og feilkoder på en touchskjerm på 4,3 tommer, felt inn i midtkonsollen.">
+<meta property="og:image" content="https://catorendal-a11y.github.io/rr-gauge-site/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="en" href="https://catorendal-a11y.github.io/rr-gauge-site/">
+<link rel="icon" href="img/icon.png">
+<link rel="preload" href="fonts/BarlowCondensed-SemiBold.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="style.css?v=2270dfb1">
+</head>
+<body data-design="3">
+<header>
+  <a class="name" href="#top">RR Gauge</a>
+  <nav aria-label="På denne siden">
+    <a href="#shows">Hva den viser</a>
+    <a href="#fitting">Montering</a>
+    <a href="#car">Bilen din</a>
+    <a href="#studio">Studio</a>
+    <a href="#adapters">Adaptere</a>
+    <a class="lang" href="./" hreflang="en" lang="en">English</a>
+    <a class="buy" href="#buy">Bestilling</a>
+  </nav>
+</header>
+
+<main id="top">
+<section class="hero" aria-labelledby="title">
+  <div class="stage asleep" id="stage">
+    <picture><source media="(max-width: 36rem)" srcset="img/hero_m_night.webp"><img src="img/hero_night.webp" width="2400" height="1350" alt=""></picture>
+    <picture class="day"><source media="(max-width: 36rem)" srcset="img/hero_m.webp"><img src="img/hero.webp" width="2400" height="1350" alt="RR Gauge: en touchskjerm i midtkonsollen på en BMW, foran girspaken" fetchpriority="high"></picture>
+    <div class="glow" aria-hidden="true"></div>
+    <canvas id="screen" width="800" height="480" role="img" aria-label="Skjermen på måleren i gang: fart, gir, turtall, temperaturer og ladetrykk"></canvas>
+  </div>
+  <div class="pitch">
+    <h1 id="title">Målerne <span class="whole">E9x-en din</span> mangler.</h1>
+    <p>Ladetrykk, temperaturer, gir og feilkoder på én touchskjerm på 4,3 tommer, felt inn i midtkonsollen. For BMW 3-serie E90 til E93 og M3.</p>
+    <div class="controls">
+      <button id="pedal" type="button">Hold inne for gass</button>
+      <button id="start" type="button">Start på nytt</button>
+    </div>
+  </div>
+  <div class="designs">
+    <p id="designs-title">Seks design, bytt med ett trykk</p>
+    <div id="designs" role="group" aria-labelledby="designs-title"></div>
+  </div>
+</section>
+
+<section class="shows" id="shows" aria-label="Hva den viser">
+  <div class="bench">
+    <div class="near" id="near">
+      <img src="img/bench.webp" width="1600" height="1600" loading="lazy" alt="">
+      <div class="glow" aria-hidden="true"></div>
+      <div class="face" id="face"></div>
+    </div>
+  </div>
+  <ol class="asks" id="asks">
+    <li data-shot="temp"><h2>Varm nok til å kjøre hardt?</h2><p>Ingen E9x viser vanntemperaturen i dashbordet. Her ser du den ved siden av oljen, og måleren sier fra når motoren er klar.</p></li>
+    <li data-shot="boost"><h2>Leverer turboen?</h2><p>Ladetrykket du har, ved siden av det motoren ber om. En lekkasje eller en slapp aktuator vises som avstanden mellom dem.</p></li>
+    <li data-shot="faults"><h2>Hva betyr varsellampen?</h2><p>Feil fra ti styreenheter, forklart på enkel engelsk: motor, girkasse, bremser, airbag og flere. Se hvilke som er der nå, og hvilke som bare er lagret. Så kan du slette dem.</p></li>
+    <li data-shot="injectors"><h2>Hvilken dyse er på vei ut?</h2><p>På diesel ser du hvor mye motoren korrigerer hver sylinder, som snitt over 30 sekunder på varm tomgang. Måleren sier om det er bra eller ikke.</p></li>
+    <li data-shot="compare"><h2>Hjalp den nye delen?</h2><p>Måleren logger kjøreturene dine. Legg to turer over hverandre, før og etter, og sammenlign effekt, dreiemoment, ladetrykk og mer.</p></li>
+    <li data-shot="start"><h2>Hvor rask er den egentlig?</h2><p>Tre gule lys, så grønt. Du får tiden til 100 og reaksjonstiden. Bare på lukket bane.</p></li>
+  </ol>
+</section>
+
+<section class="fitting" id="fitting" aria-label="Montering">
+  <div class="pin">
+    <canvas id="tour" width="1600" height="900" role="img" aria-label="Konsollisten senkes ned over holderen, som så sitter i den med 12 V-uttaket ved siden av skjermen"></canvas>
+    <img id="real" src="img/fitted.webp" width="1600" height="900" loading="lazy" alt="Måleren i konsollen på bilen, sett fra siden">
+    <ol id="steps">
+      <li><h2>Den tar plassen til skuffen.</h2><p>Holderen sitter foran girspaken, i de fire skruehullene bilen allerede har. Ingen boring, ikke noe lim.</p></li>
+      <li><h2>Du beholder 12 V-uttaket.</h2><p>Det flyttes inn ved siden av skjermen. Har bilen din aldri hatt et, er brettet helt i stedet.</p></li>
+      <li><h2>Så ser det ut som den alltid har vært der.</h2><p>Matt svart og senket i listen, som skuffen før den. Skjermen er vinklet så du leser den med et raskt blikk.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="made-of" aria-labelledby="made-title">
+  <img src="img/surface.webp" width="1600" height="1100" loading="lazy" alt="Hjørnet på holderen tett på: glatt, matt svart og senket i den sølvgrå listen">
+  <div>
+    <h2 id="made-title">Laget for en varm bil.</h2>
+    <p>Holderen er SLA-printet i høytemperatur-resin, som er oppgitt til å tåle 101 °C. Vanlig resin, PLA og PETG blir for mykt i en bil som står i sola. Til slutt lakkeres den matt svart, som plasten rundt.</p>
+  </div>
+</section>
+
+<section class="pair" aria-labelledby="pair-title">
+  <div class="inner">
+    <h2 id="pair-title">Med eller uten 12 V-uttak.</h2>
+    <p>Ikke alle biler har det, så holderen kommer i to utgaver. Skjermen sitter på samme sted i begge.</p>
+    <div class="two">
+      <figure><img src="img/pair_socket.webp" width="1200" height="825" loading="lazy" alt="Holderen med 12 V-uttaket i brettet ved siden av skjermen"><figcaption><strong>Med uttak.</strong> Originaluttaket ditt flyttes over.</figcaption></figure>
+      <figure><img src="img/pair_plain.webp" width="1200" height="825" loading="lazy" alt="Holderen med et flatt, helt brett ved siden av skjermen"><figcaption><strong>Uten uttak.</strong> Et flatt brett til småting.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="dark" aria-labelledby="night-title">
+  <div class="dusk">
+    <div class="far" id="far">
+      <img src="img/dash.webp" width="2400" height="1200" loading="lazy" alt="">
+      <img class="late" src="img/dash_night.webp" width="2400" height="1200" loading="lazy" alt="Måleren i dashbordet om natten: radioen, klimapanelet og måleren lyser i samme oransje">
+      <div class="face" id="lamp" aria-hidden="true"><img src="img/3/26.webp" width="800" height="480" loading="lazy" alt=""><img class="late" src="img/4/26.webp" width="800" height="480" loading="lazy" alt=""></div>
+    </div>
+  <div class="words">
+    <h2 id="night-title">Oransje når det er mørkt, som resten av bilen.</h2>
+    <p>Designet Night viser fart, gir og én linje for motoren. Er noe galt, sier den fra. Resten er svart, og en lyssensor demper skjermen av seg selv.</p>
+  </div>
+  </div>
+</section>
+
+<section class="car" id="car" aria-labelledby="car-title">
+  <div class="inner">
+    <h2 id="car-title">Hva kjører du?</h2>
+    <p class="lead">Skalaer, rødt felt, varsler og feiltekster følger motoren. Du velger den ved første start, og måleren sjekker svaret mot bilen.</p>
+    <div class="models" id="models" role="group" aria-label="Modell"></div>
+    <div class="answer" aria-live="polite">
+      <img id="engine-pic" src="img/engine/N47.webp" width="800" height="480" alt="">
+      <div>
+        <h3 id="engine-name"></h3>
+        <div class="tabs" id="tabs" role="group" aria-label="Motor"></div>
+        <p>Den viser</p>
+        <ul id="engine-shows"></ul>
+        <p id="engine-proof" class="proof"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="studio" id="studio" aria-labelledby="studio-title">
+  <div class="inner">
+    <div class="phone"><img src="img/studio.webp" width="469" height="950" loading="lazy" alt="Studio på en telefon: velger hva en ring på siden skal vise"></div>
+    <div>
+      <h2 id="studio-title">Gjør den til din, fra telefonen.</h2>
+      <p>Skann koden på måleren, så åpner Studio seg i nettleseren. Ingen app, ingen konto, ikke noe internett. Sett ringer, søyler, nåler og grafer der du vil ha dem, med ditt eget bilde bak, og se dem på måleren rett etterpå.</p>
+      <p>Alt dette er laget i Studio:</p>
+      <div class="made"><img src="img/night/0.webp" width="600" height="360" loading="lazy" alt="Fart, gir og ladetrykk over lysstriper på våt vei"><img src="img/night/1.webp" width="600" height="360" loading="lazy" alt="Ladetrykk som ring med historikk"><img src="img/night/2.webp" width="600" height="360" loading="lazy" alt="Effekt og dreiemoment som to halve ringer"><img src="img/night/3.webp" width="600" height="360" loading="lazy" alt="Tur, forbruk og temperaturer"></div>
+    </div>
+  </div>
+</section>
+
+<section class="adapters" id="adapters" aria-labelledby="adapters-title">
+  <div class="inner">
+    <div>
+      <h2 id="adapters-title">Hvilken <span class="whole">OBD-adapter?</span></h2>
+      <p>Måleren snakker med bilen gjennom en liten adapter i OBD-kontakten. Den må ha Bluetooth Low Energy og støtte BMW-adressering. Måleren finner den selv og husker den.</p>
+      <p>Bil fra 2007? Velg OBDLink CX. BimmerCode oppgir vLinker BM+, Veepeak og NexLink for biler fra 2008.</p>
+    </div>
+    <div>
+      <h3>Vårt valg</h3>
+      <dl class="best">
+        <div><dt>vLinker BM+</dt><dd>Den vi kjører med selv, i en 320d fra 2008</dd></div>
+      </dl>
+      <h3>Også riktig type</h3>
+      <dl>
+        <div><dt>OBDLink CX</dt><dd>Bluetooth Low Energy</dd></div>
+        <div><dt>Veepeak OBDCheck BLE, BLE+</dt><dd>Bluetooth Low Energy</dd></div>
+        <div><dt>vLinker MC+</dt><dd>Sjekk at den har Bluetooth LE (BLE)</dd></div>
+        <div><dt>UniCarScan UCSI-2100</dt><dd>Sjekk at den har Bluetooth LE (BLE)</dd></div>
+        <div><dt>NEXAS NexLink</dt><dd>Sjekk at den har Bluetooth LE (BLE)</dd></div>
+      </dl>
+      <h3>Passer ikke til måleren</h3>
+      <dl class="no">
+        <div><dt>OBDLink LX, MX, MX+</dt><dd>Eldre type Bluetooth</dd></div>
+        <div><dt>vLinker BM, MC</dt><dd>Velg dem med pluss</dd></div>
+        <div><dt>Wi-Fi-adaptere</dt><dd>Måleren trenger Bluetooth</dd></div>
+        <div><dt>Kabler, ENET</dt><dd>Måleren trenger Bluetooth</dd></div>
+        <div><dt>Billige ELM327-kopier</dt><dd>Standard OBD-II-verdier i beste fall, ingen BMW-verdier eller BMW-feil</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="facts" aria-labelledby="facts-title">
+  <div class="inner">
+    <div>
+      <h2 id="facts-title">Detaljene</h2>
+      <dl>
+        <div><dt>Skjerm</dt><dd>IPS-touchskjerm på 4,3 tommer, 800 × 480</dd></div>
+        <div><dt>Passer</dt><dd>E90, E91, E92, E93 og M3</dd></div>
+        <div><dt>Holder</dt><dd>Med eller uten plass til <span class="whole">12 V-uttaket</span></dd></div>
+        <div><dt>Materiale</dt><dd>Høytemperatur-resin (SLA), lakkert matt svart</dd></div>
+        <div><dt>Årsmodell</dt><dd>Mars 2007 eller nyere. Eldre biler gir bare standard OBD-II-verdier.</dd></div>
+        <div><dt>Kobles til med</dt><dd>Bluetooth Low Energy, til en adapter i OBD-kontakten i bilen</dd></div>
+        <div><dt>Adapter</dt><dd>vLinker BM+, eller en annen fra <a href="#adapters">lista</a></dd></div>
+        <div><dt>Enheter</dt><dd>km/t, °C og bar</dd></div>
+        <div><dt>Språk</dt><dd>Menyene på måleren er på engelsk</dd></div>
+      </dl>
+    </div>
+    <div>
+      <h2>Greit å vite</h2>
+      <details><summary>Hvilke motorer leser den?</summary><p>Tolv: dieselmotorene M47, N47, M57 og N57, bensinmotorene N43, N45, N46, N52, N53, N54 og N55, og S65 i M3. Med manuell girkasse, automat og dobbelclutch. Avlesningene følger BMWs egne diagnosefiler.</p></details>
+      <details><summary>Passer holderen i min bil?</summary><p>BMW brukte den samme skuffen i alle E90, E91, E92, E93 og M3, og holderen bruker de samme fire skruene. Den er tegnet etter mål på BMWs deler og bilder av konsollen.</p></details>
+      <details><summary>Endrer den noe i bilen?</summary><p>Bare feilminnet, når du sletter det. Alt annet er lesing.</p></details>
+      <details><summary>Kan jeg slette feil mens jeg kjører?</summary><p>Ja, bortsett fra bremser og airbag. De venter til bilen står stille.</p></details>
+      <details><summary>Kan jeg sette bilen tilbake som den var?</summary><p>Ja. Ta ut holderen og skru den gamle skuffen tilbake med de samme fire skruene.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="end" id="buy" aria-labelledby="buy-title">
+  <h2 id="buy-title">Salget har ikke åpnet ennå.</h2>
+  <p>RR Gauge selges som ferdig enhet: skjerm, holder og programvare, klar til å monteres. Pris og bestilling kommer her.</p>
+</section>
+</main>
+
+<footer>
+  <p>Still inn måleren mens bilen er parkert, og hold blikket på veien.</p>
+  <p>Bildene fra bilen er foto av en ekte konsoll, der måleren er lagt inn på datamaskin. De løse delene er datategnet. Verdiene på skjermene er laget for visningen, og skjermbildene er tegnet av målerens egen kode.</p>
+  <p>BMW, BimmerCode og adapternavnene er varemerker som tilhører eierne sine. RR Gauge er et privat prosjekt uten tilknytning til noen av dem. Skrift: Barlow, SIL Open Font License.</p>
+</footer>
+<script src="gauge.js?v=fe4365bf"></script>
+</body>
+</html>

@@ -10,9 +10,10 @@
 <meta property="og:description" content="Boost, temperatures, gear and fault codes on a 4.3-inch touch screen, set into the centre console.">
 <meta property="og:image" content="https://catorendal-a11y.github.io/rr-gauge-site/img/share.jpg">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="no" href="https://catorendal-a11y.github.io/rr-gauge-site/no.html">
 <link rel="icon" href="img/icon.png">
 <link rel="preload" href="fonts/BarlowCondensed-SemiBold.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="style.css?v=6caf64a6">
+<link rel="stylesheet" href="style.css?v=2270dfb1">
 </head>
 <body data-design="3">
 <header>
@@ -23,14 +24,16 @@
     <a href="#car">Your car</a>
     <a href="#studio">Studio</a>
     <a href="#adapters">Adapters</a>
+    <a class="lang" href="no.html" hreflang="no" lang="no">Norsk</a>
     <a class="buy" href="#buy">Ordering</a>
   </nav>
 </header>
 
 <main id="top">
 <section class="hero" aria-labelledby="title">
-  <div class="stage" id="stage">
-    <picture><source media="(max-width: 36rem)" srcset="img/hero_m.webp"><img src="img/hero.webp" alt="RR Gauge: a touch screen standing in the console of the car, with the 12 V socket beside it" fetchpriority="high"></picture>
+  <div class="stage asleep" id="stage">
+    <picture><source media="(max-width: 36rem)" srcset="img/hero_m_night.webp"><img src="img/hero_night.webp" width="2400" height="1350" alt=""></picture>
+    <picture class="day"><source media="(max-width: 36rem)" srcset="img/hero_m.webp"><img src="img/hero.webp" width="2400" height="1350" alt="RR Gauge: a touch screen standing in the centre console of a BMW, in front of the gear lever" fetchpriority="high"></picture>
     <div class="glow" aria-hidden="true"></div>
     <canvas id="screen" width="800" height="480" role="img" aria-label="The gauge's screen, running: speed, gear, engine speed, temperatures and boost"></canvas>
   </div>
@@ -50,8 +53,11 @@
 
 <section class="shows" id="shows" aria-label="What it shows">
   <div class="bench">
-    <img src="img/front.webp" width="1600" height="1600" alt="">
-    <div class="face" id="face"></div>
+    <div class="near" id="near">
+      <img src="img/bench.webp" width="1600" height="1600" loading="lazy" alt="">
+      <div class="glow" aria-hidden="true"></div>
+      <div class="face" id="face"></div>
+    </div>
   </div>
   <ol class="asks" id="asks">
     <li data-shot="temp"><h2>Warm enough to push?</h2><p>No E9x shows its water temperature on the dash. Here it is, next to the oil, and the gauge says when the engine is ready.</p></li>
@@ -66,19 +72,45 @@
 <section class="fitting" id="fitting" aria-label="Fitting">
   <div class="pin">
     <canvas id="tour" width="1600" height="900" role="img" aria-label="The console trim comes down over the holder, which then sits in it with the 12 V socket beside the screen"></canvas>
+    <img id="real" src="img/fitted.webp" width="1600" height="900" loading="lazy" alt="The gauge in the console of the car, seen from the side">
     <ol id="steps">
       <li><h2>It takes the place of the tray.</h2><p>The holder goes in front of the gear lever, in the four screw holes the car already has. No drilling, no glue.</p></li>
-      <li><h2>The 12 V socket stays.</h2><p>It moves in beside the screen. The cable for the gauge runs out of sight inside the console.</p></li>
+      <li><h2>The 12 V socket stays.</h2><p>It moves in beside the screen. If your car never had one, the tray is whole instead.</p></li>
       <li><h2>Then it looks like it was always there.</h2><p>Matte black, sunk into the trim like the tray before it, with the screen tilted so you read it at a glance.</p></li>
     </ol>
   </div>
 </section>
 
-<section class="dark" aria-labelledby="night-title">
-  <img src="img/night.webp" width="2400" height="1200" loading="lazy" alt="The gauge at night, with only amber figures lit on a black screen">
+<section class="made-of" aria-labelledby="made-title">
+  <img src="img/surface.webp" width="1600" height="1100" loading="lazy" alt="The corner of the holder close up: smooth, matte black, sunk into the silver trim">
   <div>
+    <h2 id="made-title">Made for a hot car.</h2>
+    <p>The holder is SLA printed in a high-temperature resin, rated to 101 °C. Ordinary resin, PLA and PETG get too soft in a car that stands in the sun. Then it is painted matte black, like the plastic round it.</p>
+  </div>
+</section>
+
+<section class="pair" aria-labelledby="pair-title">
+  <div class="inner">
+    <h2 id="pair-title">With or without the 12 V socket.</h2>
+    <p>Not every car came with one, so the holder comes in two versions. The screen sits in the same place in both.</p>
+    <div class="two">
+      <figure><img src="img/pair_socket.webp" width="1200" height="825" loading="lazy" alt="The holder with the 12 V socket in the tray beside the screen"><figcaption><strong>With the socket.</strong> Your original one moves over.</figcaption></figure>
+      <figure><img src="img/pair_plain.webp" width="1200" height="825" loading="lazy" alt="The holder with a flat, whole tray beside the screen"><figcaption><strong>Without.</strong> A flat tray for small things.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="dark" aria-labelledby="night-title">
+  <div class="dusk">
+    <div class="far" id="far">
+      <img src="img/dash.webp" width="2400" height="1200" loading="lazy" alt="">
+      <img class="late" src="img/dash_night.webp" width="2400" height="1200" loading="lazy" alt="The gauge in the dashboard at night: the radio, the climate panel and the gauge light up in the same amber">
+      <div class="face" id="lamp" aria-hidden="true"><img src="img/3/26.webp" width="800" height="480" loading="lazy" alt=""><img class="late" src="img/4/26.webp" width="800" height="480" loading="lazy" alt=""></div>
+    </div>
+  <div class="words">
     <h2 id="night-title">Amber after dark, like the rest of the car.</h2>
     <p>The Night design shows speed, gear and one line for the engine. When something is wrong, it says so. The rest stays black, and a light sensor dims the screen by itself.</p>
+  </div>
   </div>
 </section>
 
@@ -151,6 +183,8 @@
       <dl>
         <div><dt>Screen</dt><dd>4.3-inch IPS touch screen, 800 × 480</dd></div>
         <div><dt>Fits</dt><dd>E90, E91, E92, E93 and M3</dd></div>
+        <div><dt>Holder</dt><dd>With or without a place for the 12 V socket</dd></div>
+        <div><dt>Material</dt><dd>High-temperature SLA resin, painted matte black</dd></div>
         <div><dt>Year</dt><dd>March 2007 or later. Older cars give the standard OBD-II values only.</dd></div>
         <div><dt>Connects by</dt><dd>Bluetooth Low Energy, to an adapter in the car's OBD socket</dd></div>
         <div><dt>Adapter</dt><dd>vLinker BM+, or another from <a href="#adapters">the list</a></dd></div>
@@ -176,9 +210,9 @@
 
 <footer>
   <p>Set the gauge up while parked, and keep your eyes on the road.</p>
-  <p>The product pictures are computer renderings, and the values on the screens are made up for the demonstration. The screens are drawn by the gauge's own code.</p>
+  <p>The pictures from the car are photos of a real console, with the gauge laid in by computer. The loose parts are computer renderings. The values on the screens are made up for the demonstration, and the screens are drawn by the gauge's own code.</p>
   <p>BMW, BimmerCode and the adapter names are trademarks of their owners. RR Gauge is a private project with no connection to any of them. Lettering: Barlow, SIL Open Font License.</p>
 </footer>
-<script src="gauge.js?v=2187c0a7"></script>
+<script src="gauge.js?v=fe4365bf"></script>
 </body>
 </html>
