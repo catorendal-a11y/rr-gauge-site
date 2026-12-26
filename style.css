@@ -44,7 +44,7 @@ nav .buy:hover { background: var(--mark); color: var(--night); }
 .stage .day { position: absolute; inset: 0; transition: opacity 2.2s ease-in-out; }
 .stage.asleep .day { opacity: 0; transition-duration: .5s; }
 .stage canvas, .face { position: absolute; left: 0; top: 0; width: 800px; height: 480px; max-width: none; transform-origin: 0 0; mix-blend-mode: screen; z-index: 1; }
-.glow { position: absolute; inset: 0; background: url(img/hero_glow.webp?v=7199b748) 0 0 / 100% 100% var(--glow, var(--light)); background-blend-mode: multiply; mix-blend-mode: screen; opacity: var(--power, .7); transition: background-color .25s; }
+.glow { position: absolute; inset: 0; background: url(img/hero_glow.webp?v=5653717f) 0 0 / 100% 100% var(--glow, var(--light)); background-blend-mode: multiply; mix-blend-mode: screen; opacity: var(--power, .7); transition: background-color .25s; }
 .stage::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(7 9 12 / .8) 30%, transparent 58%), linear-gradient(0deg, var(--night), transparent 24%), linear-gradient(180deg, rgb(7 9 12 / .7), transparent 20%); }
 .pitch { position: absolute; z-index: 2; left: max(1.5rem, (100% - 82rem) / 2); top: 50%; transform: translateY(-58%); width: min(38rem, 44%); }
 .pitch p { margin-top: 1.6rem; max-width: 27rem; font-size: 1.25rem; line-height: 1.45; color: #d6dce2; }
@@ -66,7 +66,7 @@ nav .buy:hover { background: var(--mark); color: var(--night); }
 .shows { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); padding-top: 4rem; }
 .bench { position: sticky; top: 0; height: 100svh; grid-column: 2; grid-row: 1; overflow: hidden; mask-image: linear-gradient(90deg, transparent, rgb(0 0 0 / .35) 11%, #000 30%); }
 .near { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); aspect-ratio: 1; height: max(104%, 61vw); }
-.near .glow { background-image: url(img/bench_glow.webp?v=7199b748); }
+.near .glow { background-image: url(img/bench_glow.webp?v=5653717f); }
 @media (max-width: 75rem) { .near { height: 88svh; } .bench { mask-image: linear-gradient(90deg, transparent, #000 14%), linear-gradient(transparent, #000 16% 84%, transparent); mask-composite: intersect; } }
 #face img { position: absolute; inset: 0; clip-path: inset(0 100% 0 0); transition: clip-path .5s ease-in-out, opacity 0s .5s; opacity: 0; }
 #face .on { opacity: 1; clip-path: inset(0); transition: clip-path .5s ease-in-out; z-index: 1; }
@@ -99,12 +99,12 @@ nav .buy:hover { background: var(--mark); color: var(--night); }
 .own .inner { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
 .car img, .own canvas { width: 100%; height: auto; border-radius: .9rem; border: .8rem solid #0c0e11; box-shadow: 0 0 0 1px var(--line), 0 3rem 5rem -2rem #000; }
 #look .chips + .chips { margin-top: .5rem; }
-.paints { display: grid; grid-template-columns: repeat(6, 2.75rem); gap: .75rem; margin-top: 1.5rem; }
-.paints button { width: 2.75rem; height: 2.75rem; padding: 0; border: 1px solid rgb(255 255 255 / .25); border-radius: 50%; }
+.paints { display: grid; grid-template-columns: repeat(6, minmax(0, 2.75rem)); gap: .75rem; margin-top: 1.5rem; }
+.paints button { width: 100%; aspect-ratio: 1; padding: 0; border: 1px solid rgb(255 255 255 / .25); border-radius: 50%; }
 .paints [aria-pressed="true"] { outline: 3px solid var(--mark); outline-offset: 3px; }
-.write { display: grid; gap: .5rem; margin-top: 1.75rem; max-width: 26rem; }
+.write { display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; margin-top: 1.75rem; max-width: 26rem; }
 .write span { color: var(--soft); }
-.write input { min-height: 3.75rem; padding: 0 1.1rem; border: 2px solid var(--line); border-radius: .45rem; background: var(--slate); color: var(--ink); font: 600 1.75rem/1 "Barlow Condensed", sans-serif; text-transform: uppercase; }
+.write input { width: 100%; min-height: 3.75rem; padding: 0 1.1rem; border: 2px solid var(--line); border-radius: .45rem; background: var(--slate); color: var(--ink); font: 600 1.75rem/1 "Barlow Condensed", sans-serif; text-transform: uppercase; }
 .write input:focus { border-color: var(--mark); }
 
 /* The trim comes down */
@@ -162,7 +162,15 @@ figcaption strong { color: var(--ink); font-weight: 600; }
 .try a:hover { background: var(--mark); }
 .try span { flex: 1 1 14rem; font-size: 1rem; }
 .made { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin-top: 1.25rem; }
+.made a { display: block; line-height: 0; border-radius: .4rem; }
 .made img { width: 100%; border-radius: .4rem; }
+
+.phones { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(1.25rem, 3vw, 3rem); width: min(100% - 3rem, 82rem); margin: clamp(3rem, 7vw, 6rem) auto 0; padding: 0; }
+.phones p { margin-top: 1.5rem; color: var(--ink); text-align: center; text-wrap: balance; }
+@media (max-width: 52rem) {  /* side by side, to be swiped */
+  .phones { width: auto; margin-inline: 0; padding: 0 1.5rem 1rem; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 15rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 1.5rem; }
+  .phones li { scroll-snap-align: start; }
+}
 
 /* Details */
 .studio { padding-bottom: 3rem; }
@@ -225,7 +233,7 @@ footer img { width: 12rem; margin-bottom: 1.5rem; }
   .hero { padding-top: 0; }
   .stage { order: 0; margin: 0; aspect-ratio: 1080 / 1500; }
   .stage::after { background: linear-gradient(180deg, var(--night) 8%, rgb(7 9 12 / .82) 24%, transparent 42%), linear-gradient(180deg, transparent 80%, var(--night)); }
-  .glow { background-image: url(img/hero_m_glow.webp?v=7199b748); }
+  .glow { background-image: url(img/hero_m_glow.webp?v=5653717f); }
   .pitch h1 { position: absolute; left: 1.5rem; right: 1.5rem; top: 5rem; margin: 0; font-size: clamp(3.2rem, 15.5vw, 6rem); }
   .controls { order: 1; margin-top: -4.5rem; flex-direction: column; }
   .pitch p { order: 2; margin-top: 1.5rem; }

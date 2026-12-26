@@ -70,6 +70,11 @@ h3{font:400 16px Txt,sans-serif;color:var(--soft);margin-bottom:8px}
 .kinds button{padding:6px 0;font-size:14px;border:2px solid transparent}
 .kinds [aria-pressed=true]{border-color:var(--act)}
 .kinds canvas{display:block;width:100%;max-width:120px;margin:0 auto 4px;aspect-ratio:3/2}
+.strip{display:flex;overflow-x:auto;margin:0 -12px 12px;padding:3px 12px;scrollbar-width:none}
+.strip button{flex:0 0 84px}
+.tones{max-width:none;grid-template-columns:repeat(14,minmax(26px,1fr));margin-bottom:16px}
+.row>.kinds{grid-column:1/3}
+.row:has(>.kinds)>span{grid-column:1/3}
 .row.wide{display:block;padding:6px 0}
 .row.wide>span{display:block;margin-bottom:6px}
 .cols{display:grid;grid-template-columns:repeat(9,1fr);gap:5px;max-width:420px}
@@ -133,10 +138,20 @@ header{flex-wrap:wrap}
 <script>
 // The gauge of the demo: it answers what the real one answers over its Wi-Fi.
 {
-  const real = fetch, V = 'd2feec19'
+  const real = fetch, V = '9334c4da'
   const answer = (body, status = 200) => new Response(body, {status})
-  let state = "design 5\npages 4095\norder 6 3 2 10 0 11 7 9 1 5 8 4\nlight 160 40\nshift 4000 2500 5500\nboot 0\nhas 4095\nscale rpm 5000 4500\nscale gear 6 -\nscale boost 2.5 2.3\nscale boost_want 2.5 -\nscale rail 2000 -\nscale rail_want 2000 -\nscale oil 150 120\nscale water 130 115\nscale exhaust 800 650\nscale torque 500 -\nscale power 250 -\nlacks inj5 inj6 lambda air spark\nauto 1\nsay SHIFT\nlimit 0 115 90 125 1 Water above\nlimit 1 120 90 150 5 Oil above\nlimit 2 2.3 1 3 0.1 Boost above\nlimit 3 70 40 100 5 Intake above\nlimit 4 12 11 12.6 0.1 Battery below\nlimit 5 15.2 14.4 16 0.1 Battery above\ndesign-name A  Miami\ndesign-name B  Drive\ndesign-name C  Digital\ndesign-name D  M Digital\ndesign-name E  Night\ndesign-name F  My car\npage-name SPEED\npage-name TACH\npage-name TEMP\npage-name BOOST\npage-name DPF\npage-name DASH\npage-name CLUSTER\npage-name VOLT\npage-name PERF\npage-name FAULTS\npage-name ENGINE\npage-name INJECTORS\n", layout = ''
-  const pics = {}
+  // Three themes: the examples, Night drive (the pictures on the website) and one with the new kinds. What you changed is still there next time.
+  const themes = {"1": "", "2": "e9x-studio 1\np 05070A 000000 FFFFFF Night drive\nb 1 25\ni segments rpm 20 18 760 54 81C4FF 0 5000 4500\no 2 0 0 1C69D4\ni number speed 230 218 340 200 FFFFFF 0 250 -\no 2 1 0 -\ni text rpm 340 420 120 36 A5AFBA 0 1 - km/h\ni number gear 40 250 150 150 81C4FF 0 6 -\ni number boost 610 250 160 90 FFFFFF 0 2.5 2.3\ni number water 610 355 160 90 FFFFFF 40 130 115\np 05070A 000000 FFFFFF Pressure\nb 2 45\ni ring boost 24 60 370 370 81C4FF 0 2.5 2.3\no 3 1 1 1C69D4\ni graph boost 424 30 352 170 81C4FF 0 2.5 2.3\ni number boost_want 424 215 168 110 A5AFBA 0 2.5 -\ni highest boost 608 215 168 110 FFFFFF 0 2.5 2.3 Highest\ni zero boost_off 424 340 352 110 81C4FF -0.4 0.4 -\np 05070A 000000 FFFFFF Tunnel\nb 3 45\ni half power 30 30 350 230 81C4FF 0 250 -\no 3 1 1 1C69D4\ni half torque 420 30 350 230 81C4FF 0 500 -\no 3 1 1 1C69D4\ni highest power 40 300 170 140 FFFFFF 0 250 - Highest\ni number best_100 315 300 170 140 FFD23F 0 20 -\ni highest torque 590 300 170 140 FFFFFF 0 500 - Highest\np 05070A 000000 FFFFFF Homeward\nb 4 45\ni number fuel_trip 40 30 330 180 FFFFFF 0 15 -\ni number trip_km 430 30 330 180 FFFFFF 0 1000 -\ni bar fuel_100 40 250 330 80 81C4FF 0 20 -\ni number trip_min 40 350 155 110 A5AFBA 0 300 -\ni number trip_avg 215 350 155 110 A5AFBA 0 150 -\ni number water 430 350 155 110 A5AFBA 40 130 115\ni number volt 605 350 155 110 A5AFBA 11 15.5 15\ni bar charge_air 430 250 330 80 81C4FF 0 100 70\np 0A0D12 000000 FFFFFF Pit stop\nd carbon\ni zero inj1 24 24 170 250 81C4FF -4 4 3\ni zero inj2 218 24 170 250 81C4FF -4 4 3\ni zero inj3 412 24 170 250 81C4FF -4 4 3\ni zero inj4 606 24 170 250 81C4FF -4 4 3\ni lamp water 24 300 170 64 E7222E 40 130 110\ni lamp charge_air 218 300 170 64 E7222E 0 100 70\ni lamp volt 412 300 170 64 FFB03A 11 15.5 15 Volt\ni lamp rpm 606 300 170 64 E7222E 0 5000 4500 Rpm\ni bar rail 24 386 364 70 81C4FF 0 2000 -\ni bar volt 412 386 364 70 A5AFBA 11 15.5 15\n", "3": "e9x-studio 1\np 1C2A3E 05070A FFFFFF Garage\ni car rpm 170 66 460 240 FFFFFF 0 1 -\ni lights rpm 24 20 752 34 7BD65A 0 5000 4500\no 2 1 1 FFD23F\ni circle boost 24 250 210 210 5BA8FF 0 2.5 2.3\no 2 1 1 1C69D4 smooth\ni number speed 270 310 260 150 FFFFFF 0 250 -\ni circle water 566 250 210 210 4FD8C4 40 130 115\no 2 1 1 1C69D4 smooth\np 05070A 05070A FFFFFF Cockpit\ni e9x speed 30 6 350 350 FF5A28 0 250 -\ni e9x rpm 420 6 350 350 FF5A28 0 5000 4500\ni lcd trip_km 24 366 220 104 FF5A28 0 1000 -\ni lcd gear 340 366 120 104 FF5A28 0 6 -\ni lcd water 556 366 220 104 FF5A28 40 130 115\np 24100C 000000 FFFFFF Sport\ni sport rpm 200 14 400 400 E7222E 0 5000 4500\ni fan water 16 20 180 160 FFFFFF 40 130 115\ni fan oil 16 210 180 160 FFFFFF 0 150 120\ni fan boost 604 20 180 160 FFFFFF 0 2.5 2.3\ni fan volt 604 210 180 160 FFFFFF 11 15.5 15\ni gears gear 160 420 480 50 E7222E 0 6 -\np 1A0F2E 05070A FFFFFF Neon\ni circle speed 24 60 340 340 FF4F9A 0 250 -\no 1 1 1 B48CFF neon\ni segments rpm 400 60 376 100 2FE0C8 0 5000 4500\no 2 1 1 FF4F9A neon\ni area boost 400 190 376 130 FF4F9A 0 2.5 2.3\ni bar water 400 350 180 80 2FE0C8 40 130 115\no 2 1 1 - neon\ni bar oil 596 350 180 80 B48CFF 0 150 120\no 2 1 1 - neon\np 0C1F1A 000000 D8FFE8 Retro\ni lcd speed 24 24 370 200 7BD65A 0 250 -\ni lcd rpm 406 24 370 200 7BD65A 0 5000 4500\ni segments boost 24 250 752 90 7BD65A 0 2.5 2.3\no 3 1 1 FFD23F blocks\ni lcd water 24 366 240 94 FFB03A 40 130 115\ni lcd oil 280 366 240 94 FFB03A 0 150 120\ni lcd volt 536 366 240 94 FFB03A 11 15.5 15\np 101418 000000 FFFFFF Tape\ni tape speed 24 24 752 170 81C4FF 0 250 -\ni gears gear 160 214 480 70 81C4FF 0 6 -\ni tape rpm 24 304 752 156 FF5A36 0 5000 4500\np 0A1220 000000 FFFFFF Cards\ni tile speed 24 24 244 206 FFFFFF 0 250 -\no 2 1 1 5BA8FF rising\ni tile rpm 278 24 244 206 5BA8FF 0 5000 4500\no 2 1 1 E7222E pieces\ni tile boost 532 24 244 206 4FD8C4 0 2.5 2.3\no 2 1 1 - comet\ni tile oil 24 250 244 206 FFB03A 0 150 120\no 2 1 1 FF5A36 dots\ni tile water 278 250 244 206 4FD8C4 40 130 115\no 2 1 1 - lines\ni tile torque 532 250 244 206 B48CFF 0 500 -\no 2 1 1 - double\np 101418 05070A FFFFFF Workshop\ni thermo oil 24 24 130 432 FFB03A 0 150 120\ni thermo water 166 24 130 432 4FD8C4 40 130 115\ni thermo charge_air 308 24 130 432 5BA8FF 0 100 70\ni columns torque 460 24 316 204 5BA8FF 0 500 -\no 2 1 1 B48CFF\ni area rail 460 252 316 204 FF8A3D 0 2000 -\n"}
+  let state = "design 5\npages 4095\norder 6 3 2 10 0 11 7 9 1 5 8 4\nlight 160 40\nshift 4000 2500 5500\nboot 0\nhas 4095\nscale rpm 5000 4500\nscale gear 6 -\nscale boost 2.5 2.3\nscale boost_want 2.5 -\nscale rail 2000 -\nscale rail_want 2000 -\nscale oil 150 120\nscale water 130 115\nscale exhaust 800 650\nscale torque 500 -\nscale power 250 -\nlacks inj5 inj6 lambda air spark\nauto 1\nsay SHIFT\nlimit 0 115 90 125 1 Water above\nlimit 1 120 90 150 5 Oil above\nlimit 2 2.3 1 3 0.1 Boost above\nlimit 3 70 40 100 5 Intake above\nlimit 4 12 11 12.6 0.1 Battery below\nlimit 5 15.2 14.4 16 0.1 Battery above\nstyle 0\ntone 0\ncar 6 0\nmine 1\ndesign-name A  Miami\ndesign-name B  Drive\ndesign-name C  Digital\ndesign-name D  M Digital\ndesign-name E  Night\ndesign-name F  My car\npage-name SPEED\npage-name TACH\npage-name TEMP\npage-name BOOST\npage-name DPF\npage-name DASH\npage-name CLUSTER\npage-name VOLT\npage-name PERF\npage-name FAULTS\npage-name ENGINE\npage-name INJECTORS\n", mine = 1
+  const night = {}
+  try {
+    mine = +localStorage.getItem('studioMine') || 1
+    const own = localStorage.getItem('studio')
+    if (own) themes[mine] = own
+    for (let n = 1; n <= 5; n++) { const url = localStorage.getItem('studioPic' + n); if (own && url) night[mine + ' bg' + n] = url }
+  } catch {}
+  const pics = {...Object.fromEntries([1, 2, 3, 4].map(n => ['2 bg' + n, `night${n}.jpg?v=${V}`])), ...night}
+  state = state.replace(/^mine \d/m, 'mine ' + mine)
   const design = () => /^design (\d+)/m.exec(state)[1]
   async function shot(n, by) {
     const img = new Image()
@@ -166,26 +181,39 @@ header{flex-wrap:wrap}
     if (/^(data|blob):/.test(url)) return real(url, o)
     if (path === 'shot') return shot(+q.get('n'), +q.get('by'))
     if (path === 'state') return o.method === 'POST' ? change(o.body) : answer(state)
-    if (path === 'layout' && o.method === 'POST') layout = o.body
-    else if (path === 'layout') return answer(layout)
-    else if (/^bg[1-5]$/.test(path) && o.method === 'POST') pics[path] = o.body
-    else if (/^bg[1-5]$/.test(path)) return pics[path] ? answer(pics[path]) : answer('', 404)
+    if (path === 'car') return real(`car/${+q.get('n')}-${+q.get('parts')}.jpg?v=${V}`, o)
+    if (path === 'mine') { mine = +q.get('n'); return change('mine ' + mine) }
+    if (path === 'layout' && o.method === 'POST') themes[mine] = o.body
+    else if (path === 'layout') return answer(themes[mine])
+    const pic = mine + ' ' + path
+    if (/^bg[1-5]$/.test(path) && o.method === 'POST') pics[pic] = o.body
+    else if (/^bg[1-5]$/.test(path)) return !pics[pic] ? answer('', 404) : typeof pics[pic] === 'string' ? real(pics[pic], o) : answer(pics[pic])
     return answer('ok')
   }
 }
 </script>
 <script>
 'use strict'
-const SRC = [{"key": "rpm", "name": "Rpm", "unit": "", "dec": 0, "lo": 0.0, "hi": 5000.0, "warn": 4500.0}, {"key": "speed", "name": "Speed", "unit": "km/h", "dec": 0, "lo": 0.0, "hi": 250.0, "warn": null}, {"key": "gear", "name": "Gear", "unit": "", "dec": 0, "lo": 0.0, "hi": 6.0, "warn": null}, {"key": "boost", "name": "Boost", "unit": "bar", "dec": 2, "lo": 0.0, "hi": 2.5, "warn": 2.3}, {"key": "boost_want", "name": "Boost wanted", "unit": "bar", "dec": 2, "lo": 0.0, "hi": 2.5, "warn": null}, {"key": "oil", "name": "Oil", "unit": "°C", "dec": 0, "lo": 0.0, "hi": 150.0, "warn": 120.0}, {"key": "water", "name": "Water", "unit": "°C", "dec": 0, "lo": 40.0, "hi": 130.0, "warn": 115.0}, {"key": "charge_air", "name": "Intake", "unit": "°C", "dec": 0, "lo": 0.0, "hi": 100.0, "warn": 70.0}, {"key": "exhaust", "name": "Exhaust", "unit": "°C", "dec": 0, "lo": 0.0, "hi": 800.0, "warn": 650.0}, {"key": "torque", "name": "Torque", "unit": "Nm", "dec": 0, "lo": 0.0, "hi": 500.0, "warn": null}, {"key": "power", "name": "Power", "unit": "hp", "dec": 0, "lo": 0.0, "hi": 250.0, "warn": null}, {"key": "rail", "name": "Rail", "unit": "bar", "dec": 0, "lo": 0.0, "hi": 2000.0, "warn": null}, {"key": "rail_want", "name": "Rail wanted", "unit": "bar", "dec": 0, "lo": 0.0, "hi": 2000.0, "warn": null}, {"key": "fuel", "name": "Fuel", "unit": "L/h", "dec": 1, "lo": 0.0, "hi": 40.0, "warn": null}, {"key": "volt", "name": "Battery", "unit": "V", "dec": 1, "lo": 11.0, "hi": 15.5, "warn": 15.0}, {"key": "fuel_100", "name": "Fuel now", "unit": "L/100", "dec": 1, "lo": 0.0, "hi": 20.0, "warn": null}, {"key": "fuel_trip", "name": "Trip fuel", "unit": "L/100", "dec": 1, "lo": 0.0, "hi": 15.0, "warn": null}, {"key": "trip_km", "name": "Trip", "unit": "km", "dec": 0, "lo": 0.0, "hi": 1000.0, "warn": null}, {"key": "trip_min", "name": "Trip time", "unit": "min", "dec": 0, "lo": 0.0, "hi": 300.0, "warn": null}, {"key": "trip_avg", "name": "Trip speed", "unit": "km/h", "dec": 0, "lo": 0.0, "hi": 150.0, "warn": null}, {"key": "best_100", "name": "Best 0-100", "unit": "s", "dec": 1, "lo": 0.0, "hi": 20.0, "warn": null}, {"key": "boost_off", "name": "Boost diff", "unit": "bar", "dec": 2, "lo": -0.4, "hi": 0.4, "warn": null}, {"key": "rail_off", "name": "Rail diff", "unit": "bar", "dec": 0, "lo": -200.0, "hi": 200.0, "warn": null}, {"key": "inj1", "name": "Cylinder 1", "unit": "mg", "dec": 2, "lo": -4.0, "hi": 4.0, "warn": null}, {"key": "inj2", "name": "Cylinder 2", "unit": "mg", "dec": 2, "lo": -4.0, "hi": 4.0, "warn": null}, {"key": "inj3", "name": "Cylinder 3", "unit": "mg", "dec": 2, "lo": -4.0, "hi": 4.0, "warn": null}, {"key": "inj4", "name": "Cylinder 4", "unit": "mg", "dec": 2, "lo": -4.0, "hi": 4.0, "warn": null}, {"key": "inj5", "name": "Cylinder 5", "unit": "mg", "dec": 2, "lo": -4.0, "hi": 4.0, "warn": null}, {"key": "inj6", "name": "Cylinder 6", "unit": "mg", "dec": 2, "lo": -4.0, "hi": 4.0, "warn": null}, {"key": "lambda", "name": "Lambda", "unit": "", "dec": 2, "lo": 0.6, "hi": 1.4, "warn": null}, {"key": "air", "name": "Air", "unit": "kg/h", "dec": 0, "lo": 0.0, "hi": 900.0, "warn": null}, {"key": "spark", "name": "Spark", "unit": "°", "dec": 0, "lo": -10.0, "hi": 50.0, "warn": null}], EXAMPLE = "e9x-studio 1\np 0A1220 000000 FFFFFF Track\ni segments rpm 24 24 752 110 5BA8FF 0 5000 4500\ni ring boost 24 160 300 300 5BA8FF 0 2.5 2.3\ni number speed 344 160 220 170 FFFFFF 0 250 -\ni number gear 344 350 220 110 5BA8FF 0 6 -\ni bar oil 588 170 188 80 FFB03A 0 150 120\ni bar water 588 270 188 80 4FD8C4 40 130 115\ni bar volt 588 370 188 80 C9D2E0 11 15.5 15\np 000000 000000 FFFFFF Classic\ni needle speed 20 40 400 400 FF5A36 0 250 -\ni needle rpm 440 20 340 340 FF5A36 0 5000 4500\ni number torque 440 370 160 100 FFFFFF 0 500 -\ni number power 620 370 160 100 FFFFFF 0 250 -\np 101418 05070A E8EDF2 Logger\ni graph boost 24 20 752 200 5BA8FF 0 2.5 2.3\ni graph torque 24 240 440 220 FF8A3D 0 500 -\ni segments rail 490 240 80 220 5BA8FF 0 2000 -\ni bar charge_air 590 240 80 220 4FD8C4 0 100 70\ni bar fuel 690 240 86 220 FFB03A 0 40 -\np 0C1F1A 000000 FFFFFF Boost\ni ring boost 30 40 400 400 4FD8C4 0 2.5 2.3 Turbo\ni graph boost 470 40 306 180 4FD8C4 0 2.5 2.3\ni number rpm 470 236 306 100 FFFFFF 0 5000 4500\ni number torque 470 350 150 100 4FD8C4 0 500 -\ni number power 626 350 150 100 4FD8C4 0 250 -\np 000000 101418 FFFFFF Speed\ni number speed 30 20 500 330 FFFFFF 0 250 -\ni number gear 560 30 210 190 FFD23F 0 6 -\ni number oil 560 230 210 120 FFB03A 0 150 120\ni segments rpm 30 370 740 90 FFB03A 0 5000 4500\np 1A0F2E 000000 FFFFFF Temps\ni text rpm 200 20 400 70 B48CFF 0 1 - Temperatures\ni ring oil 24 110 230 230 FFB03A 0 150 120\ni ring water 285 110 230 230 4FD8C4 40 130 115\ni ring charge_air 546 110 230 230 5BA8FF 0 100 70\ni bar exhaust 24 370 360 80 FF5A36 0 800 650\ni bar volt 416 370 360 80 C9D2E0 11 15.5 15\np 24100C 000000 FFFFFF Tach\ni needle rpm 20 20 440 440 FF5A36 0 5000 4500\ni number gear 500 30 270 230 FFFFFF 0 6 -\ni segments boost 500 290 270 80 FF5A36 0 2.5 2.3\ni bar oil 500 390 270 70 FFB03A 0 150 120\np 000000 0A1220 FFFFFF Volt\ni ring volt 30 40 400 400 7BD65A 11 15.5 15\ni graph volt 470 40 300 230 7BD65A 11 15.5 -\ni bar fuel 470 310 300 90 FFD23F 0 40 -\np 14171B 050607 FFFFFF Motorsport\nd carbon\ni stripes rpm 0 0 800 20 FFFFFF 0 1 -\ni segments rpm 30 40 740 130 FFB03A 0 5000 4500\no 3 1 1 FF5A36\ni number gear 290 180 220 200 FFFFFF 0 6 -\no 2 1 0 -\ni number speed 30 190 240 150 FFFFFF 0 250 -\ni number boost 530 190 240 150 FFFFFF 0 2.5 2.3\ni lamp rpm 30 390 175 66 FFD23F 0 5000 4000 Shift\ni lamp oil 218 390 175 66 FF5A36 0 150 120\ni lamp water 406 390 175 66 FF5A36 40 130 115\ni lamp boost 594 390 176 66 5BA8FF 0 2.5 2 Boost\np 060A12 0A1A30 FFFFFF Halves\ni half speed 20 20 370 240 5BA8FF 0 250 -\no 3 1 1 4FD8C4\ni half rpm 410 20 370 240 FFD23F 0 5000 4500\no 3 1 1 FF5A36\ni line rpm 30 270 740 20 5BA8FF 0 1 -\no 1 1 1 -\ni half boost 20 300 240 160 5BA8FF 0 2.5 2.3\ni half water 280 300 240 160 4FD8C4 40 130 115\ni half volt 540 300 240 160 B48CFF 11 15.5 15\np 000000 000000 FFFFFF Rings\ni ring rpm 30 30 420 420 FF5A36 0 5000 4500\no 2 0 0 FFD23F\ni ring speed 80 80 320 320 5BA8FF 0 250 -\no 2 0 0 4FD8C4\ni ring boost 126 126 228 228 B48CFF 0 2.5 2.3\no 2 0 0 FF4F9A\ni number speed 170 180 140 120 FFFFFF 0 250 -\no 2 1 0 -\ni number rpm 490 40 280 120 FFD23F 0 5000 4500\ni number speed 490 180 280 120 4FD8C4 0 250 -\ni number boost 490 320 280 120 FF4F9A 0 2.5 2.3\np 0C1F1A 06100D E8F5EE Trip\nd dots\ni panel rpm 20 20 370 440 4FD8C4 0 1 -\ni ticks fuel_100 45 40 320 320 7BD65A 0 20 -\no 2 1 1 FFB03A\ni number fuel_trip 60 360 290 95 FFFFFF 0 15 -\ni number trip_km 420 20 360 130 FFFFFF 0 1000 -\ni line rpm 430 150 340 20 4FD8C4 0 1 -\ni number trip_min 420 180 170 120 4FD8C4 0 300 -\ni number trip_avg 610 180 170 120 4FD8C4 0 150 -\ni scale speed 420 325 360 130 7BD65A 0 250 -\np 101418 05070A E8EDF2 Injectors\ni text rpm 200 14 400 60 E8EDF2 0 1 - Injectors\ni zero inj1 40 90 160 370 5BA8FF -4 4 3\no 3 1 1 -\ni zero inj2 230 90 160 370 5BA8FF -4 4 3\no 3 1 1 -\ni zero inj3 410 90 160 370 5BA8FF -4 4 3\no 3 1 1 -\ni zero inj4 600 90 160 370 5BA8FF -4 4 3\no 3 1 1 -\np 1A0505 000000 FFFFFF Best\ni highest boost 20 20 240 150 FF5A36 0 2.5 2.3\ni highest torque 280 20 240 150 FFFFFF 0 500 -\ni highest power 540 20 240 150 FFFFFF 0 250 -\ni highest speed 20 180 240 150 FFFFFF 0 250 -\ni highest rpm 280 180 240 150 FFFFFF 0 5000 4500\ni number best_100 540 180 240 150 FFD23F 0 20 -\ni segments boost 20 350 760 100 FF5A36 0 2.5 2.3\no 2 1 1 FFD23F\np 10131A 000000 FFFFFF Turbo\nd stripes\ni needle boost 20 20 440 440 5BA8FF 0 2.5 2.3\no 3 1 1 -\ni number boost_want 480 30 300 120 A5AFBA 0 2.5 -\ni zero boost_off 490 170 280 100 FFB03A -0.4 0.4 -\ni highest boost 480 290 140 110 FFFFFF 0 2.5 2.3 Max\ni number charge_air 640 290 140 110 4FD8C4 0 100 70\ni bar rail 490 410 280 50 5BA8FF 0 2000 -\no 3 0 0 -\np 0A0A14 000000 FFFFFF Lines\nd grid\ni text rpm 30 20 300 60 B48CFF 0 1 - 320d Touring\ni stripes rpm 30 86 300 20 FFFFFF 0 1 -\ni scale speed 30 120 740 160 5BA8FF 0 250 -\no 3 1 1 -\ni scale rpm 30 300 740 160 FF5A36 0 5000 4500\no 3 1 1 -\ni number gear 640 16 130 100 FFFFFF 0 6 -\no 2 1 0 -\n"
-// What a page can hold: name, size of a new one, and what of its look can be chosen (t thickness, n number, l name, 2 second colour, c colour).
-const KINDS = {number: ['Number', 200, 130, 'cl'], highest: ['Highest', 200, 130, 'cl'], text: ['Text', 320, 80, 'c'], lamp: ['Lamp', 220, 80, 'c'],
-  ring: ['Ring', 300, 300, 'c2tnl'], ticks: ['Pieces', 300, 300, 'c2tnl'], half: ['Half ring', 360, 220, 'c2tnl'], needle: ['Needle', 340, 340, 'ctnl'],
-  bar: ['Bar', 240, 90, 'c2tnl'], segments: ['Segments', 500, 100, 'c2tnl'], zero: ['From zero', 400, 100, 'ctnl'], scale: ['Scale', 500, 140, 'ctnl'], graph: ['Graph', 400, 180, 'ctnl'],
-  panel: ['Panel', 360, 220, 'ct'], line: ['Line', 400, 20, 'ct'], stripes: ['M colours', 300, 30, '']}
+const SRC = [{"key": "rpm", "name": "Rpm", "unit": "", "dec": 0, "lo": 0.0, "hi": 5000.0, "warn": 4500.0}, {"key": "speed", "name": "Speed", "unit": "km/h", "dec": 0, "lo": 0.0, "hi": 250.0, "warn": null}, {"key": "gear", "name": "Gear", "unit": "", "dec": 0, "lo": 0.0, "hi": 6.0, "warn": null}, {"key": "boost", "name": "Boost", "unit": "bar", "dec": 2, "lo": 0.0, "hi": 2.5, "warn": 2.3}, {"key": "boost_want", "name": "Boost wanted", "unit": "bar", "dec": 2, "lo": 0.0, "hi": 2.5, "warn": null}, {"key": "oil", "name": "Oil", "unit": "°C", "dec": 0, "lo": 0.0, "hi": 150.0, "warn": 120.0}, {"key": "water", "name": "Water", "unit": "°C", "dec": 0, "lo": 40.0, "hi": 130.0, "warn": 115.0}, {"key": "charge_air", "name": "Intake", "unit": "°C", "dec": 0, "lo": 0.0, "hi": 100.0, "warn": 70.0}, {"key": "exhaust", "name": "Exhaust", "unit": "°C", "dec": 0, "lo": 0.0, "hi": 800.0, "warn": 650.0}, {"key": "torque", "name": "Torque", "unit": "Nm", "dec": 0, "lo": 0.0, "hi": 500.0, "warn": null}, {"key": "power", "name": "Power", "unit": "hp", "dec": 0, "lo": 0.0, "hi": 250.0, "warn": null}, {"key": "rail", "name": "Rail", "unit": "bar", "dec": 0, "lo": 0.0, "hi": 2000.0, "warn": null}, {"key": "rail_want", "name": "Rail wanted", "unit": "bar", "dec": 0, "lo": 0.0, "hi": 2000.0, "warn": null}, {"key": "fuel", "name": "Fuel", "unit": "L/h", "dec": 1, "lo": 0.0, "hi": 40.0, "warn": null}, {"key": "volt", "name": "Battery", "unit": "V", "dec": 1, "lo": 11.0, "hi": 15.5, "warn": 15.0}, {"key": "fuel_100", "name": "Fuel now", "unit": "L/100", "dec": 1, "lo": 0.0, "hi": 20.0, "warn": null}, {"key": "fuel_trip", "name": "Trip fuel", "unit": "L/100", "dec": 1, "lo": 0.0, "hi": 15.0, "warn": null}, {"key": "trip_km", "name": "Trip", "unit": "km", "dec": 0, "lo": 0.0, "hi": 1000.0, "warn": null}, {"key": "trip_min", "name": "Trip time", "unit": "min", "dec": 0, "lo": 0.0, "hi": 300.0, "warn": null}, {"key": "trip_avg", "name": "Trip speed", "unit": "km/h", "dec": 0, "lo": 0.0, "hi": 150.0, "warn": null}, {"key": "best_100", "name": "Best 0-100", "unit": "s", "dec": 1, "lo": 0.0, "hi": 20.0, "warn": null}, {"key": "boost_off", "name": "Boost diff", "unit": "bar", "dec": 2, "lo": -0.4, "hi": 0.4, "warn": null}, {"key": "rail_off", "name": "Rail diff", "unit": "bar", "dec": 0, "lo": -200.0, "hi": 200.0, "warn": null}, {"key": "inj1", "name": "Cylinder 1", "unit": "mg", "dec": 2, "lo": -4.0, "hi": 4.0, "warn": null}, {"key": "inj2", "name": "Cylinder 2", "unit": "mg", "dec": 2, "lo": -4.0, "hi": 4.0, "warn": null}, {"key": "inj3", "name": "Cylinder 3", "unit": "mg", "dec": 2, "lo": -4.0, "hi": 4.0, "warn": null}, {"key": "inj4", "name": "Cylinder 4", "unit": "mg", "dec": 2, "lo": -4.0, "hi": 4.0, "warn": null}, {"key": "inj5", "name": "Cylinder 5", "unit": "mg", "dec": 2, "lo": -4.0, "hi": 4.0, "warn": null}, {"key": "inj6", "name": "Cylinder 6", "unit": "mg", "dec": 2, "lo": -4.0, "hi": 4.0, "warn": null}, {"key": "lambda", "name": "Lambda", "unit": "", "dec": 2, "lo": 0.6, "hi": 1.4, "warn": null}, {"key": "air", "name": "Air", "unit": "kg/h", "dec": 0, "lo": 0.0, "hi": 900.0, "warn": null}, {"key": "spark", "name": "Spark", "unit": "°", "dec": 0, "lo": -10.0, "hi": 50.0, "warn": null}], EXAMPLE = "e9x-studio 1\np 0A1220 000000 FFFFFF Track\ni segments rpm 24 24 752 110 5BA8FF 0 5000 4500\ni ring boost 24 160 300 300 5BA8FF 0 2.5 2.3\ni number speed 344 160 220 170 FFFFFF 0 250 -\ni number gear 344 350 220 110 5BA8FF 0 6 -\ni bar oil 588 170 188 80 FFB03A 0 150 120\ni bar water 588 270 188 80 4FD8C4 40 130 115\ni bar volt 588 370 188 80 C9D2E0 11 15.5 15\np 000000 000000 FFFFFF Classic\ni needle speed 20 40 400 400 FF5A36 0 250 -\ni needle rpm 440 20 340 340 FF5A36 0 5000 4500\ni number torque 440 370 160 100 FFFFFF 0 500 -\ni number power 620 370 160 100 FFFFFF 0 250 -\np 101418 05070A E8EDF2 Logger\ni graph boost 24 20 752 200 5BA8FF 0 2.5 2.3\ni graph torque 24 240 440 220 FF8A3D 0 500 -\ni segments rail 490 240 80 220 5BA8FF 0 2000 -\ni bar charge_air 590 240 80 220 4FD8C4 0 100 70\ni bar fuel 690 240 86 220 FFB03A 0 40 -\np 0C1F1A 000000 FFFFFF Boost\ni ring boost 30 40 400 400 4FD8C4 0 2.5 2.3 Turbo\ni graph boost 470 40 306 180 4FD8C4 0 2.5 2.3\ni number rpm 470 236 306 100 FFFFFF 0 5000 4500\ni number torque 470 350 150 100 4FD8C4 0 500 -\ni number power 626 350 150 100 4FD8C4 0 250 -\np 000000 101418 FFFFFF Speed\ni number speed 30 20 500 330 FFFFFF 0 250 -\ni number gear 560 30 210 190 FFD23F 0 6 -\ni number oil 560 230 210 120 FFB03A 0 150 120\ni segments rpm 30 370 740 90 FFB03A 0 5000 4500\np 1A0F2E 000000 FFFFFF Temps\ni text rpm 200 20 400 70 B48CFF 0 1 - Temperatures\ni ring oil 24 110 230 230 FFB03A 0 150 120\ni ring water 285 110 230 230 4FD8C4 40 130 115\ni ring charge_air 546 110 230 230 5BA8FF 0 100 70\ni bar exhaust 24 370 360 80 FF5A36 0 800 650\ni bar volt 416 370 360 80 C9D2E0 11 15.5 15\np 24100C 000000 FFFFFF Tach\ni needle rpm 20 20 440 440 FF5A36 0 5000 4500\ni number gear 500 30 270 230 FFFFFF 0 6 -\ni segments boost 500 290 270 80 FF5A36 0 2.5 2.3\ni bar oil 500 390 270 70 FFB03A 0 150 120\np 000000 0A1220 FFFFFF Volt\ni ring volt 30 40 400 400 7BD65A 11 15.5 15\ni graph volt 470 40 300 230 7BD65A 11 15.5 -\ni bar fuel 470 310 300 90 FFD23F 0 40 -\np 14171B 050607 FFFFFF Motorsport\nd carbon\ni stripes rpm 0 0 800 20 FFFFFF 0 1 -\ni segments rpm 30 40 740 130 FFB03A 0 5000 4500\no 3 1 1 FF5A36\ni number gear 290 180 220 200 FFFFFF 0 6 -\no 2 1 0 -\ni number speed 30 190 240 150 FFFFFF 0 250 -\ni number boost 530 190 240 150 FFFFFF 0 2.5 2.3\ni lamp rpm 30 390 175 66 FFD23F 0 5000 4000 Shift\ni lamp oil 218 390 175 66 FF5A36 0 150 120\ni lamp water 406 390 175 66 FF5A36 40 130 115\ni lamp boost 594 390 176 66 5BA8FF 0 2.5 2 Boost\np 060A12 0A1A30 FFFFFF Halves\ni half speed 20 20 370 240 5BA8FF 0 250 -\no 3 1 1 4FD8C4\ni half rpm 410 20 370 240 FFD23F 0 5000 4500\no 3 1 1 FF5A36\ni line rpm 30 270 740 20 5BA8FF 0 1 -\no 1 1 1 -\ni half boost 20 300 240 160 5BA8FF 0 2.5 2.3\ni half water 280 300 240 160 4FD8C4 40 130 115\ni half volt 540 300 240 160 B48CFF 11 15.5 15\np 000000 000000 FFFFFF Rings\ni ring rpm 30 30 420 420 FF5A36 0 5000 4500\no 2 0 0 FFD23F\ni ring speed 80 80 320 320 5BA8FF 0 250 -\no 2 0 0 4FD8C4\ni ring boost 126 126 228 228 B48CFF 0 2.5 2.3\no 2 0 0 FF4F9A\ni number speed 170 180 140 120 FFFFFF 0 250 -\no 2 1 0 -\ni number rpm 490 40 280 120 FFD23F 0 5000 4500\ni number speed 490 180 280 120 4FD8C4 0 250 -\ni number boost 490 320 280 120 FF4F9A 0 2.5 2.3\np 0C1F1A 06100D E8F5EE Trip\nd dots\ni panel rpm 20 20 370 440 4FD8C4 0 1 -\ni ticks fuel_100 45 40 320 320 7BD65A 0 20 -\no 2 1 1 FFB03A\ni number fuel_trip 60 360 290 95 FFFFFF 0 15 -\ni number trip_km 420 20 360 130 FFFFFF 0 1000 -\ni line rpm 430 150 340 20 4FD8C4 0 1 -\ni number trip_min 420 180 170 120 4FD8C4 0 300 -\ni number trip_avg 610 180 170 120 4FD8C4 0 150 -\ni scale speed 420 325 360 130 7BD65A 0 250 -\np 101418 05070A E8EDF2 Injectors\ni text rpm 200 14 400 60 E8EDF2 0 1 - Injectors\ni zero inj1 40 90 160 370 5BA8FF -4 4 3\no 3 1 1 -\ni zero inj2 230 90 160 370 5BA8FF -4 4 3\no 3 1 1 -\ni zero inj3 410 90 160 370 5BA8FF -4 4 3\no 3 1 1 -\ni zero inj4 600 90 160 370 5BA8FF -4 4 3\no 3 1 1 -\np 1A0505 000000 FFFFFF Best\ni highest boost 20 20 240 150 FF5A36 0 2.5 2.3\ni highest torque 280 20 240 150 FFFFFF 0 500 -\ni highest power 540 20 240 150 FFFFFF 0 250 -\ni highest speed 20 180 240 150 FFFFFF 0 250 -\ni highest rpm 280 180 240 150 FFFFFF 0 5000 4500\ni number best_100 540 180 240 150 FFD23F 0 20 -\ni segments boost 20 350 760 100 FF5A36 0 2.5 2.3\no 2 1 1 FFD23F\np 10131A 000000 FFFFFF Turbo\nd stripes\ni needle boost 20 20 440 440 5BA8FF 0 2.5 2.3\no 3 1 1 -\ni number boost_want 480 30 300 120 A5AFBA 0 2.5 -\ni zero boost_off 490 170 280 100 FFB03A -0.4 0.4 -\ni highest boost 480 290 140 110 FFFFFF 0 2.5 2.3 Max\ni number charge_air 640 290 140 110 4FD8C4 0 100 70\ni bar rail 490 410 280 50 5BA8FF 0 2000 -\no 3 0 0 -\np 0A0A14 000000 FFFFFF Lines\nd grid\ni text rpm 30 20 300 60 B48CFF 0 1 - 320d Touring\ni stripes rpm 30 86 300 20 FFFFFF 0 1 -\ni scale speed 30 120 740 160 5BA8FF 0 250 -\no 3 1 1 -\ni scale rpm 30 300 740 160 FF5A36 0 5000 4500\no 3 1 1 -\ni number gear 640 16 130 100 FFFFFF 0 6 -\no 2 1 0 -\np 1C2A3E 05070A FFFFFF Garage\ni car rpm 170 66 460 240 FFFFFF 0 1 -\ni lights rpm 24 20 752 34 7BD65A 0 5000 4500\no 2 1 1 FFD23F\ni circle boost 24 250 210 210 5BA8FF 0 2.5 2.3\no 2 1 1 1C69D4 smooth\ni number speed 270 310 260 150 FFFFFF 0 250 -\ni circle water 566 250 210 210 4FD8C4 40 130 115\no 2 1 1 1C69D4 smooth\np 05070A 05070A FFFFFF Cockpit\ni e9x speed 30 6 350 350 FF5A28 0 250 -\ni e9x rpm 420 6 350 350 FF5A28 0 5000 4500\ni lcd trip_km 24 366 220 104 FF5A28 0 1000 -\ni lcd gear 340 366 120 104 FF5A28 0 6 -\ni lcd water 556 366 220 104 FF5A28 40 130 115\np 24100C 000000 FFFFFF Sport\ni sport rpm 200 14 400 400 E7222E 0 5000 4500\ni fan water 16 20 180 160 FFFFFF 40 130 115\ni fan oil 16 210 180 160 FFFFFF 0 150 120\ni fan boost 604 20 180 160 FFFFFF 0 2.5 2.3\ni fan volt 604 210 180 160 FFFFFF 11 15.5 15\ni gears gear 160 420 480 50 E7222E 0 6 -\np 1A0F2E 05070A FFFFFF Neon\ni circle speed 24 60 340 340 FF4F9A 0 250 -\no 1 1 1 B48CFF neon\ni segments rpm 400 60 376 100 2FE0C8 0 5000 4500\no 2 1 1 FF4F9A neon\ni area boost 400 190 376 130 FF4F9A 0 2.5 2.3\ni bar water 400 350 180 80 2FE0C8 40 130 115\no 2 1 1 - neon\ni bar oil 596 350 180 80 B48CFF 0 150 120\no 2 1 1 - neon\np 0C1F1A 000000 D8FFE8 Retro\ni lcd speed 24 24 370 200 7BD65A 0 250 -\ni lcd rpm 406 24 370 200 7BD65A 0 5000 4500\ni segments boost 24 250 752 90 7BD65A 0 2.5 2.3\no 3 1 1 FFD23F blocks\ni lcd water 24 366 240 94 FFB03A 40 130 115\ni lcd oil 280 366 240 94 FFB03A 0 150 120\ni lcd volt 536 366 240 94 FFB03A 11 15.5 15\np 101418 000000 FFFFFF Tape\ni tape speed 24 24 752 170 81C4FF 0 250 -\ni gears gear 160 214 480 70 81C4FF 0 6 -\ni tape rpm 24 304 752 156 FF5A36 0 5000 4500\np 0A1220 000000 FFFFFF Cards\ni tile speed 24 24 244 206 FFFFFF 0 250 -\no 2 1 1 5BA8FF rising\ni tile rpm 278 24 244 206 5BA8FF 0 5000 4500\no 2 1 1 E7222E pieces\ni tile boost 532 24 244 206 4FD8C4 0 2.5 2.3\no 2 1 1 - comet\ni tile oil 24 250 244 206 FFB03A 0 150 120\no 2 1 1 FF5A36 dots\ni tile water 278 250 244 206 4FD8C4 40 130 115\no 2 1 1 - lines\ni tile torque 532 250 244 206 B48CFF 0 500 -\no 2 1 1 - double\np 101418 05070A FFFFFF Workshop\ni thermo oil 24 24 130 432 FFB03A 0 150 120\ni thermo water 166 24 130 432 4FD8C4 40 130 115\ni thermo charge_air 308 24 130 432 5BA8FF 0 100 70\ni columns torque 460 24 316 204 5BA8FF 0 500 -\no 2 1 1 B48CFF\ni area rail 460 252 316 204 FF8A3D 0 2000 -\n"
+// What a page can hold: name, size of a new one, and what of its look can be chosen (t thickness, n number, l name, 2 second colour, c colour, s style).
+const KINDS = {number: ['Number', 200, 130, 'cl'], highest: ['Highest', 200, 130, 'cl'], lcd: ['LCD', 260, 130, 'ctl'], tile: ['Card', 260, 140, 'c2tnls'], text: ['Text', 320, 80, 'c'], lamp: ['Lamp', 220, 80, 'c'], gears: ['Gears', 480, 90, 'c'],
+  ring: ['Ring', 300, 300, 'c2tnls'], circle: ['Circle', 260, 260, 'c2tnls'], ticks: ['Pieces', 300, 300, 'c2tnls'], glass: ['Glass', 300, 300, 'c2tnls'], half: ['Half ring', 360, 220, 'c2tnls'], arc: ['Bow', 440, 190, 'c2tnls'],
+  e9x: ['E9x', 340, 340, 'ctnl'], sport: ['Sport', 340, 340, 'ctnl'], needle: ['Needle', 340, 340, 'ctnl'], fan: ['Fan', 260, 220, 'ctnl'],
+  bar: ['Bar', 240, 90, 'c2tnls'], segments: ['Segments', 500, 100, 'c2tnls'], zero: ['From zero', 400, 100, 'c2tnls'], lights: ['Shift lights', 600, 50, 'c2'], thermo: ['Thermometer', 130, 320, 'c2tnl'], scale: ['Scale', 500, 140, 'ctnl'], tape: ['Tape', 500, 140, 'ctnl'],
+  graph: ['Graph', 400, 180, 'ctnl'], area: ['Area', 400, 180, 'ctnl'], columns: ['Columns', 400, 180, 'c2tnl'],
+  car: ['Car', 536, 280, ''], panel: ['Panel', 360, 220, 'ct'], line: ['Line', 400, 20, 'ct'], stripes: ['M colours', 300, 30, '']}
 const TYPES = Object.keys(KINDS), TYPE_NAME = Object.fromEntries(TYPES.map(t => [t, KINDS[t][0]]))
-const GROUPS = [['Numbers and words', TYPES.slice(0, 4)], ['Round', TYPES.slice(4, 8)], ['Bars and graphs', TYPES.slice(8, 13)], ['Shapes', TYPES.slice(13)]]
-const shape = i => GROUPS[3][1].includes(i.type), can = (i, what) => KINDS[i.type][3].includes(what)
-const PLAIN = {thick: 2, number: true, label: true, color2: null}
+const GROUPS = [['Numbers and words', 0, 7], ['Round', 7, 13], ['With a hand', 13, 17], ['Bars and scales', 17, 24], ['Over time', 24, 27], ['Car and shapes', 27, 31]].map(([name, a, z]) => [name, TYPES.slice(a, z)])
+const shape = i => GROUPS.at(-1)[1].includes(i.type), can = (i, what) => KINDS[i.type][3].includes(what)
+const PLAIN = {thick: 2, number: true, label: true, color2: null, style: 'standard'}
+// The cars of the gauge, in the order of tools/gen_cars.py, and their paint, as src/ui_cars.inc has it: colour, and how fast it goes dark in the shade.
+const BODIES = ['Sedan', 'Touring', 'Coupe', 'Cabrio'], FRONTS = ['Standard', 'M Sport', 'M3']
+const PAINTS = [['White', 238, 240, 242, 0], ['Silver', 168, 172, 176, .35], ['Graphite', 84, 88, 94, .55], ['Black', 13, 14, 17, .8], ['Light blue', 42, 104, 176, .6], ['Blue', 22, 60, 150, .7], ['Dark blue', 12, 24, 58, .9],
+  ['Red', 160, 14, 20, .7], ['Orange', 214, 84, 14, .4], ['Bronze', 112, 94, 74, .5], ['Yellow', 232, 178, 22, .3], ['Green', 22, 66, 46, .8]]
+const carOf = n => n < 16 ? {body: n >> 2, front: n >> 1 & 1, later: n & 1} : {body: n === 16 ? 0 : n - 15, front: 2, later: 0}
+const carNo = ({body, front, later}) => front === 2 ? 16 + (body ? body - 1 : 0) : body * 4 + front * 2 + later
+const GAUGEPAGES = ['Speed', 'Tach', 'Temp', 'Boost', 'DPF', 'Dash', 'Cluster', 'Volt', 'Perf', 'Faults', 'Engine', 'Injectors'], FAULTS = 9
+const STYLES = [['standard', 'Standard'], ['smooth', 'Smooth'], ['pieces', 'Pieces'], ['blocks', 'Blocks'], ['dots', 'Dots'], ['lines', 'Lines'], ['slim', 'Slim'], ['double', 'Double'], ['neon', 'Neon'], ['rising', 'Rising'], ['comet', 'Comet'], ['marker', 'Marker'], ['analog', 'Analog'], ['e9x', 'E9x']]
 const PATTERNS = ['', 'carbon', 'grid', 'lines', 'dots', 'stripes'], PATTERN_NAME = ['None', 'Carbon', 'Grid', 'Lines', 'Dots', 'Stripes']
 const COLS = ['FFFFFF', 'A5AFBA', '81C4FF', '5BA8FF', '1C69D4', '4FD8C4', '2FE0C8', '7BD65A', 'C6E84A', 'FFD23F', 'FFB03A', 'FF8A3D', 'FF5A36', 'E7222E', 'FF4F9A', 'D36BFF', 'B48CFF']
 const BACKS = ['000000', '05070A', '101418', '2A2E34', '0A1220', '0A1A30', '10294A', '1A0F2E', '2B0F3A', '0C1F1A', '1C2410', '24100C', '1A0505', '3A1408']
@@ -210,9 +238,11 @@ function write(pages) {
     t += `p ${p.bg} ${p.bg2} ${p.text} ${p.name}\n`
     if (p.pattern) t += `d ${p.pattern}\n`
     if (p.pic) t += `b ${p.pic} ${p.dark}\n`
+    if (p.instead != null) t += `r ${p.instead}\n`
     for (const i of p.items) {
       t += `i ${i.type} ${i.src} ${i.x} ${i.y} ${i.w} ${i.h} ${i.color} ${num(i.lo)} ${num(i.hi)} ${i.warn === null ? '-' : num(i.warn)}${i.name ? ' ' + i.name : ''}\n`
-      if (Object.keys(PLAIN).some(k => i[k] !== PLAIN[k])) t += `o ${i.thick} ${+i.number} ${+i.label} ${i.color2 || '-'}\n`
+      if (Object.keys(PLAIN).some(k => i[k] !== PLAIN[k])) t += `o ${i.thick} ${+i.number} ${+i.label} ${i.color2 || '-'}${i.style === 'standard' ? '' : ' ' + i.style}\n`
+      if (i.type === 'car' && (i.car != null || i.paint != null)) t += `c ${i.car ?? '-'} ${i.paint ?? '-'}\n`
     }
   }
   const b = pages.boot, first = pages.findIndex(p => p.first) + 1
@@ -222,7 +252,7 @@ function write(pages) {
 }
 function read(text, most = PAGES) {
   const lines = text.split(/\r?\n/), pages = []
-  let first = 0, styled = null
+  let first = 0, styled = null, chosen = null
   if (lines[0] !== 'e9x-studio 1') throw Error('This is not a Studio file.')
   const colour = c => { if (!/^[0-9a-f]{6}$/i.test(c)) throw 0; return c.toUpperCase() }
   const value = v => { if (!/^[-+]?\d*\.?\d+$/.test(v) || Math.abs(v) > 1e5) throw 0; return +v }
@@ -237,6 +267,16 @@ function read(text, most = PAGES) {
         if (p.pic || n % 1 || n < 1 || n > PICS || dark % 1 || dark < 0 || dark > DARKEST || pages.some(q => q.pic === n)) throw 0
         Object.assign(p, {pic: n, dark})
       }
+      else if (f[0] === 'r' && f.length === 2) {
+        const v = value(f[1])
+        if (pages.at(-1).instead != null || !GAUGEPAGES[v] || v === FAULTS || pages.some(p => p.instead === v)) throw 0
+        pages.at(-1).instead = v
+      }
+      else if (f[0] === 'c' && f.length === 3) {
+        const i = pages.at(-1).items.at(-1), [car, paint] = f.slice(1).map(v => v === '-' ? null : value(v))
+        if (i.type !== 'car' || i === chosen || (car !== null && (car % 1 || car < 0 || car > 18)) || (paint !== null && !PAINTS[paint])) throw 0
+        Object.assign(chosen = i, {car, paint})
+      }
       else if (f[0] === 's' && !pages.boot && f.length >= 8) {
         const [pic, dark, secs, line, info] = f.slice(1, 6).map(value)
         if (![0, BOOTPIC].includes(pic) || dark % 1 || dark < 0 || dark > DARKEST || secs % 1 || secs < 2 || secs > 8 || ![0, 1].includes(line) || ![0, 1].includes(info) || !/^[tmb]$/.test(f[7])) throw 0
@@ -246,11 +286,11 @@ function read(text, most = PAGES) {
       else if (f[0] === 'i' && f.length >= 11 && TYPES.includes(f[1]) && src(f[2]) && pages.at(-1).items.length < ITEMS) {
         const [x, y, w, h] = f.slice(3, 7).map(value)
         const i = {type: f[1], src: f[2], x, y, w, h, color: colour(f[7]), lo: value(f[8]), hi: value(f[9]), warn: f[10] === '-' ? null : value(f[10]), ...PLAIN, name: cleanName(f.slice(11).join(' '))}
-        if ([x, y, w, h].some(v => v < 0 || v % 1) || w < MINW || h < MINH || x + w > W || y + h > H || i.hi <= i.lo || (i.type === 'text' && !i.name)) throw 0
+        if ([x, y, w, h].some(v => v < 0 || v % 1) || w < MINW || h < MINH || x + w > W || y + h > H || i.hi <= i.lo || (i.type === 'text' && !i.name) || (i.type === 'car' && pages.at(-1).items.some(q => q.type === 'car'))) throw 0
         pages.at(-1).items.push(i)
-      } else if (f[0] === 'o' && f.length === 5 && pages.at(-1).items.at(-1) !== styled && /^[123] [01] [01]$/.test(f.slice(1, 4).join(' '))) {
+      } else if (f[0] === 'o' && (f.length === 5 || (f.length === 6 && STYLES.some(([key]) => key === f[5]))) && pages.at(-1).items.at(-1) !== styled && /^[123] [01] [01]$/.test(f.slice(1, 4).join(' '))) {
         styled = pages.at(-1).items.at(-1)
-        Object.assign(styled, {thick: +f[1], number: f[2] === '1', label: f[3] === '1', color2: f[4] === '-' ? null : colour(f[4])})
+        Object.assign(styled, {thick: +f[1], number: f[2] === '1', label: f[3] === '1', color2: f[4] === '-' ? null : colour(f[4]), style: f[5] || 'standard'})
       } else throw 0
     } catch { throw Error(`Line ${n + 1} of the file could not be read.`) }
   })
@@ -275,7 +315,166 @@ function step(lo, hi) {
   for (let p = 10 ** Math.floor(Math.log10((hi - lo) / 8)); ; p *= 10)
     for (const k of [1, 2, 5]) if ((hi - lo) / (k * p) <= 8.001) return k * p
 }
+// ---------- rings and bars in every style, as src/ui_gauge.inc ----------
+const styleOf = i => i.style !== 'standard' ? i.style : i.type === 'ticks' || i.type === 'segments' ? 'pieces' : 'smooth'
+const hasHand = s => s === 'analog' || s === 'e9x', RAD = Math.PI / 180
+const handColour = (s, own, k) => s === 'e9x' && !k.on ? 'FF5A28' : own, chrome = k => k.on ? mix(k.on, k.bg, 110) : 'B8C0CC'
+function ringCut(s, d, w) {  // degrees from one piece to the next, and of the piece itself
+  const deg = Math.PI * (d - w) / 360, first = (list, ok) => list.find(ok) ?? list.at(-1)
+  if (s === 'dots') { const n = first([6, 9, 18], n => n * deg * 0.72 >= w * 0.7); return [n, n] }
+  if (s === 'lines') { const n = first([3, 6, 9], n => n * deg >= 6); return [n, n] }
+  return {pieces: [9, 6], rising: [9, 7], blocks: [18, 15], slim: [2, 2], marker: [2, 2], analog: [1, 1], e9x: [1, 1]}[s] || [3, 3]
+}
+// span degrees from `from`, lit up to f (0..1); colourAt(q): the colour at q of the scale; marks: degrees between two marks of Analog.
+function drawBand(c, k, s, cx, cy, d, w, from, span, f, colourAt, marks) {
+  const [step, len] = ringCut(s, d, w), N = int(span / step), lit = Math.round(f * N), r = d / 2, start = n => from + n * step + int((step - len) / 2)
+  const base = c.globalAlpha, at = (n) => colourAt((n + 0.5) / N), tip = lit < N ? start(lit) : start(N - 1) + len
+  const arc = (out, wide, a0, a1, col, alpha) => { c.globalAlpha = base * alpha; c.strokeStyle = '#' + col; c.lineWidth = wide; c.lineCap = 'butt'; c.beginPath(); c.arc(cx, cy, r - out - wide / 2, a0 * RAD, a1 * RAD); c.stroke() }
+  const circle = (a, dia, col, alpha) => {
+    const m = r - w / 2, x0 = Math.round(cx + Math.cos(a * RAD) * m - dia / 2), y0 = Math.round(cy + Math.sin(a * RAD) * m - dia / 2)
+    c.globalAlpha = base * alpha; c.fillStyle = '#' + col; c.beginPath(); c.arc(x0 + dia / 2, y0 + dia / 2, dia / 2, 0, 7); c.fill()
+  }
+  c.save()
+  if (hasHand(s)) {
+    let rim = 0
+    if (s === 'e9x') { rim = Math.max(2, int(d / 110)); arc(0, rim, from, from + span, chrome(k), 1); rim++ }
+    const ro = r - rim, long = Math.max(w - rim, int(d / 18))
+    for (let n = 0; n * marks <= span + 0.01; n++) {
+      if (n && span >= 359 && n * marks > span - 0.5) break
+      const major = n % 5 === 0, a = (from + n * marks) * RAD, inner = ro - (major ? long : long * 0.55), zone = at(Math.min(N - 1, int(n * marks + 0.01)))
+      c.globalAlpha = base * (major ? 1 : 0.6); c.strokeStyle = '#' + (zone === k.red ? k.red : k.text); c.lineWidth = major ? d >= 150 ? 4 : 3 : 2; c.lineCap = 'butt'
+      c.beginPath(); c.moveTo(cx + Math.cos(a) * ro, cy + Math.sin(a) * ro); c.lineTo(cx + Math.cos(a) * inner, cy + Math.sin(a) * inner); c.stroke()
+    }
+    const a = tip * RAD, half = Math.max(2, int(d / 60)), x = Math.cos(a), y = Math.sin(a), inner = r * 0.62
+    c.globalAlpha = base; c.fillStyle = '#' + handColour(s, at(clamp(lit - 1, 0, N - 1)), k)
+    c.beginPath(); c.moveTo(cx + x * (r - 1), cy + y * (r - 1)); c.lineTo(cx + x * inner - y * half, cy + y * inner + x * half); c.lineTo(cx + x * inner + y * half, cy + y * inner - x * half); c.fill()
+    c.restore()
+    return
+  }
+  const whole = ['rising', 'dots', 'lines'].includes(s)
+  const alphaAt = n => n >= lit || s === 'marker' ? 0.2 : s === 'comet' ? Math.max(70, 255 - int((lit - 1 - n) / 3) * 31) / 255 : 1
+  for (let n = 0; n < N;) {
+    const col = at(n), alpha = alphaAt(n), first = n
+    let m = n + 1
+    while (!whole && step === len && m < N && at(m) === col && alphaAt(m) === alpha) m++
+    n = m
+    const on = alpha === 1, a0 = start(first), end = start(m - 1) + len, a1 = end + (on && step === len && m < N && alphaAt(m) === 1 ? 1 : 0)
+    if (s === 'dots') circle((a0 + end) / 2, Math.min(w, int(step * 0.72 * Math.PI * (d - w) / 360)), col, alpha)
+    else if (s === 'lines') {
+      const a = (a0 + end) / 2 * RAD
+      c.globalAlpha = base * alpha; c.strokeStyle = '#' + col; c.lineWidth = 3; c.lineCap = 'butt'
+      c.beginPath(); c.moveTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); c.lineTo(cx + Math.cos(a) * (r - w), cy + Math.sin(a) * (r - w)); c.stroke()
+    } else if (s === 'rising') arc(0, Math.max(2, int(w * (25 + 75 * (first + 0.5) / N) / 100)), a0, end, col, alpha)
+    else if (s === 'slim') { const t = Math.max(3, int(w / 3)); arc(int((w - t) / 2), t, a0, a1, col, alpha) }
+    else if (s === 'double') { const t = Math.max(2, int(w * 3 / 10)); arc(0, t, a0, a1, col, alpha); arc(w - t, t, a0, a1, col, alpha) }
+    else if (s === 'neon') {
+      const t = Math.max(2, int(w * 2 / 5)), g = int(w * 7 / 10)
+      if (on) { arc(0, w, a0, end, col, 50 / 255); arc(int((w - g) / 2), g, a0, end, col, 90 / 255) }
+      arc(int((w - t) / 2), t, a0, a1, on ? mix('FFFFFF', col, 90) : col, alpha)
+    } else arc(0, w, a0, a1, col, alpha)
+  }
+  if (s === 'slim') circle(tip, w, k.text, 1)
+  if (s === 'marker') arc(0, w, tip - 3, tip + 3, at(Math.min(lit, N - 1)), 1)
+  c.restore()
+}
+const barRows = across => Math.max(1, int((across + 4) / 18))
+function barCut(s, len, across) {  // pieces along the bar, pixels between them
+  if (s === 'dots') { const rows = barRows(across), dia = int((across - 4 * (rows - 1)) / rows); return [Math.max(4, int((len + 4) / (dia + 4))), 4] }
+  return {pieces: [Math.max(6, int(len / 15)), 4], blocks: [Math.max(4, int(len / 36)), 6], lines: [Math.max(6, int(len / 7)), 4], rising: [Math.max(6, int(len / 12)), 3]}[s] || [Math.max(8, int(len / 3)), 0]
+}
+// Filled from `start` to `end`, both 0..1 from the left or from the foot; mark: from one mark of Analog to the next.
+function drawBar(c, k, s, x, y, w, h, start, end, colourAt, mark) {
+  const vert = h > w, len = vert ? h : w, wide = vert ? w : h, [cut, gap] = barCut(s, len, wide), n = start === 0.5 ? cut + cut % 2 : cut, base = c.globalAlpha
+  const flip = q => vert ? n - q : q, first = Math.round(start * n), more = Math.sign(end - start) * Math.round(Math.abs(end - start) * n), from = flip(first), to = flip(Math.min(n, first + more)), lo = Math.min(from, to), hi = Math.max(from, to)
+  const at = q => colourAt(((vert ? n - 1 - q : q) + 0.5) / n)
+  const put = (p0, p1, t0, t1, col, alpha = 1, r = 0) => {
+    c.globalAlpha = base * alpha; c.fillStyle = '#' + col
+    const b = vert ? [x + t0, y + p0, t1 - t0, p1 - p0] : [x + p0, y + t0, p1 - p0, t1 - t0]
+    if (r) { c.beginPath(); c.arc(b[0] + b[2] / 2, b[1] + b[3] / 2, b[2] / 2, 0, 7); c.fill() } else c.fillRect(...b)
+  }
+  const strip = (p0, p1, t, col, alpha) => { const t0 = int((wide - t) / 2); put(p0, p1, t0, t0 + t, col, alpha) }
+  c.save()
+  if (hasHand(s)) {
+    const e9x = s === 'e9x', foot = e9x && wide >= 12 ? wide - 4 : wide
+    if (e9x) put(0, len, wide - 2, wide, chrome(k))
+    for (let q = 0; q * mark <= 1.0001; q++) {
+      const major = q % 5 === 0, f = vert ? 1 - q * mark : q * mark, m = major ? wide >= 14 ? 4 : 3 : 2, p = Math.round(f * (len - m))
+      if (!major && mark * len < 5) continue
+      put(p, p + m, major ? 0 : int(foot / 2), foot, at(clamp(int(f * n), 0, n - 1)) === k.red ? k.red : k.text, major ? 1 : 0.6)
+    }
+  } else for (let q = 0; q < n; q++) {
+    const lit = q >= lo && q < hi, own = at(q), p0 = int(q * (len + gap) / n), p1 = int((q + 1) * (len + gap) / n) - gap
+    const back = int((to > q ? to - 1 - q : q - to) / 3), col = !lit || s === 'marker' ? mix(own, k.bg, 52) : s === 'comet' ? mix(own, k.bg, Math.max(80, 255 - back * 25)) : own
+    if (s === 'dots') {
+      const rows = barRows(wide), pitch = int((wide + 4) / rows), dia = Math.min(int((wide - 4 * (rows - 1)) / rows), p1 - p0), p = p0 + int((p1 - p0 - dia) / 2)
+      for (let v = 0; v < rows; v++) { const t = v * pitch + int((pitch - 4 - dia) / 2); put(p, p + dia, t, t + dia, col, 1, 1) }
+    } else if (s === 'slim') strip(p0, p1, Math.max(3, int(wide / 3)), col)
+    else if (s === 'double') { const t = Math.max(2, int(wide * 3 / 10)); put(p0, p1, 0, t, col); put(p0, p1, wide - t, wide, col) }
+    else if (s === 'neon') {
+      if (lit) { put(p0, p1, 0, wide, col, 50 / 255); strip(p0, p1, int(wide * 7 / 10), col, 90 / 255) }
+      strip(p0, p1, Math.max(2, int(wide * 2 / 5)), lit ? mix('FFFFFF', col, 90) : col)
+    } else if (s === 'rising') { const f = (q + 0.5) / n; put(p0, p1, wide - Math.max(2, int(wide * (25 + 75 * (vert ? 1 - f : f)) / 100)), wide, col) }
+    else put(p0, p1, 0, wide, col)
+  }
+  if (s === 'slim' || s === 'marker' || hasHand(s)) {
+    const size = s === 'slim' ? Math.min(wide, 30) : Math.max(6, int(len / (hasHand(s) ? 70 : 40))), p = clamp(int(to * len / n) - int(size / 2), 0, Math.max(0, len - size)), t = int((wide - size) / 2)
+    if (s === 'slim') put(p, p + size, t, t + size, k.text, 1, 1)
+    else put(p, p + size, 0, wide, handColour(s, at(clamp(to - (to > from), 0, n - 1)), k))
+  }
+  c.restore()
+}
+const MCOLS = k => k.on ? [mix(k.on, k.bg, 90), mix(k.on, k.bg, 160), k.on] : ['81C4FF', '1C69D4', 'E7222E']
+// Which of its seven pieces a digit lights: top, right, right, bottom, left, left, middle.
+const LCD = {0: 0x3F, 1: 0x06, 2: 0x5B, 3: 0x4F, 4: 0x66, 5: 0x6D, 6: 0x7D, 7: 0x07, 8: 0x7F, 9: 0x6F, '-': 0x40, N: 0x54}
+// ---------- the cars: a white one and a map of its parts, painted here as src/ui_cars.inc does ----------
+const SEEN = {x: 6, y: 40, w: 536, h: 280, all: 560, high: 336}  // the part of the picture that has car in it
+const cars = {}, painted = new Map()
+function carData(n) {  // undefined until both are here; asked for once
+  if (cars[n] === undefined) {
+    cars[n] = null
+    const one = parts => turn(async () => {
+      const r = await fetch(`car?n=${n}&parts=${parts}`, {signal: after(20000)}), f = new FileReader()
+      if (!r.ok) throw 0
+      const b = await r.blob(), img = await new Promise((ok, no) => { f.onloadend = () => draws(f.result).then(ok, no); f.readAsDataURL(b) }), [, x] = canvas(SEEN.all, SEEN.high)
+      x.drawImage(img, 0, 0)
+      return x.getImageData(0, 0, SEEN.all, SEEN.high).data
+    })
+    Promise.all([one(0), one(1)]).then(([white, parts]) => { cars[n] = {white, parts}; if (at < 0 || !item()) show() }, () => { setTimeout(() => { delete cars[n] }, 5000) })
+  }
+  return cars[n]
+}
+function carPicture(n, paint, night) {
+  const key = [n, paint, night].join(), d = !painted.has(key) && carData(n)
+  if (painted.has(key)) return painted.get(key)
+  if (!d) return null
+  const [, r, g, b, deep] = PAINTS[paint], [c, x] = canvas(SEEN.w, SEEN.h), out = x.createImageData(SEEN.w, SEEN.h), tone = [], lit = night && rgb(night)
+  for (let i = 0; i < 256; i++) {
+    const t = Math.min(i / 236, 1.08), q = t ** (1 + 1.1 * deep), s = clamp((t - .62) / .4, 0, 1), shine = s * s * (34 + 36 * deep) * deep
+    tone.push([r * q + shine * .92, g * q + shine * .97, b * q + shine * 1.05])
+  }
+  for (let y = 0, o = 0; y < SEEN.h; y++) for (let u = 0; u < SEEN.w; u++, o += 4) {
+    const p = ((y + SEEN.y) * SEEN.all + u + SEEN.x) * 4, a = d.parts[p + 2] / 255, m = deep ? d.parts[p] / 255 : 0
+    if (a < .004) continue
+    const t = tone[int(d.white[p] * .299 + d.white[p + 1] * .587 + d.white[p + 2] * .114)]
+    let q = [0, 1, 2].map(k => (d.white[p + k] * (1 - m) + t[k] * m) / a)
+    if (lit) { const l = Math.min(1, (q[0] * .299 + q[1] * .587 + q[2] * .114) / 255) * .8; q = lit.map(v => v * l) }
+    out.data.set(q, o)
+    out.data[o + 3] = a * 255
+  }
+  x.putImageData(out, 0, 0)
+  if (painted.size > 24) painted.clear()
+  painted.set(key, c)
+  return c
+}
+const carIs = i => [i.car ?? gauge?.car?.[0] ?? 6, i.paint ?? gauge?.car?.[1] ?? 0]  // null: as chosen on the gauge
+
 function draw(c, i, k, v, hist) {
+  if (i.type === 'car') {
+    const pic = carPicture(...carIs(i), k.on), w = int(Math.min(i.w, i.h * SEEN.w / SEEN.h, SEEN.w)), h = int(w * SEEN.h / SEEN.w), x = i.x + int((i.w - w) / 2), y = i.y + int((i.h - h) / 2)
+    if (pic) c.drawImage(pic, x, y, w, h)
+    else { c.strokeStyle = '#' + k.dim; c.lineWidth = 2; c.strokeRect(x + 1, y + 1, w - 2, h - 2) }
+    return
+  }
   const s = src(i.src), f = clamp((v - i.lo) / (i.hi - i.lo), 0, 1), red = i.warn === null ? 2 : (i.warn - i.lo) / (i.hi - i.lo)
   let hot = i.warn !== null && v >= i.warn, thick = (...a) => a[i.thick - 1]
   const text = (font, col, al, x, y, w, t) => {
@@ -296,6 +495,32 @@ function draw(c, i, k, v, hist) {
   const rect = (x, y, w, h, col) => { c.fillStyle = '#' + col; c.fillRect(x, y, w, h) }
   const round = (x, y, w, h, r) => { c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, r) : c.rect(x, y, w, h) }
   const own = i.name || s.name + (i.type === 'highest' ? ' max' : ''), caption = (al, x, y, w, unit = true) => i.label && text([22, 'Txt'], k.dim, al, x, y, w, unit && s.unit ? `${own}  ${s.unit}` : own)
+  const disc = (cx, cy, d, top, bottom) => {
+    const x0 = cx - int(d / 2), y0 = cy - int(d / 2), g = c.createLinearGradient(0, y0, 0, y0 + d)
+    g.addColorStop(0, '#' + top); g.addColorStop(1, '#' + bottom)
+    c.fillStyle = g; c.beginPath(); c.arc(x0 + d / 2, y0 + d / 2, d / 2, 0, 7); c.fill()
+  }
+  const dialMarks = (cx, cy, R, from, span, major, t) => {
+    const st = step(i.lo, i.hi), range = i.hi - i.lo
+    c.lineCap = 'butt'
+    for (let n = 0; n * st / 5 <= range * 1.0001; n++) {
+      const q = n * st / 5 / range, a = (from + span * q) * RAD, r = R - (n % 5 ? int(major * 55 / 100) : major)
+      c.strokeStyle = '#' + (q >= red - 0.0001 ? k.red : n % 5 ? k.dim : k.text); c.lineWidth = n % 5 ? Math.max(1, int(t / 2)) : t
+      c.beginPath(); c.moveTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R); c.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); c.stroke()
+    }
+  }
+  const hand = (cx, cy, deg, out, tail, half, cap, dark) => {  // narrows to its tip, with a cap over the middle
+    const a = deg * RAD, x = Math.cos(a), y = Math.sin(a), bx = cx - x * tail, by = cy - y * tail, edge = Math.max(1, int(cap / 10))
+    c.fillStyle = '#' + on; c.beginPath(); c.moveTo(cx + x * out, cy + y * out); c.lineTo(bx - y * half, by + x * half); c.lineTo(bx + y * half, by - x * half); c.fill()
+    c.fillStyle = '#' + (k.on ? mix(on, k.bg, 60) : dark ? '343A43' : on); c.beginPath(); c.arc(cx, cy, cap / 2, 0, 7); c.fill()
+    c.fillStyle = '#' + (k.on ? mix(on, k.bg, 26) : '191C21'); c.beginPath(); c.arc(cx, cy, cap / 2 - edge, 0, 7); c.fill()
+  }
+  const graphHead = () => {  // name and number over a graph; how much room they take
+    const top = i.number || i.label ? Math.min(56, int(h / 3)) : 0, half = int(w * 55 / 100)
+    caption('left', x, y + top - 18, half, w >= 260)
+    number('right', x + half, y + int(top / 2) - 3, int(w * 45 / 100), top - 8)
+    return top
+  }
   const {x, y, w, h} = i, on = k.on || i.color, on2 = k.on || i.color2 || i.color, colourAt = q => q >= red ? k.red : on === on2 ? on : mix(on2, on, int(q * 255))
   if (i.type === 'text') text(fit(i.name, w, h), on, 'center', x, y + int(h / 2), w, i.name)
   else if (i.type === 'lamp') {
@@ -308,37 +533,159 @@ function draw(c, i, k, v, hist) {
     const t = thick(2, 4, 8)
     w >= h ? rect(x, y + int((h - t) / 2), w, t, on) : rect(x + int((w - t) / 2), y, t, h, on)
   } else if (i.type === 'stripes') {
-    const cols = k.on ? [mix(on, k.bg, 90), mix(on, k.bg, 160), on] : ['81C4FF', '1C69D4', 'E7222E'], full = Math.min(w, h)
+    const cols = MCOLS({...k, on: k.on && on}), full = Math.min(w, h)
     cols.forEach((col, n) => { const a = int(full * n / 3), z = int(full * (n + 1) / 3); w >= h ? rect(x, y + a, w, z - a, col) : rect(x + a, y, z - a, h, col) })
   } else if (i.type === 'number' || i.type === 'highest') {
     if (hist) { v = Math.max(v, ...hist); hot = i.warn !== null && v >= i.warn }
     const cap = i.label && h >= 90 ? 32 : 0
     if (cap) caption('center', x, y + 14, w)
     number('center', x, y + cap + int((h - cap) / 2), w, h - cap - 4, on)
-  } else if (i.type === 'ring' || i.type === 'ticks' || i.type === 'half') {
-    const half = i.type === 'half', ticks = i.type === 'ticks', cap = half && i.label ? 30 : 0, d = half ? Math.max(20, Math.min(w, 2 * (h - cap))) : Math.min(w, h)
-    const cx = x + int(w / 2), cy = half ? y + int((h - cap - int(d / 2)) / 2) + int(d / 2) : y + int(h / 2)
-    const N = half ? 60 : ticks ? 30 : 90, from = half ? 180 : ticks ? 136 : 135, step = ticks ? 9 : 3, len = ticks ? 6 : 3, lit = Math.round(f * N)
-    const t = ticks ? thick(int(d / 12), int(d / 8), int(d / 5)) : thick(Math.max(4, int(d / 28)), Math.max(8, int(d / 14)), Math.max(12, int(d / 8)))
-    c.save(); c.lineWidth = t; c.lineCap = 'butt'
-    const base = c.globalAlpha
-    for (let n = 0; n < N;) {  // pieces that touch and look the same are one arc
-      const col = colourAt((n + 0.5) / N)
-      let m = n + 1
-      while (!ticks && m < N && m !== lit && colourAt((m + 0.5) / N) === col) m++
-      c.globalAlpha = base * (n < lit ? 1 : 0.2); c.strokeStyle = '#' + col
-      c.beginPath(); c.arc(cx, cy, d / 2 - t / 2, (from + step * n) * Math.PI / 180, (from + step * (m - 1) + len + (!ticks && m < lit)) * Math.PI / 180); c.stroke()  // a degree under the next lit one: no seam
-      n = m
-    }
-    c.restore()
-    if (half) {
+  } else if (['ring', 'ticks', 'half', 'circle', 'arc', 'glass'].includes(i.type)) {
+    const ringW = d => i.type === 'ticks' ? thick(int(d / 12), int(d / 8), int(d / 5)) : thick(Math.max(4, int(d / 28)), Math.max(8, int(d / 14)), Math.max(12, int(d / 8)))
+    const ring = (kk, cx, cy, d, t, from, span) => drawBand(c, {...kk, on: k.on}, styleOf(i), cx, cy, d, t, from, span, f, colourAt, span * step(i.lo, i.hi) / 5 / (i.hi - i.lo))
+    const cx = x + int(w / 2), cap = i.label ? 30 : 0
+    if (i.type === 'half') {
+      const d = Math.max(20, Math.min(w, 2 * (h - cap))), cy = y + int((h - cap - int(d / 2)) / 2) + int(d / 2)
+      ring(k, cx, cy, d, ringW(d), 180, 180)
       number('center', cx - int(d * 28 / 100), cy - int(d * 13 / 100), int(d * 56 / 100), int(d * 24 / 100))
       caption('center', cx - int(d / 2), cy + 16, d, d >= 220)
+    } else if (i.type === 'arc') {
+      const d = Math.max(20, Math.min(int(w * 112 / 100), int((h - cap) * 320 / 100))), y0 = y + int((h - cap - int(d * 31 / 100)) / 2)
+      ring(k, cx, y0 + int(d / 2), d, ringW(int(d * 70 / 100)), 207, 126)
+      number('center', cx - int(d * 22 / 100), y0 + int(d * 21 / 100), int(d * 44 / 100), int(d * 16 / 100))
+      caption('center', x, y0 + int(d * 31 / 100) + 14, w, w >= 220)
+    } else if (i.type === 'circle') {
+      const d = Math.min(w, h), cy = y + int(h / 2)
+      ring(k, cx, cy, d, ringW(d), 270, 360)
+      number('center', cx - int(d * 31 / 100), cy, int(d * 62 / 100), int(d * 34 / 100))
+      caption('center', cx - int(d * 30 / 100), cy + int(d * 24 / 100), int(d * 60 / 100), d >= 260)
     } else {
-      const inside = ticks ? 27 : 31
+      const cy = y + int(h / 2), page = k
+      let d = Math.min(w, h)
+      if (i.type === 'glass') {
+        const rim = Math.max(4, int(d / 32))
+        disc(cx, cy, d, k.on ? mix(on, k.bg, 110) : '8A94A6', k.on ? mix(on, k.bg, 30) : '232833')
+        if (!k.on) k = {...k, text: 'F4F7FC', dim: '9AA6BA', bg: '101420'}
+        disc(cx, cy, d - 2 * rim, k.bg, k.bg)
+        d -= 2 * rim + 2 * Math.max(4, int(d / 40))
+      }
+      ring(k, cx, cy, d, ringW(d), 135, 270)
+      const inside = i.type === 'ticks' ? 27 : 31
       number('center', cx - int(d * inside / 100), cy, int(d * inside * 2 / 100), int(d * 36 / 100))
-      caption('center', cx - int(d / 2), cy + int(d * 36 / 100), d, d >= 220)
+      if (d >= 84) caption('center', cx - int(d / 2), cy + int(d * 36 / 100), d, d >= 220)
+      k = page
     }
+  } else if (i.type === 'e9x' || i.type === 'sport') {
+    const e9x = i.type === 'e9x', d = Math.min(w, h), cx = x + int(w / 2), cy = y + int(h / 2), rim = e9x ? Math.max(4, int(d / 34)) : Math.max(2, int(d / 110)), page = k
+    if (e9x) {
+      disc(cx, cy, d, k.on ? mix(on, k.bg, 110) : 'D5DBE4', k.on ? mix(on, k.bg, 30) : '3A414C')
+      if (!k.on) k = {...k, text: 'F4F7FC', dim: 'A4ADBB', bg: '080C10'}
+      disc(cx, cy, d - 2 * rim, k.bg, k.bg)
+    } else {
+      disc(cx, cy, d, mix(k.text, k.bg, 70), mix(k.text, k.bg, 70))
+      k = {...k, bg: mix(k.text, k.bg, 12)}
+      disc(cx, cy, d - 2 * rim, k.bg, k.bg)
+    }
+    const R = int(d / 2) - rim - Math.max(3, int(d / 60)), major = int(d * (e9x ? 5 : 7) / 100), st = step(i.lo, i.hi), span = i.hi - i.lo
+    if (e9x && red < 1) { const t = Math.max(2, int(d / 90)); c.strokeStyle = '#' + k.red; c.lineWidth = t; c.lineCap = 'butt'; c.beginPath(); c.arc(cx, cy, R - t / 2, (135 + Math.round(270 * Math.max(0, red))) * RAD, 405 * RAD); c.stroke() }
+    dialMarks(cx, cy, R, 135, 270, major, Math.max(2, int(d / (e9x ? 80 : 60))))
+    if (d >= 180) for (let n = 0; n * st <= span * 1.0001; n++) {
+      const font = d >= 320 ? [28, 'Bold'] : [22, 'Txt'], a = (135 + 270 * n * st / span) * RAD, r = R - major - int(font[0] * 80 / 100), q = i.lo + n * st
+      text(font, k.text, 'center', Math.round(cx + Math.cos(a) * r) - 30, Math.round(cy + Math.sin(a) * r), 60, num(i.hi >= 3000 ? q / 1000 : q))
+    }
+    if (d >= 130) number('center', cx - int(d * 16 / 100), cy + int(d * 25 / 100), int(d * 32 / 100), int(d * 14 / 100))
+    if (d >= 130) caption('center', cx - int(d * 25 / 100), e9x ? cy + int(d * 38 / 100) : cy - int(d * 19 / 100), int(d / 2), d >= 260)
+    if (!e9x) { const mw = Math.max(6, int(d * 8 / 100)), mh = Math.max(3, int(d / 60)); MCOLS(k).forEach((col, n) => rect(cx - int(3 * mw / 2) + n * mw, cy + int(d * 36 / 100), mw, mh, col)) }
+    hand(cx, cy, 135 + 270 * f, R - int(major * (e9x ? 60 : 30) / 100), int(d * (e9x ? 2 : 12) / 100), thick(Math.max(2, int(d / 90)), Math.max(3, int(d / 62)), Math.max(4, int(d / 42))), Math.max(8, int(d * (e9x ? 17 : 11) / 100)), e9x)
+    k = page
+  } else if (i.type === 'fan') {
+    const foot = i.label || i.number ? 40 : 0, cap = Math.max(8, int(Math.min(w, h) * 9 / 100)), R = Math.max(12, Math.min(int(w * 68 / 100), h - foot - int(cap / 2) - 2))
+    const cx = x + int(w / 2), cy = y + int((h - foot - R - int(cap / 2)) / 2) + R, major = Math.max(6, int(R * 13 / 100)), t = Math.max(2, int(R / 50)), half = int(w * 55 / 100)
+    c.lineWidth = t; c.lineCap = 'butt'
+    for (let a = 225; a < 315; a += 3) { c.strokeStyle = '#' + ((a - 223.5) / 90 >= red ? k.red : k.text); c.beginPath(); c.arc(cx, cy, R - t / 2, a * RAD, (a + 3) * RAD); c.stroke() }
+    dialMarks(cx, cy, R, 225, 90, major, t)
+    if (R >= 110) for (const q of [i.lo, i.hi]) { const a = (q === i.lo ? 231 : 309) * RAD, r = R - major - 18; text([22, 'Txt'], k.dim, 'center', Math.round(cx + Math.cos(a) * r) - 30, Math.round(cy + Math.sin(a) * r), 60, num(i.hi >= 3000 ? q / 1000 : q)) }
+    if (foot) {
+      caption(i.number ? 'left' : 'center', x, y + h - 14, i.number ? half : w, w >= 260)
+      number(i.label ? 'right' : 'center', i.label ? x + half : x, y + h - 16, i.label ? int(w * 45 / 100) : w, 28)
+    }
+    hand(cx, cy, 225 + 90 * f, R - int(major * 40 / 100), 0, thick(Math.max(2, int(R / 45)), Math.max(3, int(R / 30)), Math.max(4, int(R / 20))), cap, true)
+  } else if (i.type === 'tile') {
+    const page = k, bar = thick(6, 10, 18), top = i.label ? 40 : 12, bottom = h - 14 - bar - 10, x0 = x + 26, w0 = Math.max(8, w - 42)
+    k = {...k, bg: mix(k.text, k.bg, 22)}
+    c.fillStyle = '#' + k.bg; round(x, y, w, h, Math.min(14, h / 2)); c.fill()
+    c.fillStyle = '#' + on; round(x + 8, y + 14, 6, Math.max(4, h - 28), Math.min(3, Math.max(4, h - 28) / 2)); c.fill()
+    if (i.label && bottom - top < 30) {
+      const name = w0 >= 150 ? int(w0 * 58 / 100) : 0
+      if (name) caption('left', x0, y + int((8 + bottom) / 2), name, false)
+      number('right', x0 + name, y + int((8 + bottom) / 2), w0 - name, bottom - 8)
+    } else {
+      caption('left', x0, y + 24, w0, w >= 200)
+      number('left', x0, y + int((top + bottom) / 2), w0, bottom - top)
+    }
+    drawBar(c, k, styleOf(i), x0, y + h - 14 - bar, w0, bar, 0, f, colourAt, step(i.lo, i.hi) / 5 / (i.hi - i.lo))
+    k = page
+  } else if (i.type === 'lcd') {
+    const cap = i.label && h >= 90 ? 32 : 0, len = t => t.replace('.', '').length, chars = Math.max(len(valueText(s, i.lo)), len(valueText(s, i.hi))) + (s.dec === 2 && i.lo >= 0)
+    if (cap) caption('center', x, y + 14, w)
+    const dh = Math.max(12, Math.min(h - cap - 6, int(w * 100 / (chars * 74 - 18)))), dw = int(dh * 56 / 100), gap = int(dh * 18 / 100), t = Math.max(2, int(dh * thick(8, 12, 16) / 100)), half = int((dh - 3 * t) / 2), slit = Math.max(1, int(t / 6))
+    const full = chars * (dw + gap) - gap, x0 = x + int((w - full) / 2), y0 = y + cap + int((h - cap - dh) / 2), lit = hot ? k.red : on, off = mix(on, k.bg, 26)
+    const put = (px, py, pw, ph, isOn) => { c.fillStyle = '#' + (isOn ? lit : off); round(x0 + px, y0 + py, pw, ph, int(t / 3)); c.fill() }
+    let t0 = valueText(s, v)
+    while (len(t0) > chars) t0 = t0.slice(1)
+    const digits = t0.replace('.', '').padStart(chars), dot = t0.includes('.') ? chars - len(t0.slice(t0.indexOf('.'))) - 1 : -1
+    ;[...digits].forEach((ch, n) => {
+      const px = n * (dw + gap), b = LCD[ch] || 0, a = int(t / 2) + slit, tall = half + t - 2 * slit
+      put(px + a, 0, dw - t - 2 * slit, t, b & 1); put(px + dw - t, a, t, tall, b & 2); put(px + dw - t, t + half + a, t, tall, b & 4); put(px + a, dh - t, dw - t - 2 * slit, t, b & 8)
+      put(px, t + half + a, t, tall, b & 16); put(px, a, t, tall, b & 32); put(px + a, t + half, dw - t - 2 * slit, t, b & 64)
+      if (n === dot) put(px + dw + int((gap - t) / 2), dh - t, t, t, true)
+    })
+  } else if (i.type === 'lights') {
+    const n = clamp(int(w * 10 / (h * 13)), 5, 15), dia = Math.max(4, Math.min(h, int(int(w / n) * 82 / 100))), y0 = y + int((h - dia) / 2), all = hot && int(performance.now() / 125) % 2 === 0, lit = hot ? 0 : Math.round(f * n), inner = int(dia * 56 / 100)
+    const spot = (x, y, d, col) => { c.fillStyle = '#' + col; c.beginPath(); c.arc(x + d / 2, y + d / 2, d / 2, 0, 7); c.fill() }
+    for (let q = 0; q < n; q++) {
+      const col = all ? k.red : colourAt((q + 0.5) / n), isOn = all || q < lit, px = x + int((2 * q + 1) * w / (2 * n)) - int(dia / 2)
+      spot(px, y0, dia, isOn ? col : mix(col, k.bg, 46))
+      if (isOn) spot(px + int((dia - inner) / 2), y0 + int((dia - inner) / 2), inner, mix('FFFFFF', col, 110))
+    }
+  } else if (i.type === 'tape') {
+    const row = h - 58, half = int(w * 55 / 100), span = i.hi - i.lo, seen = span * 0.4, px = w / seen, st = step(i.lo, i.lo + seen), at = Math.round(f * span * px), t = thick(3, 5, 9)
+    caption('left', x, y + row - 10, half, w >= 260)
+    number('right', x + half, y + int(row / 2), int(w * 45 / 100), row)
+    c.save(); c.beginPath(); c.rect(x, y + h - 56, w, 56); c.clip()
+    for (let n = 0; n * st / 5 <= span * 1.0001; n++) {
+      const tx = int(w / 2) + Math.round(n * st / 5 * px) - at, tw = n % 5 ? 2 : 4, th = n % 5 ? 10 : 18
+      if (tx < -30 || tx > w + 30) continue
+      rect(x + tx - tw / 2, y + h - 28 - th, tw, th, n * st / 5 / span >= red - 0.0001 ? k.red : n % 5 ? k.dim : k.text)
+      if (n % 5 === 0) text([22, 'Txt'], k.dim, 'center', x + tx - 40, y + h - 12, 80, num((i.lo + n * st / 5) / (i.hi >= 3000 ? 1000 : 1)))
+    }
+    c.restore()
+    c.fillStyle = '#' + on; round(x + int((w - t) / 2), y + h - 60, t, 34, Math.min(2, t / 2)); c.fill()
+  } else if (i.type === 'gears') {
+    const first = Math.round(i.lo), n = clamp(Math.round(i.hi) - first + 1, 1, 12), cw = int(w / n), font = fit('8', int(cw * 70 / 100), int(h * 60 / 100)), now = Math.round(v) - first
+    for (let g = 0; g < n; g++) {
+      const gx = x + int((w - n * cw) / 2) + g * cw, bw = Math.max(4, cw - 6)
+      if (g === now) { c.fillStyle = '#' + (hot ? k.red : on); round(gx + 3, y, bw, h, Math.min(10, bw / 2, h / 2)); c.fill() }
+      text(font, g === now ? k.bg : k.dim, 'center', gx, y + int(h / 2), cw, i.src === 'gear' ? valueText(s, first + g) : `${first + g}`)
+    }
+  } else if (i.type === 'columns') {
+    const top = graphHead(), n = Math.min(40, int(w / 6)), gap = thick(5, 3, 1), full = h - top
+    for (let q = 0; q < n; q++) {
+      const v = hist[hist.length - n + q], f = clamp((v - i.lo) / (i.hi - i.lo), 0, 1) || 0, x0 = int(q * w / n), x1 = Math.max(x0 + 1, int((q + 1) * w / n) - gap), tall = Math.max(2, Math.round(f * full))
+      rect(x + x0, y + h - tall, x1 - x0, tall, f > 0 ? colourAt(f) : mix(on, k.bg, 46))
+    }
+  } else if (i.type === 'thermo') {
+    const top = i.number ? Math.min(60, int(h / 4)) : 0, foot = i.label ? 34 : 0, full = Math.max(16, h - top - foot)
+    number('center', x, y + int(top / 2) - 4, w, top - 12)
+    caption('center', x, y + h - 14, w, w >= 150)
+    const bulb = Math.max(10, Math.min(int(w * thick(40, 55, 75) / 100), int(full * 32 / 100))), tube = Math.max(6, int(bulb * 56 / 100)), wall = Math.max(1, int(tube / 8)), cx = x + int(w / 2), y0 = y + top, y1 = y0 + full
+    const reach = Math.max(4, full - bulb - wall), inner = tube - 2 * wall, col = hot ? k.red : on === on2 ? on : mix(on2, on, int(f * 255)), hb = int(bulb / 2), rise = Math.round(f * reach)
+    const spot = (px, py, d, col) => { c.fillStyle = '#' + col; c.beginPath(); c.arc(px + d / 2, py + d / 2, d / 2, 0, 7); c.fill() }
+    c.fillStyle = '#' + mix(k.text, k.bg, 50); round(cx - int(tube / 2), y0, tube, full - hb, Math.min(int(tube / 2), (full - hb) / 2)); c.fill()
+    spot(cx - hb, y1 - bulb, bulb, mix(k.text, k.bg, 50))
+    for (let q = 0; q <= 4 && w > bulb + 30; q++) rect(cx + hb + 4, y0 + wall + int(reach * q / 4), q % 2 ? 7 : 12, 2, k.dim)
+    spot(cx - hb + wall, y1 - bulb + wall, bulb - 2 * wall, col)
+    c.fillStyle = '#' + col; round(cx - int(tube / 2) + wall, y1 - bulb - rise, inner, hb + rise, Math.min(int(inner / 2), (hb + rise) / 2)); c.fill()
   } else if (i.type === 'needle') {
     const d = Math.min(w, h), cx = x + int((w - d) / 2) + int(d / 2), cy = y + int((h - d) / 2) + int(d / 2), R = d / 2, st = step(i.lo, i.hi), span = i.hi - i.lo
     const line = (a, r0, r1, wd, col, cap = 'butt') => {
@@ -359,7 +706,7 @@ function draw(c, i, k, v, hist) {
     line(ang(f), -d * 0.07, d * 0.41, thick(Math.max(2, int(d / 90)), Math.max(3, int(d / 60)), Math.max(4, int(d / 36))), on, 'round')
     c.fillStyle = '#' + k.text; c.beginPath(); c.arc(cx, cy, Math.max(5, int(d / 28)), 0, 7); c.fill()
   } else if (i.type === 'bar' || i.type === 'segments' || i.type === 'zero') {
-    const seg = i.type === 'segments', zero = i.type === 'zero', vert = h > w, bare = !i.number && !i.label
+    const zero = i.type === 'zero', vert = h > w, bare = !i.number && !i.label
     let bx = x, by = y, bw = w, bh = h
     if (vert && !bare) {
       const top = i.number ? Math.min(60, int(h / 4)) : 0
@@ -372,14 +719,8 @@ function draw(c, i, k, v, hist) {
       caption('left', x, y + h - bh - 20, half, w >= 260)
       number('right', x + half, y + int(row / 2), int(w * 45 / 100), row)
     }
-    const len = vert ? bh : bw, n = seg ? Math.max(6, int(len / 15)) : Math.max(8, int(len / 3)), gap = seg ? 4 : 0
-    const none = -i.lo / (i.hi - i.lo), start = !zero ? 0 : none > 0 && none < 1 ? none : 0.5, end = zero && Number.isNaN(v) ? start : f
-    const lo = Math.round(Math.min(start, end) * n), hi = Math.round(Math.max(start, end) * n)
-    for (let q = 0; q < n; q++) {
-      const from = vert ? n - 1 - q : q, col = colourAt((from + 0.5) / n)
-      const p0 = int(q * (len + gap) / n), p1 = int((q + 1) * (len + gap) / n) - gap
-      vert ? rect(bx, by + p0, bw, p1 - p0, from >= lo && from < hi ? col : mix(col, k.bg, 52)) : rect(bx + p0, by, p1 - p0, bh, from >= lo && from < hi ? col : mix(col, k.bg, 52))
-    }
+    const none = -i.lo / (i.hi - i.lo), start = !zero ? 0 : none > 0 && none < 1 ? none : 0.5
+    drawBar(c, k, styleOf(i), bx, by, bw, bh, start, zero && Number.isNaN(v) ? start : f, colourAt, step(i.lo, i.hi) / 5 / (i.hi - i.lo))
     if (zero) vert ? rect(bx, by + bh - int(start * bh) - 1, bw, 2, k.text) : rect(bx + int(start * bw) - 1, by, 2, bh, k.text)
   } else if (i.type === 'scale') {
     const row = h - 58, half = int(w * 55 / 100), x0 = x + 26, len = Math.max(1, w - 52), base = y + h - 28, st = step(i.lo, i.hi), span = i.hi - i.lo
@@ -393,11 +734,18 @@ function draw(c, i, k, v, hist) {
     const tw = thick(4, 8, 14)
     c.fillStyle = '#' + on; round(x0 + Math.round(f * len) - tw / 2, base - 26, tw, 30, 2); c.fill()
   } else {
-    const top = i.number || i.label ? Math.min(56, int(h / 3)) : 0, half = int(w * 55 / 100)
-    caption('left', x, y + top - 18, half, w >= 260)
-    number('right', x + half, y + int(top / 2) - 3, int(w * 45 / 100), top - 8)
+    const top = graphHead()
     c.fillStyle = '#' + mix(k.text, k.bg, 46)
     c.fillRect(x, y + top, w, 2); c.fillRect(x, y + h - 2, w, 2)
+    if (i.type === 'area') {
+      const px = Math.max(2, int(w / 160)), n = hist.length, full = h - top - 12
+      c.save(); c.globalAlpha *= 76 / 255
+      for (let q = 0; q < w; q += px) {
+        const at = (q + px / 2) / w * (n - 1), m = Math.min(n - 2, int(at)), [a, b] = [hist[m], hist[m + 1]].map(v => clamp((v - i.lo) / (i.hi - i.lo), 0, 1)), tall = Math.round((a + (b - a) * (at - m)) * full)
+        rect(x + q, y + h - 7 - tall, Math.min(w, q + px) - q, tall + 5, on)
+      }
+      c.restore()
+    }
     c.save(); c.beginPath(); c.rect(x, y + top, w, h - top); c.clip()
     c.strokeStyle = '#' + on; c.lineWidth = thick(2, 4, 7); c.lineJoin = c.lineCap = 'round'; c.beginPath()
     hist.forEach((q, n) => c.lineTo(x + w * n / (hist.length - 1), y + h - 6 - (h - top - 12) * clamp((q - i.lo) / (i.hi - i.lo), 0, 1)))
@@ -405,6 +753,7 @@ function draw(c, i, k, v, hist) {
   }
 }
 // How strong the pattern is at a point, as studio_pattern() in src/studio_parse.h; it repeats every 32 pixels across.
+const HIST = {graph: 0.3, area: 0.3, highest: 0.3, columns: 0.45}  // seconds from one point to the next
 const patternAt = {carbon: (x, y) => 0.02 + 0.08 * ((x >> 3) + (y >> 3) & 1 ? x & 7 : y & 7) / 7, grid: (x, y) => x % 32 && y % 32 ? 0 : 0.12, lines: (x, y) => y % 4 ? 0 : 0.08,
   dots: (x, y) => (x % 16 - 8) ** 2 + (y % 16 - 8) ** 2 <= 3 ? 0.2 : 0, stripes: (x, y) => (x + y) % 32 < 16 ? 0.05 : 0}
 const strips = new Map()
@@ -429,7 +778,7 @@ function drawPage(c, p, night, t) {
   else { const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#' + p.bg); g.addColorStop(1, '#' + p.bg2); c.fillStyle = g }
   c.fillRect(0, 0, W, H)
   if (!night) backdrop(c, p)
-  for (const i of p.items) draw(c, i, k, reading(i.src, t), i.type === 'graph' || i.type === 'highest' ? Array.from({length: 60}, (_, n) => reading(i.src, t - (59 - n) * 0.3)) : null)
+  for (const i of p.items) draw(c, i, k, reading(i.src, t), HIST[i.type] ? Array.from({length: 60}, (_, n) => reading(i.src, t - (59 - n) * HIST[i.type])) : null)
 }
 function backdrop(c, p) {
   const q = pics[p.pic]
@@ -460,8 +809,8 @@ function drawBoot(c, b, e) {
 }
 // Made-up driving, as the gauge shows in Studio.
 function reading(key, t) {
-  const load = 0.5 + 0.5 * Math.sin(t * 0.6), rpm = 800 + 4200 * load, nm = 40 + 310 * load, boost = -0.02 + 1.7 * load * load
-  const v = {rpm: Math.floor(rpm / 50) * 50, speed: 120 * load, gear: 1 + int(4.99 * load), boost, boost_want: boost + 0.08 * Math.sin(t * 2.1), oil: 92, water: 88,
+  const load = 0.5 + 0.5 * Math.sin(t * 0.6), speed = 12 + 118 * load, gears = [135, 75.6, 48.2, 33.6, 26.7, 22.2], gear = gears.findIndex(r => speed * r < 4000), rpm = speed * gears[gear], nm = 40 + 310 * load, boost = -0.02 + 1.7 * load * load
+  const v = {rpm: Math.floor(rpm / 50) * 50, speed, gear: gear + 1, boost, boost_want: boost + 0.08 * Math.sin(t * 2.1), oil: 92, water: 88,
     charge_air: 30 + 25 * load, exhaust: 220 + 380 * load, torque: nm, power: nm * rpm / 7023.5, rail: 300 + 1300 * load, rail_want: 310 + 1300 * load,
     fuel: 1 + 20 * load * load, volt: 13.9 + 0.3 * load,
     fuel_100: 3 + 9 * load, fuel_trip: 5.8, trip_km: 87, trip_min: 74, trip_avg: 71, best_100: 8.4, boost_off: -0.08 * Math.sin(t * 2.1), rail_off: 40 * Math.sin(t * 1.7), inj1: 0.42, inj2: -0.18, inj3: -0.55, inj4: 1.3, inj5: 0.2, inj6: -0.3, lambda: 1 - 0.12 * load, air: 60 + 600 * load, spark: 30 - 16 * load}
@@ -481,7 +830,8 @@ let playAt = -1e9   // when the start-up screen began to play
 const ALL = -2, GAUGE = 100  // at: the overview, -1 the start-up screen, 0.. your own pages, GAUGE + n a page of the gauge
 let pages = [], at = ALL, sel = -1, part = '', night = false, past = [], onGauge = false, sent = ''
 const page = () => pages[at], boot = () => at < 0 ? pages.boot : undefined, spot = () => page() || boot(), item = () => page() && page().items[sel]
-const keep = () => { try { localStorage.setItem('studio', write(pages)); localStorage.setItem('studioSent', sent) } catch {} }
+let set = 1  // which of the three themes of your own these pages belong to
+const keep = () => { try { localStorage.setItem('studio', write(pages)); localStorage.setItem('studioSent', sent); localStorage.setItem('studioMine', set) } catch {} }
 // The pages as text and the pictures they use: a step back brings back both.
 const state = () => ({text: write(pages), pics: Object.fromEntries(usedPics().filter(n => pics[n]).map(n => [n, {...pics[n]}]))})
 const alike = (a, b) => a.text === b.text && usedPics().every(n => a.pics[n]?.url === b.pics[n]?.url)
@@ -514,13 +864,14 @@ const post = (path, type, body) => fetch(path, {method: 'POST', headers: {'Conte
 const HOME = () => gauge.names.length
 const nightDesign = () => gauge?.designs[gauge.design] === 'Night'
 function readState(text) {
-  const s = {limits: [], designs: [], names: [], scales: [], lacks: [], has: -1}
+  const s = {limits: [], designs: [], names: [], scales: [], lacks: [], has: -1, tones: []}
   for (const l of text.split('\n')) {
     const k = l.split(' ', 1)[0], v = l.slice(k.length + 1), n = v.split(' ').map(Number)
     if (k === 'say') s.say = v
     else if (k === 'limit') s.limits.push({v: n[1], lo: n[2], hi: n[3], step: n[4], name: v.split(' ').slice(5).join(' ')})
     else if (k === 'scale') s.scales.push(v.split(' '))
     else if (k === 'lacks') s.lacks = v.split(' ')
+    else if (k === 'tone-name') s.tones.push(v.split(' ', 2).concat(v.slice(14)))
     else if (k === 'design-name') s.designs.push(v.replace(/^\w  /, ''))
     else if (k === 'page-name') s.names.push(v.length > 3 ? v[0] + v.slice(1).toLowerCase() : v)
     else if (k) s[k] = n.length > 1 ? n : n[0]
@@ -858,18 +1209,28 @@ function slide(name, lo, hi, step, value, text, set) {
   return group(name, el('div', {className: 'slide'}, s, out))
 }
 function kinds(now, choose) {
-  const size = {number: [160, 100], highest: [160, 100], text: [200, 60], lamp: [200, 70], half: [200, 130], bar: [200, 80], segments: [200, 80], zero: [200, 80], scale: [220, 120], graph: [220, 130], panel: [180, 110], line: [200, 20], stripes: [200, 36]}
+  const size = {number: [160, 100], highest: [160, 100], lcd: [200, 90], tile: [200, 110], gears: [220, 50], arc: [220, 110], fan: [190, 140], lights: [220, 30], thermo: [90, 150], tape: [220, 110], area: [220, 130], columns: [220, 130], car: [230, 120], text: [200, 60], lamp: [200, 70], half: [200, 130], bar: [200, 80], segments: [200, 80], zero: [200, 80], scale: [220, 120], graph: [220, 130], panel: [180, 110], line: [200, 20], stripes: [200, 36]}
   return el('div', {}, ...GROUPS.map(([name, types]) => el('section', {className: 'group'}, el('h3', {}, name), el('div', {className: 'kinds'}, ...types.map(t => {
-    const pic = el('canvas', {width: 240, height: 160}), c = pic.getContext('2d'), [w, h] = size[t] || [152, 152], fast = t === 'needle' || t === 'scale', off = t === 'zero'
-    const i = {...PLAIN, type: t, src: fast ? 'speed' : off ? 'boost_off' : 'boost', x: int((240 - w) / 2), y: int((160 - h) / 2), w, h, color: '5BA8FF', lo: off ? -0.4 : 0, hi: fast ? 250 : off ? 0.4 : 2.5, warn: t === 'lamp' ? 1 : null, name: t === 'text' ? 'Text' : ''}
-    draw(c, i, {bg: '22272D', text: 'F1F4F7', dim: 'A5AFBA', red: 'FF3B3B'}, fast ? 90 : off ? 0.18 : 1.42, t === 'graph' ? Array.from({length: 60}, (_, n) => 1.2 + Math.sin(n / 8)) : null)
+    const pic = el('canvas', {width: 240, height: 160}), c = pic.getContext('2d'), [w, h] = size[t] || [152, 152], fast = ['needle', 'scale', 'e9x', 'sport', 'tape'].includes(t), off = t === 'zero', gear = t === 'gears'
+    const i = {...PLAIN, type: t, src: fast ? 'speed' : gear ? 'gear' : off ? 'boost_off' : 'boost', x: int((240 - w) / 2), y: int((160 - h) / 2), w, h, color: '5BA8FF', lo: off ? -0.4 : 0, hi: fast ? 250 : gear ? 6 : off ? 0.4 : 2.5, warn: t === 'lamp' ? 1 : null, name: t === 'text' ? 'Text' : ''}
+    draw(c, i, {bg: '22272D', text: 'F1F4F7', dim: 'A5AFBA', red: 'FF3B3B'}, fast ? 90 : gear ? 3 : off ? 0.18 : 1.42, HIST[t] ? Array.from({length: 60}, (_, n) => 1.2 + Math.sin(n / 8)) : null)
     return el('button', {'aria-pressed': t === now, onclick: () => choose(t)}, pic, TYPE_NAME[t])
   })))))
 }
+// The same instrument in every style; the colour is that of the instrument.
+const styles = (now, i, choose) => el('div', {className: 'kinds'}, ...STYLES.map(([key, name]) => {
+  const pic = el('canvas', {width: 240, height: 160}), c = pic.getContext('2d'), wide = ['bar', 'segments', 'zero', 'tile'].includes(i.type), tall = wide && i.h > i.w
+  const [w, h] = wide && !tall ? [200, 36] : tall ? [44, 150] : i.type === 'half' ? [200, 130] : i.type === 'arc' ? [220, 110] : [152, 152]
+  draw(c, {...PLAIN, color: i.color, color2: i.color2, thick: i.thick, type: i.type === 'tile' ? 'bar' : i.type, src: 'rpm', lo: 0, hi: 5000, warn: 4200, name: '', number: false, label: false, style: key, x: int((240 - w) / 2), y: int((160 - h) / 2), w, h},
+    {bg: '22272D', text: 'F1F4F7', dim: 'A5AFBA', red: 'FF3B3B'}, 3100, null)
+  return el('button', {'aria-pressed': key === now, onclick: () => choose(key)}, pic, name)
+}))
 // What the kind needs besides the box: a word for a text, a limit for a lamp.
 function become(i, type) {
   if ((type === 'text') !== (i.type === 'text')) i.name = type === 'text' ? i.name || src(i.src).name : ''
   if (type === 'lamp') i.warn ??= +(i.lo + (i.hi - i.lo) * 0.8).toFixed(2)
+  if (type === 'gears' && i.src !== 'gear') { const g = src('gear'); Object.assign(i, {src: g.key, lo: g.lo, hi: g.hi, warn: null, name: ''}) }
+  if (type === 'car') Object.assign(i, {car: i.car ?? null, paint: i.paint ?? null})
   // A kind without the tick for it always shows its number and name.
   if (!KINDS[type][3].includes('n')) i.number = true
   if (!KINDS[type][3].includes('l')) i.label = true
@@ -882,16 +1243,18 @@ function freePlace(items, w, h) {  // the first one, from the top
 }
 // The instrument that i lies over by mistake: not a shape, nor what stands inside a round one.
 function under(i, items) {
-  const round = GROUPS[1][1], inside = (a, b) => round.includes(b.type) && a.x >= b.x && a.y >= b.y && a.x + a.w <= b.x + b.w && a.y + a.h <= b.y + b.h
+  const round = [...GROUPS[1][1], ...GROUPS[2][1]], inside = (a, b) => round.includes(b.type) && a.x >= b.x && a.y >= b.y && a.x + a.w <= b.x + b.w && a.y + a.h <= b.y + b.h
   return shape(i) ? undefined : items.find(q => q !== i && !shape(q) && meet(i, q) && !inside(i, q) && !inside(q, i))
 }
+const oneCar = 'One car a page is what the gauge has room for.'
 function add(type) {
-  const [, w, h] = KINDS[type], items = page().items, used = items.map(i => i.src), list = SRC.filter(q => !q.none && (type !== 'zero' || q.lo < 0)), s = (shape({type}) ? null : list.find(q => !used.includes(q.key))) || list[0]
+  if (type === 'car' && page().items.some(i => i.type === 'car')) return say(oneCar, true)
+  const [, w, h] = KINDS[type], items = page().items, used = items.map(i => i.src), list = SRC.filter(q => !q.none && (type !== 'zero' || q.lo < 0)), s = (shape({type}) ? null : list.find(q => q.key === {gears: 'gear', lights: 'rpm', thermo: 'water'}[type]) || list.find(q => !used.includes(q.key))) || list[0]
   if (!s) return say('This car has no reading for that one.', true)
   const place = [1, 0.8, 0.6].map(k => () => freePlace(items, int(w * k), int(h * k))).reduce((had, look) => had || look(), null)  // a full page: smaller
   const i = {...PLAIN, type, src: s.key, ...(place || {x: int((W - w) / 2), y: int((H - h) / 2), w, h}), color: ['number', 'highest', 'text'].includes(type) ? page().text : '5BA8FF', lo: s.lo, hi: s.hi, warn: s.warn, name: type === 'text' ? 'Text' : ''}
   become(i, type)
-  type === 'panel' ? items.unshift(i) : items.push(i)  // a panel goes behind the rest
+  type === 'panel' || type === 'car' ? items.unshift(i) : items.push(i)  // a panel and the car go behind the rest
   sel = items.indexOf(i)
   part = ''
   changed()
@@ -948,7 +1311,7 @@ function showItem(i) {
   const setW = v => { i.w = Math.min(v, W); i.x = Math.min(i.x, W - i.w) }, setH = v => { i.h = Math.min(v, H); i.y = Math.min(i.y, H - i.h) }
   return [
     head(words ? 'Text' : bare ? TYPE_NAME[i.type] : i.name || s.name,
-      el('button', {disabled: items.length >= ITEMS, onclick: () => { items.push({...i, ...(freePlace(items, i.w, i.h) || {x: clamp(i.x + 20, 0, W - i.w), y: clamp(i.y + 20, 0, H - i.h)})}); sel = items.length - 1; changed() }}, 'Copy'),
+      el('button', {disabled: items.length >= ITEMS || i.type === 'car', onclick: () => { items.push({...i, ...(freePlace(items, i.w, i.h) || {x: clamp(i.x + 20, 0, W - i.w), y: clamp(i.y + 20, 0, H - i.h)})}); sel = items.length - 1; changed() }}, 'Copy'),
       el('button', {onclick: () => { items.splice(sel, 1); sel = -1; changed(); say('Instrument removed. Undo brings it back.') }}, 'Remove'),
       el('button', {onclick: () => { sel = -1; part = ''; show() }}, 'Close')),
     ...(below ? [el('p', {className: 'hint over'}, `Lies over ${below.name || src(below.src).name}. Drag it to a free place, or make it smaller.`)] : []),
@@ -956,18 +1319,38 @@ function showItem(i) {
       ...(bare ? [] : [[words ? 'Text' : 'Reading', () => [words ? row('Text', own) : row('Reading', pick), ...(words ? [] : [row('Name', own)]),
         ...(words || lamp || i.type === 'number' || i.type === 'highest' ? [] : [group('Scale', el('div', {className: 'pair'}, limit('Scale from', 'lo', v => wide(v, i.hi)), limit('Scale to', 'hi', v => wide(i.lo, v))))]),
         words ? el('p', {className: 'hint'}, 'The letters fill the box. Drag its corner to make them larger or smaller.') : row(lamp ? 'Lights from' : 'Red from', limit(lamp ? 'Lights from' : 'Red from', 'warn', v => v !== null || !lamp))]]]),
-      ['Kind', () => [kinds(i.type, t => { become(i, t); changed() })]],
-      ['Look', () => [...(can(i, 'c') ? [group('Colour', colours(i.color, COLS, c => { i.color = c }, 'Colour'))] : [el('p', {className: 'hint'}, 'The three M colours. Night makes them amber.')]),
+      ['Kind', () => [kinds(i.type, t => { if (t === 'car' && items.some(q => q !== i && q.type === 'car')) return say(oneCar, true); become(i, t); changed() })]],
+      ['Look', () => i.type === 'car' ? carControls(i) : [...(can(i, 'c') ? [group('Colour', colours(i.color, COLS, c => { i.color = c }, 'Colour'))] : [el('p', {className: 'hint'}, 'The three M colours. Night makes them amber.')]),
         ...(can(i, '2') ? [group('Ends in', colours(i.color2, COLS, c => { i.color2 = c === i.color ? null : c }, 'Second colour'))] : []),
         ...(can(i, 't') ? [pickOne(i.type === 'panel' ? 'Filled' : 'Width', i.type === 'panel' ? [[1, 'Outline'], [2, 'Soft'], [3, 'Full']] : [[1, 'Thin'], [2, 'Normal'], [3, 'Thick']], i.thick, v => { i.thick = v })] : []),
+        ...(can(i, 's') ? [group('Style', styles(i.style, i, key => { i.style = key; changed() }))] : []),
         ...(can(i, 'n') ? [tick('Show number', i.number, v => { i.number = v })] : []), ...(can(i, 'l') ? [tick('Show name', i.label, v => { i.label = v })] : []),
         el('div', {className: 'acts'}, ...(can(i, 'c') && items.length > 1 ? [el('button', {onclick: () => { for (const q of items) q.color = i.color; changed() }}, 'This colour on all')] : []),
+          ...(can(i, 's') && items.length > 1 ? [el('button', {onclick: () => { for (const q of items) if (can(q, 's')) q.style = i.style; changed() }}, 'This style on all')] : []),
           ...(i.color2 ? [el('button', {onclick: () => { i.color2 = null; changed() }}, 'One colour')] : []))]],
       ['Place', () => [group('Left', stepper(i.x, 0, W - i.w, v => { i.x = v }, 'Left')), group('Top', stepper(i.y, 0, H - i.h, v => { i.y = v }, 'Top')),
         group('Width', stepper(i.w, MINW, W, setW, 'Width')), group('Height', stepper(i.h, MINH, H, setH, 'Height')),
         el('div', {className: 'acts'}, el('button', {onclick: () => { i.x = int((W - i.w) / 2); changed() }}, 'Middle across'), el('button', {onclick: () => { i.y = int((H - i.h) / 2); changed() }}, 'Middle down'),
           el('button', {disabled: sel === items.length - 1, onclick: () => { items.push(...items.splice(sel, 1)); sel = items.length - 1; changed() }}, 'Bring to front'),
           el('button', {disabled: sel === 0, onclick: () => { items.unshift(...items.splice(sel, 1)); sel = 0; changed() }}, 'Send to back'))]]])]
+}
+function carControls(i) {
+  const [n, paint] = carIs(i), now = carOf(n)
+  const set = part => {
+    const next = {...now, ...part}
+    if (next.front === 2) { next.later = 0; if (next.body === 1) part.body === 1 ? next.front = 1 : next.body = 0 }  // no M3 Touring was built
+    Object.assign(i, {car: carNo(next), paint})
+  }
+  const same = i.car === null && i.paint === null
+  return [...(gauge ? [tick('As on the gauge', same, v => Object.assign(i, v ? {car: null, paint: null} : {car: n, paint}))] : []),
+    pickOne('Body', BODIES.map((t, k) => [k, t]), now.body, v => set({body: v})), pickOne('Front', FRONTS.map((t, k) => [k, t]), now.front, v => set({front: v})),
+    ...(now.front === 2 ? [] : [pickOne('Year', [[0, 'Original'], [1, 'Facelift']], now.later, v => set({later: v}))]),
+    group('Colour', el('div', {className: 'cols'}, ...PAINTS.map(([name, r, g, b], k) => {
+      const e = el('button', {'aria-label': name, 'aria-pressed': k === paint, onclick: () => { Object.assign(i, {car: n, paint: k}); changed() }})
+      e.style.background = `rgb(${r} ${g} ${b})`
+      return e
+    }))),
+    el('p', {className: 'hint'}, 'Drag its corner to make it larger or smaller. Under Place you can send it behind the instruments.')]
 }
 function picControls(p) {
   const own = p === pages.boot, free = own || freePic(), choose = t => el('button', {className: p.pic ? '' : 'main', disabled: !free && !p.pic, onclick: () => $('pickPic').click()}, t)
@@ -985,6 +1368,7 @@ function picControls(p) {
 async function copyPage(p) {
   const q = structuredClone(p), n = p.pic && pics[p.pic] && freePic()
   q.first = false
+  delete q.instead
   if (n) { const from = localStorage.getItem('studioFrom' + p.pic); await setPic(n, pics[p.pic].url, {...pics[p.pic], src: from}) }
   q.pic = n || 0
   if (!q.pic) q.dark = 0
@@ -1008,6 +1392,12 @@ function showBoot(b) {
         tick('M colours', b.line, v => { b.line = v }), tick('Adapter and battery', b.info, v => { b.info = v })]]])]
 }
 const play = () => { playAt = performance.now() / 1000 }
+function setInstead(p, n) {  // one page of yours at a time in the place of one of the gauge's
+  for (const q of pages) if (n !== null && q.instead === n) delete q.instead
+  if (n === null) delete p.instead
+  else p.instead = n
+  changed()
+}
 function showPage(p) {
   const name = el('input', {type: 'text', value: p.name, maxLength: 24, onchange: () => { p.name = cleanName(name.value); changed() }})
   const move = d => { [pages[at], pages[at + d]] = [pages[at + d], pages[at]]; at += d; changed() }
@@ -1021,6 +1411,8 @@ function showPage(p) {
       ['Picture', () => picControls(p)],
       ['Colours', () => [palettes(p), pickOne('Pattern', PATTERNS.map((v, n) => [v, PATTERN_NAME[n]]), p.pattern, v => { p.pattern = v }), group('Top', colours(p.bg, BACKS, c => { p.bg = c }, 'Background at the top')), group('Bottom', colours(p.bg2, BACKS, c => { p.bg2 = c }, 'Background at the bottom')), group('Text', colours(p.text, COLS, c => { p.text = c }, 'Text'))]],
       ['Page', () => [row('Name', name), tick('First after start', !!p.first, v => { for (const q of pages) q.first = false; p.first = v }),
+        row('Shows as', el('select', {onchange: e => { setInstead(p, e.target.value === '' ? null : +e.target.value) }}, el('option', {value: '', selected: p.instead == null}, 'A page of its own'),
+          ...GAUGEPAGES.flatMap((name, n) => n === FAULTS ? [] : [el('option', {value: n, selected: p.instead === n}, `In place of ${name}`)]))),
         el('div', {className: 'acts'}, el('button', {disabled: at === 0, onclick: () => move(-1)}, 'Move earlier'), el('button', {disabled: at === pages.length - 1, onclick: () => move(1)}, 'Move later'))]]])]
 }
 function thumbNone(c, t) { c.fillStyle = '#000'; c.fillRect(0, 0, W, H); c.fillStyle = '#a5afba'; c.font = '90px Txt'; c.textAlign = 'center'; c.fillText(t, W / 2, 270) }
@@ -1036,14 +1428,52 @@ function showAll() {
   const boot = pages.boot && (!gauge || gauge.boot === OWNBOOT), night = nightDesign()
   const start = tile('Start-up', thumb(400, c => boot ? drawBoot(c, pages.boot, 99) : thumbNone(c, ['RR Gauge', 'None'][gauge?.boot] || 'Built in')), () => go(-1), boot ? 'Your own' : 'Comes with the gauge')
   return [
-    el('section', {}, el('h2', {}, 'Your pages'), el('div', {className: 'tiles'},
-      ...pages.map((p, n) => tile(p.name || `Page ${n + 1}`, thumb(400, c => drawPage(c, p, night, 1.7)), () => go(n), p.first ? 'First after start' : '')),
+    el('section', {}, el('h2', {}, 'Your pages'), ...(gauge?.mine ? [el('div', {className: 'chips', role: 'group', 'aria-label': 'Your themes'}, ...[1, 2, 3].map(n => el('button', {'aria-pressed': n === gauge.mine, onclick: () => switchMine(n)}, `Mine ${n}`)))] : []), el('div', {className: 'tiles'},
+      ...pages.map((p, n) => tile(p.name || `Page ${n + 1}`, thumb(400, c => drawPage(c, p, night, 1.7)), () => go(n), [p.first && 'First after start', p.instead != null && `In place of ${GAUGEPAGES[p.instead]}`].filter(Boolean).join('. '))),
       ...(pages.length < PAGES ? [tile('New page', el('i', {}, '+'), newPage)] : []), ...(gauge ? [] : [start]))),
     ...(gauge ? [
-      el('section', {}, el('h2', {}, "The gauge's pages"), el('div', {className: 'chips', role: 'group', 'aria-label': 'Design'}, ...gauge.designs.map((d, n) => el('button', {'aria-pressed': n === gauge.design, onclick: () => { gauge.design = n; tell('design', n); show() }}, d))),
+      el('section', {}, el('h2', {}, "The gauge's pages"), el('div', {className: 'chips', role: 'group', 'aria-label': 'Design'}, ...gauge.designs.map((d, n) => el('button', {'aria-pressed': n === gauge.design, onclick: () => { gauge.design = n; tell('design', n); show() }}, d))), ...gaugeStyle(),
         el('div', {className: 'tiles'}, start, shotTile(HOME(), 'Home', 'Order and hide pages'), ...gauge.order.filter(has).map(n => shotTile(n, gauge.names[n], shown(n) ? '' : 'Hidden', !shown(n))))),
       el('section', {}, el('h2', {}, 'Light and warnings'), ...settings())]
     : [el('section', {}, el('p', {className: 'hint'}, "The gauge's own pages, its design and its settings show here when the phone is on the gauge's Wi-Fi."))])]
+}
+// The style and the colour of every ring and bar on the gauge's own pages.
+function gaugeStyle() {
+  if (!gauge.tones.length) return []
+  const [lo, hi] = gauge.tones[nightDesign() ? 0 : gauge.tone], own = i => ({type: 'ring', color: lo, color2: hi === lo ? null : hi, thick: 2, ...i})
+  const list = styles(STYLES[gauge.style][0], own(), key => { gauge.style = STYLES.findIndex(([k]) => k === key); tell('style', gauge.style); show() })
+  list.className = 'kinds strip'
+  return [list, el('div', {className: 'cols tones', role: 'group', 'aria-label': 'Colour'}, ...gauge.tones.map(([a, b, name], n) => {
+    const e = el('button', {'aria-label': name, title: name, disabled: nightDesign(), 'aria-pressed': n === gauge.tone, onclick: () => { gauge.tone = n; tell('tone', n); show() }})
+    e.style.background = `linear-gradient(90deg, #${a}, #${b})`
+    return e
+  }))]
+}
+// Another set of your pages, with its own pictures: what waits goes to the gauge first.
+async function switchMine(n) {
+  if (n === gauge.mine) return
+  if (theirs || (write(pages) !== sent && (await send(), write(pages) !== sent)) || !await flush()) return
+  say('Getting them…')
+  try {
+    const r = await turn(() => post('mine?n=' + n, 'text/plain', ''))
+    if (!r.ok) throw 0
+    gauge = readState(await r.text())
+    set = gauge.mine
+    const g = await fetchGauge()
+    for (const k in pics) delete pics[k]
+    there = {}
+    waits.clear()
+    if (g.pics) await (await g.pics())()
+    began = tried = g.text
+    load(g.pages)
+    sent = write(pages)
+    past = []
+    before = state()
+    keep()
+    say(pages.length ? '' : 'Nothing here yet. Make a page, and it is kept as a theme of its own.')
+    show()
+    shootAll()
+  } catch { say('The gauge did not answer. Is the phone still on its Wi-Fi?', true) }
 }
 function settings() {
   const pct = v => `${int(v * 100 / 255)} %`, text = el('input', {type: 'text', value: gauge.say, maxLength: 32, placeholder: 'no banner', onchange: () => { gauge.say = letters(text.value); tell('say', gauge.say, false) }})
@@ -1063,11 +1493,14 @@ function showGauge(n) {
         el('button', {disabled: k === gauge.order.length - 1, 'aria-label': `${gauge.names[p]} later`, onclick: () => moveShown(k, 1)}, '↓')]
     }))]
   const name = gauge.names[n], k = gauge.order.indexOf(n), on = el('input', {type: 'checkbox', checked: shown(n), onchange: () => setShown(n, on.checked)}), like = LIKE[name] && EXAMPLES.find(p => p.name === LIKE[name])
+  const mine = pages.findIndex(p => p.instead === n)
   return [head(name), row('On the gauge', on),
+    ...(n === FAULTS || !pages.length ? [] : [row('Shows', el('select', {onchange: e => { const v = +e.target.value; v < 0 ? setInstead(pages[mine], null) : setInstead(pages[v], n) }}, el('option', {value: -1, selected: mine < 0}, "The gauge's own"),
+      ...pages.map((p, k) => el('option', {value: k, selected: k === mine}, `Yours: ${p.name || `Page ${k + 1}`}`))))]),
     el('div', {className: 'acts'}, el('button', {disabled: k === 0, onclick: () => moveShown(k, -1)}, 'Move earlier'), el('button', {disabled: k === gauge.order.length - 1, onclick: () => moveShown(k, 1)}, 'Move later')),
     ...(like ? [el('div', {className: 'acts'}, el('button', {className: 'main', disabled: pages.length >= PAGES, onclick: () => addPage(structuredClone(like))}, 'Make your own like this')),
       el('p', {className: 'hint', style: 'margin-top:8px'}, 'You get a page with the same readings that you can change as you like. This one stays.')]
-    : [el('p', {className: 'hint', style: 'margin-top:16px'}, 'The design of this page is fixed. It follows the design you choose for the gauge.')])]
+    : [el('p', {className: 'hint', style: 'margin-top:16px'}, 'This page follows the design, the style and the colour you choose for the gauge.')])]
 }
 function show() {
   if (at >= GAUGE && !gauge) at = ALL
@@ -1196,7 +1629,7 @@ $('undo').onclick = () => { if (!past.length) return; before = past.pop(); putBa
 
 ;(async () => {
   let mine = null
-  try { mine = localStorage.getItem('studio'); sent = localStorage.getItem('studioSent') || ''; if (mine) load(read(mine)) } catch { mine = null }
+  try { mine = localStorage.getItem('studio'); sent = localStorage.getItem('studioSent') || ''; set = +localStorage.getItem('studioMine') || 1; if (mine) load(read(mine)) } catch { mine = null }
   if (!mine) load(structuredClone(EXAMPLES.slice(0, 3)))
   for (const n of usedPics()) try {
     const [url, from, how] = ['Pic', 'From', 'How'].map(k => localStorage.getItem('studio' + k + n))
@@ -1209,14 +1642,23 @@ $('undo').onclick = () => { if (!past.length) return; before = past.pop(); putBa
   show()
   if (!location.protocol.startsWith('http')) return
   for (;;) try {
-    const g = await fetchGauge()
+    let g = await fetchGauge()
     onGauge = true
+    let now = await askState()
+    if (now.mine && now.mine !== set) {
+      if (mine && write(pages) !== sent) {  // unsent pages of another theme than the one open on the gauge: they go where they belong
+        const r = await post('mine?n=' + set, 'text/plain', '')
+        if (!r.ok) throw Error()
+        now = readState(await r.text())
+        g = await fetchGauge()
+      } else set = now.mine
+    }
     began = g.text
     if (g.text && (mine ? write(pages) === sent : !past.length)) {  // nothing unsent here: the gauge is right
       const start = before, put = await g.pics().catch(() => async () => { for (const p of [...g.pages, g.pages.boot]) if (p) delete pics[p.pic] })
       if (before === start) { await put(); load(g.pages); sent = write(pages); before = state(); keep() }  // unless something was changed while they came
     }
-    gauge = await askState()
+    gauge = now
     fitCar(gauge)
     if (!g.text && !mine && !past.length) { load(structuredClone(EXAMPLES.slice(0, 3))); before = state() }  // the examples with this car's scales
     say('')
@@ -1229,5 +1671,16 @@ $('undo').onclick = () => { if (!past.length) return; before = past.pop(); putBa
     await new Promise(r => setTimeout(r, 3000))
   }
 })()
+</script>
+<script>
+// studio/#2.1 opens page 1 of theme 2: the pictures on the website lead to the page they show.
+{
+  const at = /^#([1-3])\.(\d+)$/.exec(location.hash)
+  if (at) (async () => {
+    while (!gauge) await new Promise(r => setTimeout(r, 100))
+    await switchMine(+at[1])
+    if (gauge.mine === +at[1] && pages[at[2]]) go(+at[2])
+  })()
+}
 </script>
 </html>
