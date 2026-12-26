@@ -1575,9 +1575,9 @@ function showAll() {
       ...pages.map((p, n) => tile(p.name || `Page ${n + 1}`, thumb(400, c => drawPage(c, p, night, 1.7)), () => go(n), [p.first && 'First after start', p.instead != null && `In place of ${GAUGEPAGES[p.instead]}`].filter(Boolean).join('. '))),
       ...(pages.length < PAGES ? [tile('New page', el('i', {}, '+'), newPage)] : []), ...(gauge ? [] : [start]))),
     ...(gauge ? [
+      ...gaugeCar(),
       el('section', {}, el('h2', {}, "The gauge's pages"), el('div', {className: 'chips', role: 'group', 'aria-label': 'Design'}, ...gauge.designs.map((d, n) => el('button', {'aria-pressed': n === gauge.design, onclick: () => { gauge.design = n; tell('design', n); show() }}, d))), ...gaugeStyle(),
         el('div', {className: 'tiles'}, start, shotTile(HOME(), 'Home', 'Order and hide pages'), ...gauge.order.filter(has).map(n => shotTile(n, gauge.names[n], shown(n) ? '' : 'Hidden', !shown(n))))),
-      ...gaugeCar(),
       el('section', {}, el('h2', {}, 'Light and warnings'), ...settings())]
     : [el('section', {}, el('p', {className: 'hint'}, "The gauge's own pages, its design and its settings show here when the phone is on the gauge's Wi-Fi."))])]
 }
