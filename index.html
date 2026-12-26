@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RR Gauge: a touch gauge for the BMW E90, E91, E92, E93 and M3</title>
+<meta name="description" content="A 4.3-inch touch gauge for the BMW E9x that asks the engine computer in its own language. Try it in your browser.">
+<meta property="og:title" content="RR Gauge">
+<meta property="og:description" content="A 4.3-inch touch gauge for the BMW E9x that asks the engine computer in its own language.">
+<meta property="og:image" content="https://catorendal-a11y.github.io/rr-gauge-site/img/share.jpg">
+<link rel="icon" href="img/icon.png">
+<link rel="preload" href="fonts/BarlowCondensed-SemiBold.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-design="3">
+
+<main>
+<section class="hero" aria-labelledby="title">
+  <div class="pitch">
+    <h1 id="title">Ask the engine itself.</h1>
+    <p>RR Gauge is a 4.3-inch touch screen for the BMW E90, E91, E92, E93 and M3. It speaks BMW's own diagnostic language, so you see the boost you have next to the boost the engine asked for.</p>
+    <fieldset class="designs">
+      <legend>Six designs. Pick one and this page follows, as every screen on the gauge does.</legend>
+      <div id="designs"></div>
+    </fieldset>
+  </div>
+  <div class="device">
+    <div class="glass"><canvas id="screen" width="800" height="480" role="img" aria-label="The gauge's screen: speed, gear, engine speed, temperatures and boost"></canvas></div>
+    <div class="controls">
+      <button id="pedal" type="button">Hold to accelerate</button>
+      <button id="start" type="button">Start it again</button>
+      <p>Drawn by the gauge's own code, not a mock-up.</p>
+    </div>
+  </div>
+</section>
+
+<section class="pages" aria-labelledby="pages-title">
+  <div class="head">
+    <h2 id="pages-title">Swipe through it, as in the car.</h2>
+    <div class="steps"><button type="button" id="prev" aria-label="Previous page">‹</button><button type="button" id="next" aria-label="Next page">›</button></div>
+  </div>
+  <ul class="rail" id="rail" tabindex="0" aria-label="The gauge's pages">
+    <li><img data-page="boost" alt="The Boost page"><h3>Boost</h3><p>The pressure you have, the pressure the engine wants, and the last seconds of both.</p></li>
+    <li><img data-page="temp" alt="The Temp page"><h3>Temperatures</h3><p>Tells you when the engine is warm enough to be pushed.</p></li>
+    <li><img data-page="engine" alt="The Engine page"><h3>Engine</h3><p>The two readings that say most about your engine, and three cards you choose.</p></li>
+    <li><img data-page="speed" alt="The Speed page"><h3>Speed and trip</h3><p>Distance, average, driving time and fuel used on this trip.</p></li>
+    <li><img data-page="injectors" alt="The Injectors page"><h3>Injectors</h3><p>Diesels: how much each cylinder is corrected, averaged over 30 seconds of warm idle, with a verdict.</p></li>
+    <li><img data-page="tach" alt="The Tach page"><h3>Engine speed</h3><p>Shift lights at the point you set, with a text you write yourself.</p></li>
+    <li><img data-page="volt" alt="The Volt page"><h3>Battery</h3><p>Charging, resting or weak, and the lowest voltage seen.</p></li>
+  </ul>
+</section>
+
+<section class="sheet" aria-labelledby="engine-title">
+  <div class="inner">
+    <h2 id="engine-title">Which engine is yours?</h2>
+    <p class="lead">Scales, red line, warnings, pages and fault texts all follow the engine. You choose it at the first start, and the gauge checks your answer with the car.</p>
+    <div class="bench">
+      <div id="engines" class="engines" role="group" aria-label="Engine"></div>
+      <div class="answer" aria-live="polite">
+        <img id="engine-pic" src="img/engine/N47.webp" width="800" height="480" alt="The Engine page for the chosen engine">
+        <h3 id="engine-name"></h3>
+        <p id="engine-shows"></p>
+        <p id="engine-proof" class="proof"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="tools">
+  <div class="inner">
+    <div class="faults">
+      <img src="img/faults.webp" width="800" height="480" loading="lazy" alt="The Faults page with five faults, each marked as present now or stored">
+      <div>
+        <h2>The whole car's fault memory, in plain English.</h2>
+        <p>Engine, gearbox, brakes, airbag and six more control units. Each fault says whether it is there now or only remembered. A unit that did not answer is named, never counted as fault-free.</p>
+        <p>Clear them from the same page. Brakes and airbag wait until the car stands still.</p>
+      </div>
+    </div>
+    <div class="pair">
+      <figure>
+        <img src="img/compare.webp" width="800" height="480" loading="lazy" alt="Two drives drawn in one boost chart">
+        <figcaption><h3>Compare two drives</h3>The gauge logs your drives. Lay one over another by engine speed, before and after a new part.</figcaption>
+      </figure>
+      <figure>
+        <img src="img/start.webp" width="800" height="480" loading="lazy" alt="The start lights after a run: 7.83 seconds, reaction 0.5 seconds">
+        <figcaption><h3>Start lights</h3>Three ambers, then green. You get your time to 100 and your reaction. For a closed track only.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="studio" aria-labelledby="studio-title">
+  <div class="inner">
+    <img class="phone" src="img/studio.webp" width="469" height="950" loading="lazy" alt="Studio on a phone: choosing what a ring on the page shows">
+    <div>
+      <h2 id="studio-title">Draw your own pages on your phone.</h2>
+      <p>Scan the code on the gauge and Studio opens in the phone's browser. Nothing to install, no internet needed. Drag rings, bars, needles and graphs into place, put a photo behind them, and the gauge shows it a moment later.</p>
+      <p>Keep a whole theme as one file. This one, Night drive, was made that way:</p>
+      <div class="night"><img src="img/night/0.webp" width="600" height="360" loading="lazy" alt="Speed, gear and boost over light trails on a wet road"><img src="img/night/1.webp" width="600" height="360" loading="lazy" alt="Boost as a ring with its history"><img src="img/night/2.webp" width="600" height="360" loading="lazy" alt="Power and torque as two half rings"><img src="img/night/3.webp" width="600" height="360" loading="lazy" alt="Trip, fuel and temperatures"></div>
+    </div>
+  </div>
+</section>
+
+<section class="holder" aria-labelledby="holder-title">
+  <img src="img/holder.webp" width="1920" height="1080" loading="lazy" alt="Computer drawing of the holder: a sunken tray with the screen standing in it and the 12 V socket beside">
+  <div>
+    <h2 id="holder-title">Made for the console.</h2>
+    <p>The printed holder takes the place of the tray in front of the gear lever, on the car's own four screws. The 12 V socket keeps a place beside the screen.</p>
+  </div>
+</section>
+
+<section class="facts" aria-labelledby="facts-title">
+  <div class="inner">
+    <h2 id="facts-title">What is proven, and what is not.</h2>
+    <dl>
+      <div><dt>Driven in a car</dt><dd>The N47 diesel in a 2008 E91 320d with a manual gearbox, for almost two hours, with an earlier version of the software.</dd></div>
+      <div><dt>Tried on a simulated car</dt><dd>The eleven other engines, with every gearbox they were sold with. Their addresses and scales are checked against BMW's own diagnostic files. None has met a real car yet.</dd></div>
+      <div><dt>Still open</dt><dd>Oil temperature on the N47: the value found so far follows the water exactly, so it may not be the oil. Automatics and double clutch gearboxes on the road.</dd></div>
+      <div><dt>Year</dt><dd>Everything needs a car from March 2007 or later. Older ones give the standard OBD-II values only: no torque, targets or BMW faults.</dd></div>
+      <div><dt>Adapter</dt><dd>A Bluetooth Low Energy OBD adapter with BMW addressing. The vLinker BM+ is tested. OBDLink CX and Veepeak OBDCheck BLE should work, but are not tested. Wi-Fi adapters and cables do not.</dd></div>
+      <div><dt>What it changes</dt><dd>Only the fault memory, when you clear it. Everything else is reading.</dd></div>
+    </dl>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p>Set the gauge up while parked, and keep your eyes on the road. The values on this page are made up for the demonstration.</p>
+  <p>BMW, OBDLink, Veepeak and vLinker are trademarks of their owners. RR Gauge is a private project with no connection to any of them. Lettering: Barlow, SIL Open Font License.</p>
+</footer>
+<script src="gauge.js"></script>
+</body>
+</html>

@@ -1,0 +1,119 @@
+@font-face { font-family: Barlow; font-weight: 500; font-display: swap; src: url(fonts/Barlow-Medium.ttf); }
+@font-face { font-family: Barlow; font-weight: 600; font-display: swap; src: url(fonts/Barlow-SemiBold.ttf); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 600; font-display: swap; src: url(fonts/BarlowCondensed-SemiBold.ttf); }
+
+/* The gauge's own colours, design by design (kThemes in src/ui_base.inc). */
+body { --bg: #000; --panel: #12151b; --line: #222a35; --ink: #fff; --soft: #a9b1bd; --mark: #81c4ff; }
+[data-design="0"] { --bg: #0b0318; --panel: #180a2c; --line: #3d1b63; --ink: #fff3fa; --soft: #b89bd6; --mark: #ff4f9a; }
+[data-design="1"] { --bg: #05070f; --panel: #0d1330; --line: #232c5c; --ink: #fff; --soft: #a3b1e0; --mark: #7ba2ff; }
+[data-design="2"] { --bg: #0b0b0d; --panel: #18181c; --line: #2f2f36; --ink: #fff; --soft: #a5a5ae; --mark: #5ba8ff; }
+[data-design="4"] { --bg: #000; --panel: #100800; --line: #3a220f; --ink: #f09a4a; --soft: #bd7638; --mark: #e07a26; }
+[data-design="5"] { --bg: #04070d; --panel: #0c1424; --line: #1d2b47; --ink: #fff; --soft: #9fb1cf; --mark: #5ba8ff; }
+
+* { box-sizing: border-box; margin: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body { background: var(--bg); color: var(--ink); font: 500 1.0625rem/1.55 Barlow, sans-serif; transition: background-color .5s, color .5s; overflow-x: hidden; }
+img, canvas { display: block; max-width: 100%; height: auto; }
+h1, h2, h3 { font-family: "Barlow Condensed", sans-serif; font-weight: 600; text-wrap: balance; }
+h1 { font-size: clamp(3.25rem, 6.6vw, 6.25rem); line-height: .92; letter-spacing: -.01em; }
+h2 { font-size: clamp(2.1rem, 3.8vw, 3.5rem); line-height: 1; }
+h3 { font-size: 1.6rem; line-height: 1.1; }
+p { max-width: 38rem; text-wrap: pretty; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--mark); outline-offset: 3px; }
+.inner, .hero, .head, footer { width: min(100% - 2.5rem, 84rem); margin-inline: auto; }
+
+/* The gauge */
+.hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: clamp(2rem, 4vw, 4.5rem); align-items: center; min-height: min(100svh, 56rem); padding-block: 2.5rem; }
+.pitch p { margin-top: 1.5rem; color: var(--soft); font-size: 1.1875rem; }
+.designs { border: 0; padding: 0; margin-top: 2.25rem; }
+.designs legend { padding: 0; color: var(--soft); max-width: 26rem; }
+#designs { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .9rem; }
+#designs button { min-height: 2.75rem; padding: 0 1rem; border: 1px solid var(--line); border-radius: .4rem; background: var(--panel); transition: border-color .2s; }
+#designs button:hover { border-color: var(--soft); }
+#designs [aria-pressed="true"] { border-color: var(--mark); box-shadow: inset 0 0 0 1px var(--mark); }
+.glass { padding: clamp(.6rem, 1.6vw, 1.4rem); border-radius: clamp(.8rem, 1.8vw, 1.5rem); background: #0a0a0b; box-shadow: inset 0 0 0 1px #2b2c2f, inset 0 1px 0 1px #45474c, 0 2.5rem 5rem -2rem #000; }
+.glass canvas { width: 100%; aspect-ratio: 5 / 3; background: #000; }
+.controls { display: flex; align-items: center; gap: 1.25rem; margin-top: 1.25rem; color: var(--soft); }
+#pedal { flex: none; min-height: 3.75rem; padding: 0 2rem; border: 0; border-radius: .5rem; background: var(--mark); color: #05080d; font-weight: 600; font-size: 1.1875rem; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; transform-origin: 50% 100%; transition: transform .12s, background-color .5s; }
+#start { flex: none; min-height: 3.75rem; padding: 0 1.25rem; border: 1px solid var(--line); border-radius: .5rem; background: var(--panel); color: var(--ink); }
+#pedal.down { transform: perspective(24rem) rotateX(-16deg) translateY(2px); }
+
+/* Its pages */
+.pages { padding-block: clamp(3rem, 7vw, 6rem); }
+.head { display: flex; justify-content: space-between; align-items: end; gap: 1.5rem; }
+.steps { display: flex; gap: .5rem; }
+.steps button { width: 3rem; height: 3rem; border: 1px solid var(--line); border-radius: .4rem; background: var(--panel); font-size: 1.6rem; line-height: 1; }
+.rail { display: flex; gap: 1.5rem; margin-top: 2rem; padding: 0 max(1.25rem, (100% - 84rem) / 2) 1rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: max(1.25rem, (100% - 84rem) / 2); list-style: none; scrollbar-color: var(--line) transparent; }
+.rail li { flex: 0 0 min(34rem, 82vw); scroll-snap-align: start; }
+.rail img { width: 100%; aspect-ratio: 5 / 3; border-radius: .5rem; box-shadow: 0 0 0 1px var(--line); }
+.rail h3 { margin-top: 1.1rem; }
+.rail p { margin-top: .3rem; color: var(--soft); }
+
+/* The engines: a workshop sheet, always light */
+.sheet { --mark: #0a4f9c; background: #d5d9dc; color: #12161b; padding-block: clamp(3.5rem, 8vw, 7rem); }
+.lead { margin-top: 1rem; font-size: 1.1875rem; }
+.bench { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(1.5rem, 4vw, 4rem); margin-top: 2.5rem; align-items: start; }
+.engines { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 2px solid #12161b; }
+.engines button { display: flex; flex-direction: column; min-height: 5.25rem; padding: .7rem .75rem; border: 0; border-bottom: 1px solid #a5acb2; background: none; text-align: left; line-height: 1.25; }
+.engines button:not(:nth-child(3n + 1)) { border-left: 1px solid #a5acb2; }
+.engines b { font: 600 1.9rem/1 "Barlow Condensed", sans-serif; margin-bottom: .3rem; }
+.engines button:hover { background: #c7ccd0; }
+.engines [aria-pressed="true"], .engines [aria-pressed="true"]:hover { background: #12161b; color: #fff; }
+.answer img { border-radius: .5rem; }
+.answer h3 { margin-top: 1.25rem; font-size: 2rem; }
+.answer p { margin-top: .5rem; }
+.proof { color: #434b53; }
+
+/* Faults, drives, start lights */
+.tools { padding-block: clamp(3.5rem, 8vw, 7rem); }
+.faults { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: center; }
+.faults p { margin-top: 1.1rem; color: var(--soft); }
+.tools img { border-radius: .5rem; box-shadow: 0 0 0 1px var(--line); }
+.pair { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(1.5rem, 4vw, 4rem); margin-top: clamp(3rem, 6vw, 5.5rem); align-items: start; }
+figcaption { margin-top: 1.1rem; color: var(--soft); max-width: 32rem; }
+figcaption h3 { color: var(--ink); margin-bottom: .3rem; }
+
+/* Studio */
+.studio { background: var(--panel); padding-block: clamp(3.5rem, 8vw, 7rem); transition: background-color .5s; }
+.studio .inner { display: grid; grid-template-columns: minmax(0, 21rem) minmax(0, 1fr); gap: clamp(2rem, 6vw, 6.5rem); align-items: center; }
+.phone { border: .55rem solid #050607; border-radius: 2rem; box-shadow: 0 0 0 1px #3a3f47; }
+.studio p { margin-top: 1.25rem; color: var(--soft); }
+.night { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin-top: 1.5rem; }
+.night img { width: 100%; border-radius: .35rem; }
+
+/* The holder stands on the grey it was drawn on */
+.holder { position: relative; background: #575653; color: #fff; }
+.holder img { width: min(100%, 100rem); margin-left: auto; mask-image: linear-gradient(90deg, transparent, #000 14%); }
+.holder div { position: absolute; left: max(1.25rem, (100% - 84rem) / 2); top: clamp(2rem, 6vw, 6rem); width: 24rem; }
+.holder p { margin-top: 1rem; }
+
+/* Proven or not */
+.facts { padding-block: clamp(3.5rem, 8vw, 7rem); }
+dl { margin-top: 2.5rem; }
+dl div { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: .25rem 2rem; padding-block: 1.1rem; border-top: 1px solid var(--line); }
+dt { font: 600 1.6rem/1.15 "Barlow Condensed", sans-serif; }
+dd { margin: 0; color: var(--soft); max-width: 42rem; }
+footer { padding-block: 2rem 3.5rem; border-top: 1px solid var(--line); color: var(--soft); font-size: .9375rem; }
+footer p + p { margin-top: .75rem; }
+
+@media (max-width: 60rem) {
+  .hero, .bench, .faults, .pair, .studio .inner { grid-template-columns: minmax(0, 1fr); }
+  .hero { min-height: 0; padding-block: 1.75rem; }
+  .device { grid-row: 2; }
+  .pitch { display: contents; }
+  .pitch h1 { grid-row: 1; }
+  .pitch p { grid-row: 3; margin-top: 0; }
+  .designs { grid-row: 4; margin-top: 0; }
+  .phone { max-width: 17rem; margin-inline: auto; }
+  .studio .inner > div { order: -1; }
+  .holder div { position: static; width: auto; max-width: none; padding: 0 1.25rem 3rem; }
+  .holder img { mask-image: none; }
+}
+@media (max-width: 34rem) {
+  .controls { flex-direction: column; align-items: stretch; gap: .75rem; }
+  .steps { display: none; }
+  dl div { grid-template-columns: minmax(0, 1fr); }
+  .engines button { padding-inline: .55rem; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before { transition: none !important; } }
