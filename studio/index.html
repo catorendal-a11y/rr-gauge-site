@@ -57,6 +57,7 @@ header b{font:400 22px Bold,sans-serif;padding-left:4px}
 .pick [aria-pressed=true]{border-color:var(--act)}
 .main{background:var(--act);color:#0b1c2b}
 #designs{grid-template-columns:1fr 1fr;max-height:62dvh;overflow-y:auto}
+#designs{outline:none}
 #designs button{margin:0;background:none}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .group{margin-bottom:16px}
@@ -66,10 +67,14 @@ h3{font:400 16px Txt,sans-serif;color:var(--soft);margin-bottom:8px}
 .palettes button{padding:8px 4px;font-size:15px;border:1px solid var(--line)}
 .palettes div{display:flex;justify-content:center;gap:4px;margin-bottom:4px}
 .palettes i{width:16px;height:16px;border-radius:50%}
-.kinds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.kinds{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(76px,15%),1fr));gap:6px}
+.carhere{margin:0 0 16px}
+.carbox{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px;align-items:center}
+.mycar{width:100%;max-width:640px;margin:0 auto;display:block}
+#designs h3{grid-column:1/-1;margin:12px 0 0}
 .kinds button{padding:6px 0;font-size:14px;border:2px solid transparent}
 .kinds [aria-pressed=true]{border-color:var(--act)}
-.kinds canvas{display:block;width:100%;max-width:120px;margin:0 auto 4px;aspect-ratio:3/2}
+.kinds canvas{display:block;width:100%;max-width:180px;margin:0 auto 4px;aspect-ratio:3/2}
 .strip{display:flex;overflow-x:auto;margin:0 -12px 12px;padding:3px 12px;scrollbar-width:none}
 .strip button{flex:0 0 84px}
 .tones{max-width:none;grid-template-columns:repeat(14,minmax(26px,1fr));margin-bottom:16px}
@@ -103,20 +108,38 @@ dialog{color:inherit;background:var(--raise);border:0;border-radius:14px;padding
 dialog::backdrop{background:#000a}
 dialog button{background:var(--press);width:100%;margin-top:8px}
 @media (min-width:900px),(orientation:landscape) and (min-width:540px){
- body{grid-template:auto 1fr auto/minmax(0,1.5fr) minmax(300px,1fr);height:100dvh}
+ body{grid-template:auto 1fr auto/minmax(0,1fr) clamp(300px,36vw,860px);height:100dvh;--bar:84px}
  header{grid-column:1/3}
- #stage{grid-row:2/4;padding:0 0 8px 12px;overflow:hidden}
- #view{max-height:calc(100dvh - 84px);width:auto;max-width:100%}
+ #stage{grid-row:2/4;padding:0 0 8px 12px;overflow:hidden;display:grid;place-items:start center}
+ #view{width:min(100%,(100dvh - var(--bar)) * 5 / 3)}
  #panel{overflow-y:auto;max-width:none}
  body.all{display:block;height:auto}
  .all #panel{overflow:visible;margin:0 auto}
+}
+@media (min-width:900px){
+ .chips{flex-wrap:wrap;overflow:visible}
+ .strip{display:grid;overflow:visible;grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
+ #fresh{width:min(1200px,calc(100vw - 64px))}
+ #designs{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));max-height:74dvh}
+ .all #panel{max-width:min(1720px,100% - 48px)}
+ .all .tiles{grid-template-columns:repeat(auto-fill,minmax(clamp(200px,16vw,300px),1fr));gap:20px}
+ .all .slide{grid-template-columns:minmax(0,520px) 72px}
+ .all .tones{max-width:900px}
+ .all #send{width:min(420px,100%);justify-self:center}
+ .all #say{text-align:center}
+ .all .row{grid-template-columns:150px 1fr}
+}
+@media (min-width:1700px){
+ html{font-size:19px}
+ .tile{font-size:18px}
+ .kinds button{font-size:16px}
 }
 </style>
 <style>
 header{flex-wrap:wrap}
 #demo{flex:1 0 100%;display:flex;flex-wrap:wrap;gap:2px 16px;justify-content:space-between;color:var(--soft);font-size:15px;padding:4px 4px 0}
 #demo a{color:var(--act);padding:4px 0}
-@media (min-width:900px),(orientation:landscape) and (min-width:540px){#view{max-height:calc(100dvh - 124px)}}
+@media (min-width:900px),(orientation:landscape) and (min-width:540px){body{--bar:124px}}
 </style>
 <link rel="icon" href="data:,">
 <header><b>Studio</b><button class="quiet" id="back">‹ All pages</button>
@@ -194,16 +217,17 @@ header{flex-wrap:wrap}
 </script>
 <script>
 'use strict'
-const SRC = [{"key": "rpm", "name": "Rpm", "unit": "", "dec": 0, "lo": 0.0, "hi": 5000.0, "warn": 4500.0}, {"key": "speed", "name": "Speed", "unit": "km/h", "dec": 0, "lo": 0.0, "hi": 250.0, "warn": null}, {"key": "gear", "name": "Gear", "unit": "", "dec": 0, "lo": 0.0, "hi": 6.0, "warn": null}, {"key": "boost", "name": "Boost", "unit": "bar", "dec": 2, "lo": 0.0, "hi": 2.5, "warn": 2.3}, {"key": "boost_want", "name": "Boost wanted", "unit": "bar", "dec": 2, "lo": 0.0, "hi": 2.5, "warn": null}, {"key": "oil", "name": "Oil", "unit": "°C", "dec": 0, "lo": 0.0, "hi": 150.0, "warn": 120.0}, {"key": "water", "name": "Water", "unit": "°C", "dec": 0, "lo": 40.0, "hi": 130.0, "warn": 115.0}, {"key": "charge_air", "name": "Intake", "unit": "°C", "dec": 0, "lo": 0.0, "hi": 100.0, "warn": 70.0}, {"key": "exhaust", "name": "Exhaust", "unit": "°C", "dec": 0, "lo": 0.0, "hi": 800.0, "warn": 650.0}, {"key": "torque", "name": "Torque", "unit": "Nm", "dec": 0, "lo": 0.0, "hi": 500.0, "warn": null}, {"key": "power", "name": "Power", "unit": "hp", "dec": 0, "lo": 0.0, "hi": 250.0, "warn": null}, {"key": "rail", "name": "Rail", "unit": "bar", "dec": 0, "lo": 0.0, "hi": 2000.0, "warn": null}, {"key": "rail_want", "name": "Rail wanted", "unit": "bar", "dec": 0, "lo": 0.0, "hi": 2000.0, "warn": null}, {"key": "fuel", "name": "Fuel", "unit": "L/h", "dec": 1, "lo": 0.0, "hi": 40.0, "warn": null}, {"key": "volt", "name": "Battery", "unit": "V", "dec": 1, "lo": 11.0, "hi": 15.5, "warn": 15.0}, {"key": "fuel_100", "name": "Fuel now", "unit": "L/100", "dec": 1, "lo": 0.0, "hi": 20.0, "warn": null}, {"key": "fuel_trip", "name": "Trip fuel", "unit": "L/100", "dec": 1, "lo": 0.0, "hi": 15.0, "warn": null}, {"key": "trip_km", "name": "Trip", "unit": "km", "dec": 0, "lo": 0.0, "hi": 1000.0, "warn": null}, {"key": "trip_min", "name": "Trip time", "unit": "min", "dec": 0, "lo": 0.0, "hi": 300.0, "warn": null}, {"key": "trip_avg", "name": "Trip speed", "unit": "km/h", "dec": 0, "lo": 0.0, "hi": 150.0, "warn": null}, {"key": "best_100", "name": "Best 0-100", "unit": "s", "dec": 1, "lo": 0.0, "hi": 20.0, "warn": null}, {"key": "boost_off", "name": "Boost diff", "unit": "bar", "dec": 2, "lo": -0.4, "hi": 0.4, "warn": null}, {"key": "rail_off", "name": "Rail diff", "unit": "bar", "dec": 0, "lo": -200.0, "hi": 200.0, "warn": null}, {"key": "inj1", "name": "Cylinder 1", "unit": "mg", "dec": 2, "lo": -4.0, "hi": 4.0, "warn": null}, {"key": "inj2", "name": "Cylinder 2", "unit": "mg", "dec": 2, "lo": -4.0, "hi": 4.0, "warn": null}, {"key": "inj3", "name": "Cylinder 3", "unit": "mg", "dec": 2, "lo": -4.0, "hi": 4.0, "warn": null}, {"key": "inj4", "name": "Cylinder 4", "unit": "mg", "dec": 2, "lo": -4.0, "hi": 4.0, "warn": null}, {"key": "inj5", "name": "Cylinder 5", "unit": "mg", "dec": 2, "lo": -4.0, "hi": 4.0, "warn": null}, {"key": "inj6", "name": "Cylinder 6", "unit": "mg", "dec": 2, "lo": -4.0, "hi": 4.0, "warn": null}, {"key": "lambda", "name": "Lambda", "unit": "", "dec": 2, "lo": 0.6, "hi": 1.4, "warn": null}, {"key": "air", "name": "Air", "unit": "kg/h", "dec": 0, "lo": 0.0, "hi": 900.0, "warn": null}, {"key": "spark", "name": "Spark", "unit": "°", "dec": 0, "lo": -10.0, "hi": 50.0, "warn": null}], EXAMPLE = "e9x-studio 1\np 0A1220 000000 FFFFFF Track\ni segments rpm 24 24 752 110 5BA8FF 0 5000 4500\ni ring boost 24 160 300 300 5BA8FF 0 2.5 2.3\ni number speed 344 160 220 170 FFFFFF 0 250 -\ni number gear 344 350 220 110 5BA8FF 0 6 -\ni bar oil 588 170 188 80 FFB03A 0 150 120\ni bar water 588 270 188 80 4FD8C4 40 130 115\ni bar volt 588 370 188 80 C9D2E0 11 15.5 15\np 000000 000000 FFFFFF Classic\ni needle speed 20 40 400 400 FF5A36 0 250 -\ni needle rpm 440 20 340 340 FF5A36 0 5000 4500\ni number torque 440 370 160 100 FFFFFF 0 500 -\ni number power 620 370 160 100 FFFFFF 0 250 -\np 101418 05070A E8EDF2 Logger\ni graph boost 24 20 752 200 5BA8FF 0 2.5 2.3\ni graph torque 24 240 440 220 FF8A3D 0 500 -\ni segments rail 490 240 80 220 5BA8FF 0 2000 -\ni bar charge_air 590 240 80 220 4FD8C4 0 100 70\ni bar fuel 690 240 86 220 FFB03A 0 40 -\np 0C1F1A 000000 FFFFFF Boost\ni ring boost 30 40 400 400 4FD8C4 0 2.5 2.3 Turbo\ni graph boost 470 40 306 180 4FD8C4 0 2.5 2.3\ni number rpm 470 236 306 100 FFFFFF 0 5000 4500\ni number torque 470 350 150 100 4FD8C4 0 500 -\ni number power 626 350 150 100 4FD8C4 0 250 -\np 000000 101418 FFFFFF Speed\ni number speed 30 20 500 330 FFFFFF 0 250 -\ni number gear 560 30 210 190 FFD23F 0 6 -\ni number oil 560 230 210 120 FFB03A 0 150 120\ni segments rpm 30 370 740 90 FFB03A 0 5000 4500\np 1A0F2E 000000 FFFFFF Temps\ni text rpm 200 20 400 70 B48CFF 0 1 - Temperatures\ni ring oil 24 110 230 230 FFB03A 0 150 120\ni ring water 285 110 230 230 4FD8C4 40 130 115\ni ring charge_air 546 110 230 230 5BA8FF 0 100 70\ni bar exhaust 24 370 360 80 FF5A36 0 800 650\ni bar volt 416 370 360 80 C9D2E0 11 15.5 15\np 24100C 000000 FFFFFF Tach\ni needle rpm 20 20 440 440 FF5A36 0 5000 4500\ni number gear 500 30 270 230 FFFFFF 0 6 -\ni segments boost 500 290 270 80 FF5A36 0 2.5 2.3\ni bar oil 500 390 270 70 FFB03A 0 150 120\np 000000 0A1220 FFFFFF Volt\ni ring volt 30 40 400 400 7BD65A 11 15.5 15\ni graph volt 470 40 300 230 7BD65A 11 15.5 -\ni bar fuel 470 310 300 90 FFD23F 0 40 -\np 14171B 050607 FFFFFF Motorsport\nd carbon\ni stripes rpm 0 0 800 20 FFFFFF 0 1 -\ni segments rpm 30 40 740 130 FFB03A 0 5000 4500\no 3 1 1 FF5A36\ni number gear 290 180 220 200 FFFFFF 0 6 -\no 2 1 0 -\ni number speed 30 190 240 150 FFFFFF 0 250 -\ni number boost 530 190 240 150 FFFFFF 0 2.5 2.3\ni lamp rpm 30 390 175 66 FFD23F 0 5000 4000 Shift\ni lamp oil 218 390 175 66 FF5A36 0 150 120\ni lamp water 406 390 175 66 FF5A36 40 130 115\ni lamp boost 594 390 176 66 5BA8FF 0 2.5 2 Boost\np 060A12 0A1A30 FFFFFF Halves\ni half speed 20 20 370 240 5BA8FF 0 250 -\no 3 1 1 4FD8C4\ni half rpm 410 20 370 240 FFD23F 0 5000 4500\no 3 1 1 FF5A36\ni line rpm 30 270 740 20 5BA8FF 0 1 -\no 1 1 1 -\ni half boost 20 300 240 160 5BA8FF 0 2.5 2.3\ni half water 280 300 240 160 4FD8C4 40 130 115\ni half volt 540 300 240 160 B48CFF 11 15.5 15\np 000000 000000 FFFFFF Rings\ni ring rpm 30 30 420 420 FF5A36 0 5000 4500\no 2 0 0 FFD23F\ni ring speed 80 80 320 320 5BA8FF 0 250 -\no 2 0 0 4FD8C4\ni ring boost 126 126 228 228 B48CFF 0 2.5 2.3\no 2 0 0 FF4F9A\ni number speed 170 180 140 120 FFFFFF 0 250 -\no 2 1 0 -\ni number rpm 490 40 280 120 FFD23F 0 5000 4500\ni number speed 490 180 280 120 4FD8C4 0 250 -\ni number boost 490 320 280 120 FF4F9A 0 2.5 2.3\np 0C1F1A 06100D E8F5EE Trip\nd dots\ni panel rpm 20 20 370 440 4FD8C4 0 1 -\ni ticks fuel_100 45 40 320 320 7BD65A 0 20 -\no 2 1 1 FFB03A\ni number fuel_trip 60 360 290 95 FFFFFF 0 15 -\ni number trip_km 420 20 360 130 FFFFFF 0 1000 -\ni line rpm 430 150 340 20 4FD8C4 0 1 -\ni number trip_min 420 180 170 120 4FD8C4 0 300 -\ni number trip_avg 610 180 170 120 4FD8C4 0 150 -\ni scale speed 420 325 360 130 7BD65A 0 250 -\np 101418 05070A E8EDF2 Injectors\ni text rpm 200 14 400 60 E8EDF2 0 1 - Injectors\ni zero inj1 40 90 160 370 5BA8FF -4 4 3\no 3 1 1 -\ni zero inj2 230 90 160 370 5BA8FF -4 4 3\no 3 1 1 -\ni zero inj3 410 90 160 370 5BA8FF -4 4 3\no 3 1 1 -\ni zero inj4 600 90 160 370 5BA8FF -4 4 3\no 3 1 1 -\np 1A0505 000000 FFFFFF Best\ni highest boost 20 20 240 150 FF5A36 0 2.5 2.3\ni highest torque 280 20 240 150 FFFFFF 0 500 -\ni highest power 540 20 240 150 FFFFFF 0 250 -\ni highest speed 20 180 240 150 FFFFFF 0 250 -\ni highest rpm 280 180 240 150 FFFFFF 0 5000 4500\ni number best_100 540 180 240 150 FFD23F 0 20 -\ni segments boost 20 350 760 100 FF5A36 0 2.5 2.3\no 2 1 1 FFD23F\np 10131A 000000 FFFFFF Turbo\nd stripes\ni needle boost 20 20 440 440 5BA8FF 0 2.5 2.3\no 3 1 1 -\ni number boost_want 480 30 300 120 A5AFBA 0 2.5 -\ni zero boost_off 490 170 280 100 FFB03A -0.4 0.4 -\ni highest boost 480 290 140 110 FFFFFF 0 2.5 2.3 Max\ni number charge_air 640 290 140 110 4FD8C4 0 100 70\ni bar rail 490 410 280 50 5BA8FF 0 2000 -\no 3 0 0 -\np 0A0A14 000000 FFFFFF Lines\nd grid\ni text rpm 30 20 300 60 B48CFF 0 1 - 320d Touring\ni stripes rpm 30 86 300 20 FFFFFF 0 1 -\ni scale speed 30 120 740 160 5BA8FF 0 250 -\no 3 1 1 -\ni scale rpm 30 300 740 160 FF5A36 0 5000 4500\no 3 1 1 -\ni number gear 640 16 130 100 FFFFFF 0 6 -\no 2 1 0 -\np 1C2A3E 05070A FFFFFF Garage\ni car rpm 170 66 460 240 FFFFFF 0 1 -\ni lights rpm 24 20 752 34 7BD65A 0 5000 4500\no 2 1 1 FFD23F\ni circle boost 24 250 210 210 5BA8FF 0 2.5 2.3\no 2 1 1 1C69D4 smooth\ni number speed 270 310 260 150 FFFFFF 0 250 -\ni circle water 566 250 210 210 4FD8C4 40 130 115\no 2 1 1 1C69D4 smooth\np 05070A 05070A FFFFFF Cockpit\ni e9x speed 30 6 350 350 FF5A28 0 250 -\ni e9x rpm 420 6 350 350 FF5A28 0 5000 4500\ni lcd trip_km 24 366 220 104 FF5A28 0 1000 -\ni lcd gear 340 366 120 104 FF5A28 0 6 -\ni lcd water 556 366 220 104 FF5A28 40 130 115\np 24100C 000000 FFFFFF Sport\ni sport rpm 200 14 400 400 E7222E 0 5000 4500\ni fan water 16 20 180 160 FFFFFF 40 130 115\ni fan oil 16 210 180 160 FFFFFF 0 150 120\ni fan boost 604 20 180 160 FFFFFF 0 2.5 2.3\ni fan volt 604 210 180 160 FFFFFF 11 15.5 15\ni gears gear 160 420 480 50 E7222E 0 6 -\np 1A0F2E 05070A FFFFFF Neon\ni circle speed 24 60 340 340 FF4F9A 0 250 -\no 1 1 1 B48CFF neon\ni segments rpm 400 60 376 100 2FE0C8 0 5000 4500\no 2 1 1 FF4F9A neon\ni area boost 400 190 376 130 FF4F9A 0 2.5 2.3\ni bar water 400 350 180 80 2FE0C8 40 130 115\no 2 1 1 - neon\ni bar oil 596 350 180 80 B48CFF 0 150 120\no 2 1 1 - neon\np 0C1F1A 000000 D8FFE8 Retro\ni lcd speed 24 24 370 200 7BD65A 0 250 -\ni lcd rpm 406 24 370 200 7BD65A 0 5000 4500\ni segments boost 24 250 752 90 7BD65A 0 2.5 2.3\no 3 1 1 FFD23F blocks\ni lcd water 24 366 240 94 FFB03A 40 130 115\ni lcd oil 280 366 240 94 FFB03A 0 150 120\ni lcd volt 536 366 240 94 FFB03A 11 15.5 15\np 101418 000000 FFFFFF Tape\ni tape speed 24 24 752 170 81C4FF 0 250 -\ni gears gear 160 214 480 70 81C4FF 0 6 -\ni tape rpm 24 304 752 156 FF5A36 0 5000 4500\np 0A1220 000000 FFFFFF Cards\ni tile speed 24 24 244 206 FFFFFF 0 250 -\no 2 1 1 5BA8FF rising\ni tile rpm 278 24 244 206 5BA8FF 0 5000 4500\no 2 1 1 E7222E pieces\ni tile boost 532 24 244 206 4FD8C4 0 2.5 2.3\no 2 1 1 - comet\ni tile oil 24 250 244 206 FFB03A 0 150 120\no 2 1 1 FF5A36 dots\ni tile water 278 250 244 206 4FD8C4 40 130 115\no 2 1 1 - lines\ni tile torque 532 250 244 206 B48CFF 0 500 -\no 2 1 1 - double\np 101418 05070A FFFFFF Workshop\ni thermo oil 24 24 130 432 FFB03A 0 150 120\ni thermo water 166 24 130 432 4FD8C4 40 130 115\ni thermo charge_air 308 24 130 432 5BA8FF 0 100 70\ni columns torque 460 24 316 204 5BA8FF 0 500 -\no 2 1 1 B48CFF\ni area rail 460 252 316 204 FF8A3D 0 2000 -\n"
+const SRC = [{"key": "rpm", "name": "Rpm", "unit": "", "dec": 0, "lo": 0.0, "hi": 5000.0, "warn": 4500.0, "sign": "L 4 19 2 14 3 9 7 5 12 4 17 5 21 9 22 14 20 19L 12 14 17 9D 12 14 2"}, {"key": "speed", "name": "Speed", "unit": "km/h", "dec": 0, "lo": 0.0, "hi": 250.0, "warn": null, "sign": "L 4 19 2 14 3 9 7 5 12 4 17 5 21 9 22 14 20 19L 12 14 17 9D 12 14 2"}, {"key": "gear", "name": "Gear", "unit": "", "dec": 0, "lo": 0.0, "hi": 6.0, "warn": null, "sign": "L 5 4 5 20L 12 4 12 20L 19 4 19 12 5 12"}, {"key": "boost", "name": "Boost", "unit": "bar", "dec": 2, "lo": 0.0, "hi": 2.5, "warn": 2.3, "sign": "C 10 13 8C 10 13 3L 10 5 22 5 22 10 18 10"}, {"key": "boost_want", "name": "Boost wanted", "unit": "bar", "dec": 2, "lo": 0.0, "hi": 2.5, "warn": null, "sign": "C 10 13 8C 10 13 3L 10 5 22 5 22 10 18 10"}, {"key": "oil", "name": "Oil", "unit": "°C", "dec": 0, "lo": 0.0, "hi": 150.0, "warn": 120.0, "sign": "L 3 10 9 10 9 7 13 7 13 10 16 10 21 7 23 8 16 18 5 18 3 10D 21 14 1.5"}, {"key": "water", "name": "Water", "unit": "°C", "dec": 0, "lo": 40.0, "hi": 130.0, "warn": 115.0, "sign": "L 12 3 12 12C 12 14 2L 12 3 16 3L 12 8 16 8L 2 19 5 21 8 19 11 21 14 19 17 21 20 19 22 20"}, {"key": "charge_air", "name": "Intake", "unit": "°C", "dec": 0, "lo": 0.0, "hi": 100.0, "warn": 70.0, "sign": "L 9 13 9 5 10 3 14 3 15 5 15 13C 12 17 4.5D 12 17 2.5L 12 9 12 17"}, {"key": "exhaust", "name": "Exhaust", "unit": "°C", "dec": 0, "lo": 0.0, "hi": 800.0, "warn": 650.0, "sign": "L 9 13 9 5 10 3 14 3 15 5 15 13C 12 17 4.5D 12 17 2.5L 12 9 12 17"}, {"key": "torque", "name": "Torque", "unit": "Nm", "dec": 0, "lo": 0.0, "hi": 500.0, "warn": null, "sign": "L 6 9 6 17 9 17 11 20 19 20 19 17 22 17 22 11 19 11 19 8 8 8 6 9L 13 8 13 4L 10 4 16 4L 2 10 2 16L 2 13 6 13"}, {"key": "power", "name": "Power", "unit": "hp", "dec": 0, "lo": 0.0, "hi": 250.0, "warn": null, "sign": "L 6 9 6 17 9 17 11 20 19 20 19 17 22 17 22 11 19 11 19 8 8 8 6 9L 13 8 13 4L 10 4 16 4L 2 10 2 16L 2 13 6 13"}, {"key": "rail", "name": "Rail", "unit": "bar", "dec": 0, "lo": 0.0, "hi": 2000.0, "warn": null, "sign": "L 12 3 6 12 6 16 9 20 15 20 18 16 18 12 12 3"}, {"key": "rail_want", "name": "Rail wanted", "unit": "bar", "dec": 0, "lo": 0.0, "hi": 2000.0, "warn": null, "sign": "L 12 3 6 12 6 16 9 20 15 20 18 16 18 12 12 3"}, {"key": "fuel", "name": "Fuel", "unit": "L/h", "dec": 1, "lo": 0.0, "hi": 40.0, "warn": null, "sign": "L 4 21 4 3 14 3 14 21L 2 21 16 21L 7 6 11 6 11 10 7 10 7 6L 14 12 17 12 17 18 20 18 20 8 17 5"}, {"key": "volt", "name": "Battery", "unit": "V", "dec": 1, "lo": 11.0, "hi": 15.5, "warn": 15.0, "sign": "L 2 7 22 7 22 19 2 19 2 7L 5 4 8 4L 16 4 19 4L 5 13 9 13L 15 13 19 13L 17 11 17 15"}, {"key": "fuel_100", "name": "Fuel now", "unit": "L/100", "dec": 1, "lo": 0.0, "hi": 20.0, "warn": null, "sign": "L 4 21 4 3 14 3 14 21L 2 21 16 21L 7 6 11 6 11 10 7 10 7 6L 14 12 17 12 17 18 20 18 20 8 17 5"}, {"key": "fuel_trip", "name": "Trip fuel", "unit": "L/100", "dec": 1, "lo": 0.0, "hi": 15.0, "warn": null, "sign": "L 4 21 4 3 14 3 14 21L 2 21 16 21L 7 6 11 6 11 10 7 10 7 6L 14 12 17 12 17 18 20 18 20 8 17 5"}, {"key": "trip_km", "name": "Trip", "unit": "km", "dec": 0, "lo": 0.0, "hi": 1000.0, "warn": null, "sign": "L 8 4 3 21L 16 4 21 21L 12 5 12 8L 12 11 12 14L 12 17 12 20"}, {"key": "trip_min", "name": "Trip time", "unit": "min", "dec": 0, "lo": 0.0, "hi": 300.0, "warn": null, "sign": "C 12 12 9L 12 7 12 12 16 14"}, {"key": "trip_avg", "name": "Trip speed", "unit": "km/h", "dec": 0, "lo": 0.0, "hi": 150.0, "warn": null, "sign": "L 4 19 2 14 3 9 7 5 12 4 17 5 21 9 22 14 20 19L 12 14 17 9D 12 14 2"}, {"key": "best_100", "name": "Best 0-100", "unit": "s", "dec": 1, "lo": 0.0, "hi": 20.0, "warn": null, "sign": "C 12 12 9L 12 7 12 12 16 14"}, {"key": "boost_off", "name": "Boost diff", "unit": "bar", "dec": 2, "lo": -0.4, "hi": 0.4, "warn": null, "sign": "C 10 13 8C 10 13 3L 10 5 22 5 22 10 18 10"}, {"key": "rail_off", "name": "Rail diff", "unit": "bar", "dec": 0, "lo": -200.0, "hi": 200.0, "warn": null, "sign": "L 12 3 6 12 6 16 9 20 15 20 18 16 18 12 12 3"}, {"key": "inj1", "name": "Cylinder 1", "unit": "mg", "dec": 2, "lo": -4.0, "hi": 4.0, "warn": null, "sign": "L 12 3 6 12 6 16 9 20 15 20 18 16 18 12 12 3"}, {"key": "inj2", "name": "Cylinder 2", "unit": "mg", "dec": 2, "lo": -4.0, "hi": 4.0, "warn": null, "sign": "L 12 3 6 12 6 16 9 20 15 20 18 16 18 12 12 3"}, {"key": "inj3", "name": "Cylinder 3", "unit": "mg", "dec": 2, "lo": -4.0, "hi": 4.0, "warn": null, "sign": "L 12 3 6 12 6 16 9 20 15 20 18 16 18 12 12 3"}, {"key": "inj4", "name": "Cylinder 4", "unit": "mg", "dec": 2, "lo": -4.0, "hi": 4.0, "warn": null, "sign": "L 12 3 6 12 6 16 9 20 15 20 18 16 18 12 12 3"}, {"key": "inj5", "name": "Cylinder 5", "unit": "mg", "dec": 2, "lo": -4.0, "hi": 4.0, "warn": null, "sign": "L 12 3 6 12 6 16 9 20 15 20 18 16 18 12 12 3"}, {"key": "inj6", "name": "Cylinder 6", "unit": "mg", "dec": 2, "lo": -4.0, "hi": 4.0, "warn": null, "sign": "L 12 3 6 12 6 16 9 20 15 20 18 16 18 12 12 3"}, {"key": "lambda", "name": "Lambda", "unit": "", "dec": 2, "lo": 0.6, "hi": 1.4, "warn": null, "sign": "L 6 9 6 17 9 17 11 20 19 20 19 17 22 17 22 11 19 11 19 8 8 8 6 9L 13 8 13 4L 10 4 16 4L 2 10 2 16L 2 13 6 13"}, {"key": "air", "name": "Air", "unit": "kg/h", "dec": 0, "lo": 0.0, "hi": 900.0, "warn": null, "sign": "C 10 13 8C 10 13 3L 10 5 22 5 22 10 18 10"}, {"key": "spark", "name": "Spark", "unit": "°", "dec": 0, "lo": -10.0, "hi": 50.0, "warn": null, "sign": "L 14 2 6 13 12 13 10 22 18 10 12 10 14 2"}, {"key": "soot", "name": "Soot", "unit": "g", "dec": 1, "lo": 0.0, "hi": 40.0, "warn": 30.0, "sign": "L 2 9 6 9 6 6 18 6 18 18 6 18 6 15 2 15L 6 9 6 15L 10 6 10 18L 14 6 14 18L 18 9 22 9L 18 15 22 15"}, {"key": "filter", "name": "Filter", "unit": "hPa", "dec": 0, "lo": 0.0, "hi": 200.0, "warn": null, "sign": "L 2 9 6 9 6 6 18 6 18 18 6 18 6 15 2 15L 6 9 6 15L 10 6 10 18L 14 6 14 18L 18 9 22 9L 18 15 22 15"}, {"key": "ash", "name": "Ash", "unit": "g", "dec": 0, "lo": 0.0, "hi": 100.0, "warn": null, "sign": "L 2 9 6 9 6 6 18 6 18 18 6 18 6 15 2 15L 6 9 6 15L 10 6 10 18L 14 6 14 18L 18 9 22 9L 18 15 22 15"}, {"key": "best_60", "name": "Best 60-100", "unit": "s", "dec": 1, "lo": 0.0, "hi": 20.0, "warn": null, "sign": "C 12 12 9L 12 7 12 12 16 14"}, {"key": "best_80", "name": "Best 80-120", "unit": "s", "dec": 1, "lo": 0.0, "hi": 20.0, "warn": null, "sign": "C 12 12 9L 12 7 12 12 16 14"}], EXAMPLE = "e9x-studio 1\np 0A1220 000000 FFFFFF Track\ni segments rpm 24 24 752 110 5BA8FF 0 5000 4500\ni ring boost 24 160 300 300 5BA8FF 0 2.5 2.3\ni number speed 344 160 220 170 FFFFFF 0 250 -\ni number gear 344 350 220 110 5BA8FF 0 6 -\ni bar oil 588 170 188 80 FFB03A 0 150 120\ni bar water 588 270 188 80 4FD8C4 40 130 115\ni bar volt 588 370 188 80 C9D2E0 11 15.5 15\np 000000 000000 FFFFFF Classic\ni needle speed 20 40 400 400 FF5A36 0 250 -\ni needle rpm 440 20 340 340 FF5A36 0 5000 4500\ni number torque 440 370 160 100 FFFFFF 0 500 -\ni number power 620 370 160 100 FFFFFF 0 250 -\np 101418 05070A E8EDF2 Logger\ni graph boost 24 20 752 200 5BA8FF 0 2.5 2.3\ni graph torque 24 240 440 220 FF8A3D 0 500 -\ni segments rail 490 240 80 220 5BA8FF 0 2000 -\ni bar charge_air 590 240 80 220 4FD8C4 0 100 70\ni bar fuel 690 240 86 220 FFB03A 0 40 -\np 0C1F1A 000000 FFFFFF Boost\ni ring boost 30 40 400 400 4FD8C4 0 2.5 2.3 Turbo\ni graph boost 470 40 306 180 4FD8C4 0 2.5 2.3\ni number rpm 470 236 306 100 FFFFFF 0 5000 4500\ni number torque 470 350 150 100 4FD8C4 0 500 -\ni number power 626 350 150 100 4FD8C4 0 250 -\np 000000 101418 FFFFFF Speed\ni number speed 30 20 500 330 FFFFFF 0 250 -\ni number gear 560 30 210 190 FFD23F 0 6 -\ni number oil 560 230 210 120 FFB03A 0 150 120\ni segments rpm 30 370 740 90 FFB03A 0 5000 4500\np 1A0F2E 000000 FFFFFF Temps\ni text rpm 200 20 400 70 B48CFF 0 1 - Temperatures\ni ring oil 24 110 230 230 FFB03A 0 150 120\ni ring water 285 110 230 230 4FD8C4 40 130 115\ni ring charge_air 546 110 230 230 5BA8FF 0 100 70\ni bar exhaust 24 370 360 80 FF5A36 0 800 650\ni bar volt 416 370 360 80 C9D2E0 11 15.5 15\np 24100C 000000 FFFFFF Tach\ni needle rpm 20 20 440 440 FF5A36 0 5000 4500\ni number gear 500 30 270 230 FFFFFF 0 6 -\ni segments boost 500 290 270 80 FF5A36 0 2.5 2.3\ni bar oil 500 390 270 70 FFB03A 0 150 120\np 000000 0A1220 FFFFFF Volt\ni ring volt 30 40 400 400 7BD65A 11 15.5 15\ni graph volt 470 40 300 230 7BD65A 11 15.5 -\ni bar fuel 470 310 300 90 FFD23F 0 40 -\np 14171B 050607 FFFFFF Motorsport\nd carbon\ni stripes rpm 0 0 800 20 FFFFFF 0 1 -\ni segments rpm 30 40 740 130 FFB03A 0 5000 4500\no 3 1 1 FF5A36\ni number gear 290 180 220 200 FFFFFF 0 6 -\no 2 1 0 -\ni number speed 30 190 240 150 FFFFFF 0 250 -\ni number boost 530 190 240 150 FFFFFF 0 2.5 2.3\ni lamp rpm 30 390 175 66 FFD23F 0 5000 4000 Shift\ni lamp oil 218 390 175 66 FF5A36 0 150 120\ni lamp water 406 390 175 66 FF5A36 40 130 115\ni lamp boost 594 390 176 66 5BA8FF 0 2.5 2 Boost\np 060A12 0A1A30 FFFFFF Halves\ni half speed 20 20 370 240 5BA8FF 0 250 -\no 3 1 1 4FD8C4\ni half rpm 410 20 370 240 FFD23F 0 5000 4500\no 3 1 1 FF5A36\ni line rpm 30 270 740 20 5BA8FF 0 1 -\no 1 1 1 -\ni half boost 20 300 240 160 5BA8FF 0 2.5 2.3\ni half water 280 300 240 160 4FD8C4 40 130 115\ni half volt 540 300 240 160 B48CFF 11 15.5 15\np 000000 000000 FFFFFF Rings\ni ring rpm 30 30 420 420 FF5A36 0 5000 4500\no 2 0 0 FFD23F\ni ring speed 80 80 320 320 5BA8FF 0 250 -\no 2 0 0 4FD8C4\ni ring boost 126 126 228 228 B48CFF 0 2.5 2.3\no 2 0 0 FF4F9A\ni number speed 170 180 140 120 FFFFFF 0 250 -\no 2 1 0 -\ni number rpm 490 40 280 120 FFD23F 0 5000 4500\ni number speed 490 180 280 120 4FD8C4 0 250 -\ni number boost 490 320 280 120 FF4F9A 0 2.5 2.3\np 0C1F1A 06100D E8F5EE Trip\nd dots\ni panel rpm 20 20 370 440 4FD8C4 0 1 -\ni ticks fuel_100 45 40 320 320 7BD65A 0 20 -\no 2 1 1 FFB03A\ni number fuel_trip 60 360 290 95 FFFFFF 0 15 -\ni number trip_km 420 20 360 130 FFFFFF 0 1000 -\ni line rpm 430 150 340 20 4FD8C4 0 1 -\ni number trip_min 420 180 170 120 4FD8C4 0 300 -\ni number trip_avg 610 180 170 120 4FD8C4 0 150 -\ni scale speed 420 325 360 130 7BD65A 0 250 -\np 101418 05070A E8EDF2 Injectors\ni text rpm 200 14 400 60 E8EDF2 0 1 - Injectors\ni zero inj1 40 90 160 370 5BA8FF -4 4 3\no 3 1 1 -\ni zero inj2 230 90 160 370 5BA8FF -4 4 3\no 3 1 1 -\ni zero inj3 410 90 160 370 5BA8FF -4 4 3\no 3 1 1 -\ni zero inj4 600 90 160 370 5BA8FF -4 4 3\no 3 1 1 -\np 1A0505 000000 FFFFFF Best\ni highest boost 20 20 240 150 FF5A36 0 2.5 2.3\ni highest torque 280 20 240 150 FFFFFF 0 500 -\ni highest power 540 20 240 150 FFFFFF 0 250 -\ni highest speed 20 180 240 150 FFFFFF 0 250 -\ni highest rpm 280 180 240 150 FFFFFF 0 5000 4500\ni number best_100 540 180 240 150 FFD23F 0 20 -\ni segments boost 20 350 760 100 FF5A36 0 2.5 2.3\no 2 1 1 FFD23F\np 10131A 000000 FFFFFF Turbo\nd stripes\ni needle boost 20 20 440 440 5BA8FF 0 2.5 2.3\no 3 1 1 -\ni number boost_want 480 30 300 120 A5AFBA 0 2.5 -\ni zero boost_off 490 170 280 100 FFB03A -0.4 0.4 -\ni highest boost 480 290 140 110 FFFFFF 0 2.5 2.3 Max\ni number charge_air 640 290 140 110 4FD8C4 0 100 70\ni bar rail 490 410 280 50 5BA8FF 0 2000 -\no 3 0 0 -\np 0A0A14 000000 FFFFFF Lines\nd grid\ni text rpm 30 20 300 60 B48CFF 0 1 - 320d Touring\ni stripes rpm 30 86 300 20 FFFFFF 0 1 -\ni scale speed 30 120 740 160 5BA8FF 0 250 -\no 3 1 1 -\ni scale rpm 30 300 740 160 FF5A36 0 5000 4500\no 3 1 1 -\ni number gear 640 16 130 100 FFFFFF 0 6 -\no 2 1 0 -\np 1C2A3E 05070A FFFFFF Garage\ni car rpm 170 66 460 240 FFFFFF 0 1 -\ni lights rpm 24 20 752 34 7BD65A 0 5000 4500\no 2 1 1 FFD23F\ni circle boost 24 250 210 210 5BA8FF 0 2.5 2.3\no 2 1 1 1C69D4 smooth\ni number speed 270 310 260 150 FFFFFF 0 250 -\ni circle water 566 250 210 210 4FD8C4 40 130 115\no 2 1 1 1C69D4 smooth\np 05070A 05070A FFFFFF Cockpit\ni e9x speed 30 6 350 350 FF5A28 0 250 -\ni e9x rpm 420 6 350 350 FF5A28 0 5000 4500\ni lcd trip_km 24 366 220 104 FF5A28 0 1000 -\ni lcd gear 340 366 120 104 FF5A28 0 6 -\ni lcd water 556 366 220 104 FF5A28 40 130 115\np 24100C 000000 FFFFFF Sport\ni sport rpm 200 14 400 400 E7222E 0 5000 4500\ni fan water 16 20 180 160 FFFFFF 40 130 115\ni fan oil 16 210 180 160 FFFFFF 0 150 120\ni fan boost 604 20 180 160 FFFFFF 0 2.5 2.3\ni fan volt 604 210 180 160 FFFFFF 11 15.5 15\ni gears gear 160 420 480 50 E7222E 0 6 -\np 1A0F2E 05070A FFFFFF Neon\ni circle speed 24 60 340 340 FF4F9A 0 250 -\no 1 1 1 B48CFF neon\ni segments rpm 400 60 376 100 2FE0C8 0 5000 4500\no 2 1 1 FF4F9A neon\ni area boost 400 190 376 130 FF4F9A 0 2.5 2.3\ni bar water 400 350 180 80 2FE0C8 40 130 115\no 2 1 1 - neon\ni bar oil 596 350 180 80 B48CFF 0 150 120\no 2 1 1 - neon\np 0C1F1A 000000 D8FFE8 Retro\ni lcd speed 24 24 370 200 7BD65A 0 250 -\ni lcd rpm 406 24 370 200 7BD65A 0 5000 4500\ni segments boost 24 250 752 90 7BD65A 0 2.5 2.3\no 3 1 1 FFD23F blocks\ni lcd water 24 366 240 94 FFB03A 40 130 115\ni lcd oil 280 366 240 94 FFB03A 0 150 120\ni lcd volt 536 366 240 94 FFB03A 11 15.5 15\np 101418 000000 FFFFFF Tape\ni tape speed 24 24 752 170 81C4FF 0 250 -\ni gears gear 160 214 480 70 81C4FF 0 6 -\ni tape rpm 24 304 752 156 FF5A36 0 5000 4500\np 0A1220 000000 FFFFFF Cards\ni tile speed 24 24 244 206 FFFFFF 0 250 -\no 2 1 1 5BA8FF rising\ni tile rpm 278 24 244 206 5BA8FF 0 5000 4500\no 2 1 1 E7222E pieces\ni tile boost 532 24 244 206 4FD8C4 0 2.5 2.3\no 2 1 1 - comet\ni tile oil 24 250 244 206 FFB03A 0 150 120\no 2 1 1 FF5A36 dots\ni tile water 278 250 244 206 4FD8C4 40 130 115\no 2 1 1 - lines\ni tile torque 532 250 244 206 B48CFF 0 500 -\no 2 1 1 - double\np 101418 05070A FFFFFF Workshop\ni thermo oil 24 24 130 432 FFB03A 0 150 120\ni thermo water 166 24 130 432 4FD8C4 40 130 115\ni thermo charge_air 308 24 130 432 5BA8FF 0 100 70\ni columns torque 460 24 316 204 5BA8FF 0 500 -\no 2 1 1 B48CFF\ni area rail 460 252 316 204 FF8A3D 0 2000 -\np 0A1220 000000 FFFFFF Speed\nr 0\ni ring speed 210 45 380 380 5BA8FF 0 250 -\ni box trip_km 24 60 172 100 FFFFFF 0 1000 -\ni box trip_avg 24 190 172 100 FFFFFF 0 150 - Average\ni box trip_min 24 320 172 100 FFFFFF 0 300 -\ni box gear 604 60 172 100 FFFFFF 0 6 -\ni box fuel_100 604 190 172 100 FFFFFF 0 20 -\ni box fuel_trip 604 320 172 100 FFFFFF 0 15 -\np 0A1220 000000 FFFFFF Tach\nr 1\ni ring rpm 210 45 380 380 5BA8FF 0 5000 4500\ni box torque 24 60 172 100 FFFFFF 0 500 -\ni box power 24 190 172 100 FFFFFF 0 250 -\ni box oil 24 320 172 100 FFFFFF 0 150 120\ni box gear 604 60 172 100 FFFFFF 0 6 -\ni box boost 604 190 172 100 FFFFFF 0 2.5 2.3\ni box water 604 320 172 100 FFFFFF 40 130 115\np 0A1220 000000 FFFFFF Temp\nr 2\ni panel rpm 24 20 366 340 5BA8FF 0 1 -\ni panel rpm 410 20 366 340 5BA8FF 0 1 -\ni ladder oil 34 30 150 320 5BA8FF 0 150 120\no 2 0 0 E7222E blocks\ni number oil 196 40 184 130 FFFFFF 0 150 120\ni status oil 196 180 184 70 7BD65A 0 150 120\no 2 0 1 -\ni highest oil 196 260 184 92 A5AFBA 0 150 120\ni ladder water 420 30 150 320 5BA8FF 40 130 115\no 2 0 0 E7222E blocks\ni number water 582 40 184 130 FFFFFF 40 130 115\ni status water 582 180 184 70 7BD65A 40 130 115\no 2 0 1 -\ni highest water 582 260 184 92 A5AFBA 40 130 115\ni fields charge_air 24 376 752 88 7BD65A 0 100 70\np 0A1220 000000 FFFFFF Boost\nr 3\ni ring boost 20 45 380 380 5BA8FF 0 2.5 2.3\ni area boost 420 24 356 210 5BA8FF 0 2.5 2.3\ni box boost_want 420 250 170 100 FFFFFF 0 2.5 - Wanted\ni highest boost 606 250 170 100 FFFFFF 0 2.5 2.3\ni zero boost_off 420 366 356 90 5BA8FF -0.4 0.4 -\np 0A1220 000000 FFFFFF DPF\nr 4\ni number soot 24 20 366 140 FFFFFF 0 40 30\ni status soot 410 40 366 100 7BD65A 0 40 30\no 2 0 1 -\ni fields soot 24 180 752 110 7BD65A 0 40 30\ni box filter 24 320 240 130 FFFFFF 0 200 -\ni box ash 280 320 240 130 FFFFFF 0 100 -\ni box exhaust 536 320 240 130 FFFFFF 0 800 650\np 0A1220 000000 FFFFFF Dash\nr 5\ni ring boost 14 40 184 230 5BA8FF 0 2.5 2.3\ni ring charge_air 210 40 184 230 5BA8FF 0 100 70\ni ring oil 406 40 184 230 5BA8FF 0 150 120\ni ring water 602 40 184 230 5BA8FF 40 130 115\ni box speed 24 310 240 130 FFFFFF 0 250 -\ni box rpm 280 310 240 130 FFFFFF 0 5000 4500\ni box volt 536 310 240 130 FFFFFF 11 15.5 15\np 0A1220 000000 FFFFFF Cluster\nr 6\ni ring speed 210 14 380 380 5BA8FF 0 250 -\ni number gear 24 100 170 190 FFFFFF 0 6 -\ni number rpm 606 110 170 170 FFFFFF 0 5000 4500\ni sign oil 24 400 176 64 7BD65A 0 150 120\ni sign water 216 400 176 64 7BD65A 40 130 115\ni sign boost 408 400 176 64 5BA8FF 0 2.5 2.3\ni sign volt 600 400 176 64 7BD65A 11 15.5 15\np 0A1220 000000 FFFFFF Volt\nr 7\ni number volt 230 16 340 150 FFFFFF 11 15.5 15\ni fields volt 24 180 752 110 7BD65A 11 15.5 15\ni status volt 24 330 240 120 7BD65A 11 15.5 15\no 2 0 1 -\ni graph volt 284 330 236 120 5BA8FF 11 15.5 -\ni lowest volt 540 330 236 120 FFFFFF 11 15.5 15\np 0A1220 000000 FFFFFF Perf\nr 8\ni number speed 200 14 400 190 FFFFFF 0 250 -\ni box best_100 24 220 240 110 FFFFFF 0 20 -\ni box best_60 280 220 240 110 FFFFFF 0 20 -\ni box best_80 536 220 240 110 FFFFFF 0 20 -\ni highest power 24 350 366 110 5BA8FF 0 250 -\ni highest torque 410 350 366 110 5BA8FF 0 500 -\np 0A1220 000000 FFFFFF Engine\nr 10\ni tile boost 24 20 366 170 5BA8FF 0 2.5 2.3\ni tile rail 410 20 366 170 5BA8FF 0 2000 -\ni box exhaust 24 206 240 100 FFFFFF 0 800 650\ni box charge_air 280 206 240 100 FFFFFF 0 100 70\ni box torque 536 206 240 100 FFFFFF 0 500 -\ni area boost_want 24 322 752 140 5BA8FF 0 2.5 -\np 0A1220 000000 FFFFFF Injectors\nr 11\ni text rpm 200 14 400 60 FFFFFF 0 1 - Injectors\ni zero inj1 40 90 160 370 5BA8FF -4 4 3\ni zero inj2 226 90 160 370 5BA8FF -4 4 3\ni zero inj3 413 90 160 370 5BA8FF -4 4 3\ni zero inj4 600 90 160 370 5BA8FF -4 4 3\n"
 // What a page can hold: name, size of a new one, and what of its look can be chosen (t thickness, n number, l name, 2 second colour, c colour, s style).
-const KINDS = {number: ['Number', 200, 130, 'cl'], highest: ['Highest', 200, 130, 'cl'], lcd: ['LCD', 260, 130, 'ctl'], tile: ['Card', 260, 140, 'c2tnls'], text: ['Text', 320, 80, 'c'], lamp: ['Lamp', 220, 80, 'c'], gears: ['Gears', 480, 90, 'c'],
+const KINDS = {number: ['Number', 200, 130, 'cl'], highest: ['Highest', 200, 130, 'cl'], lowest: ['Lowest', 200, 130, 'cl'], box: ['Box', 200, 100, 'cl'], lcd: ['LCD', 260, 130, 'ctl'], tile: ['Card', 260, 140, 'c2tnls'], text: ['Text', 320, 80, 'c'], lamp: ['Lamp', 220, 80, 'c'], gears: ['Gears', 480, 90, 'c'],
+  warm: ['Temp dial', 260, 220, 'ctnl'], fields: ['Cold to hot', 460, 110, 'ctnl'], status: ['Status', 320, 100, 'cnl'], sign: ['Symbol', 220, 110, 'cnl'], ladder: ['Upright scale', 150, 320, 'c2tnls'], range: ['Min and max', 380, 120, 'ctnl'],
   ring: ['Ring', 300, 300, 'c2tnls'], circle: ['Circle', 260, 260, 'c2tnls'], ticks: ['Pieces', 300, 300, 'c2tnls'], glass: ['Glass', 300, 300, 'c2tnls'], half: ['Half ring', 360, 220, 'c2tnls'], arc: ['Bow', 440, 190, 'c2tnls'],
   e9x: ['E9x', 340, 340, 'ctnl'], sport: ['Sport', 340, 340, 'ctnl'], needle: ['Needle', 340, 340, 'ctnl'], fan: ['Fan', 260, 220, 'ctnl'],
   bar: ['Bar', 240, 90, 'c2tnls'], segments: ['Segments', 500, 100, 'c2tnls'], zero: ['From zero', 400, 100, 'c2tnls'], lights: ['Shift lights', 600, 50, 'c2'], thermo: ['Thermometer', 130, 320, 'c2tnl'], scale: ['Scale', 500, 140, 'ctnl'], tape: ['Tape', 500, 140, 'ctnl'],
   graph: ['Graph', 400, 180, 'ctnl'], area: ['Area', 400, 180, 'ctnl'], columns: ['Columns', 400, 180, 'c2tnl'],
   car: ['Car', 536, 280, ''], panel: ['Panel', 360, 220, 'ct'], line: ['Line', 400, 20, 'ct'], stripes: ['M colours', 300, 30, '']}
 const TYPES = Object.keys(KINDS), TYPE_NAME = Object.fromEntries(TYPES.map(t => [t, KINDS[t][0]]))
-const GROUPS = [['Numbers and words', 0, 7], ['Round', 7, 13], ['With a hand', 13, 17], ['Bars and scales', 17, 24], ['Over time', 24, 27], ['Car and shapes', 27, 31]].map(([name, a, z]) => [name, TYPES.slice(a, z)])
+const GROUPS = [['Numbers and words', 0, 9], ['Oil, water, volts', 9, 15], ['Round', 15, 21], ['With a hand', 21, 25], ['Bars and scales', 25, 32], ['Over time', 32, 35], ['Car and shapes', 35, 39]].map(([name, a, z]) => [name, TYPES.slice(a, z)])
 const shape = i => GROUPS.at(-1)[1].includes(i.type), can = (i, what) => KINDS[i.type][3].includes(what)
 const PLAIN = {thick: 2, number: true, label: true, color2: null, style: 'standard'}
 // The cars of the gauge, in the order of tools/gen_cars.py, and their paint, as src/ui_cars.inc has it: colour, and how fast it goes dark in the shade.
@@ -221,7 +245,7 @@ const BACKS = ['000000', '05070A', '101418', '2A2E34', '0A1220', '0A1A30', '1029
 const PALETTES = [['M', '0A1220', '000000', 'FFFFFF', '5BA8FF', 'E7222E', 'C9D2E0'], ['Ice', '10294A', '05070A', 'E6F4FF', '81C4FF', '2FE0C8', 'FFFFFF'], ['Amber', '1A0F05', '000000', 'FFE3BD', 'FFB03A', 'FF5A36', 'FFD23F'],
   ['Red', '1A0505', '000000', 'FFFFFF', 'FF5A36', 'FFD23F', 'FF8A3D'], ['Green', '0C1F1A', '000000', 'EAFBF4', '4FD8C4', '7BD65A', 'C6E84A'], ['Miami', '2B0F3A', '05070A', 'FFFFFF', 'FF4F9A', '2FE0C8', 'FFB03A'],
   ['Violet', '1A0F2E', '000000', 'FFFFFF', 'B48CFF', '81C4FF', 'FF4F9A'], ['White', '101418', '000000', 'FFFFFF', 'FFFFFF', 'A5AFBA', '81C4FF']]
-const W = 800, H = 480, MINW = 40, MINH = 20, PAGES = 8, ITEMS = 20, GRID = 10, PICS = 4, BOOTPIC = 5, OWNBOOT = 2, PICMAX = 160 * 1024, DARKEST = 90
+const W = 800, H = 480, MINW = 40, MINH = 20, PAGES = 12, ITEMS = 20, GRID = 10, PICS = 4, BOOTPIC = 5, OWNBOOT = 2, PICMAX = 160 * 1024, DARKEST = 90
 const FILEMAX = 40, PIXELMAX = 70  // megabytes and megapixels of a photo: more than that and the phone's browser runs out of memory
 const $ = id => document.getElementById(id)
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), int = Math.trunc
@@ -426,6 +450,22 @@ function drawBar(c, k, s, x, y, w, h, start, end, colourAt, mark) {
 const MCOLS = k => k.on ? [mix(k.on, k.bg, 90), mix(k.on, k.bg, 160), k.on] : ['81C4FF', '1C69D4', 'E7222E']
 // Which of its seven pieces a digit lights: top, right, right, bottom, left, left, middle.
 const LCD = {0: 0x3F, 1: 0x06, 2: 0x5B, 3: 0x4F, 4: 0x66, 5: 0x6D, 6: 0x7D, 7: 0x07, 8: 0x7F, 9: 0x6F, '-': 0x40, N: 0x54}
+// Oil, water and volts: where cold, or a low battery, ends, as studio_low() in src/studio_parse.h.
+const lowOf = i => ['oil', 'water', 'volt'].includes(i.src) && i.warn !== null ? (i.lo + i.warn) / 2 : null
+const zoneOf = (i, v) => i.warn !== null && v >= i.warn ? 2 : lowOf(i) !== null && v < lowOf(i) ? 0 : 1
+const zoneWord = (s, z) => (s.unit === '°C' ? ['Cold', 'OK', 'Hot'] : ['Low', 'OK', 'High'])[z]
+// The sign of a reading, on a grid of 24 by 24: L a line through these points, C a circle, D a full one.
+function drawSign(c, sign, x, y, size, col) {
+  const g = size / 24, t = Math.max(2, int(size / 12))
+  c.strokeStyle = c.fillStyle = '#' + col; c.lineWidth = t; c.lineCap = c.lineJoin = 'round'
+  for (const [, what, list] of sign.matchAll(/([LCD])([ .\d]+)/g)) {
+    const v = list.trim().split(' ').map(n => n * g)
+    c.beginPath()
+    if (what === 'L') for (let n = 0; n < v.length; n += 2) c.lineTo(x + v[n], y + v[n + 1])
+    else c.arc(x + v[0], y + v[1], v[2], 0, 7)
+    what === 'D' ? c.fill() : c.stroke()
+  }
+}
 // ---------- the cars: a white one and a map of its parts, painted here as src/ui_cars.inc does ----------
 const SEEN = {x: 6, y: 40, w: 536, h: 280, all: 560, high: 336}  // the part of the picture that has car in it
 const cars = {}, painted = new Map()
@@ -433,7 +473,7 @@ function carData(n) {  // undefined until both are here; asked for once
   if (cars[n] === undefined) {
     cars[n] = null
     const one = parts => turn(async () => {
-      const r = await fetch(`car?n=${n}&parts=${parts}`, {signal: after(20000)}), f = new FileReader()
+      const r = await get(`car?n=${n}&parts=${parts}`, 20000), f = new FileReader()
       if (!r.ok) throw 0
       const b = await r.blob(), img = await new Promise((ok, no) => { f.onloadend = () => draws(f.result).then(ok, no); f.readAsDataURL(b) }), [, x] = canvas(SEEN.all, SEEN.high)
       x.drawImage(img, 0, 0)
@@ -494,7 +534,7 @@ function draw(c, i, k, v, hist) {
   }
   const rect = (x, y, w, h, col) => { c.fillStyle = '#' + col; c.fillRect(x, y, w, h) }
   const round = (x, y, w, h, r) => { c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, r) : c.rect(x, y, w, h) }
-  const own = i.name || s.name + (i.type === 'highest' ? ' max' : ''), caption = (al, x, y, w, unit = true) => i.label && text([22, 'Txt'], k.dim, al, x, y, w, unit && s.unit ? `${own}  ${s.unit}` : own)
+  const own = i.name || s.name + ({highest: ' max', lowest: ' min'}[i.type] || ''), caption = (al, x, y, w, unit = true) => i.label && text([22, 'Txt'], k.dim, al, x, y, w, unit && s.unit ? `${own}  ${s.unit}` : own)
   const disc = (cx, cy, d, top, bottom) => {
     const x0 = cx - int(d / 2), y0 = cy - int(d / 2), g = c.createLinearGradient(0, y0, 0, y0 + d)
     g.addColorStop(0, '#' + top); g.addColorStop(1, '#' + bottom)
@@ -509,9 +549,9 @@ function draw(c, i, k, v, hist) {
       c.beginPath(); c.moveTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R); c.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); c.stroke()
     }
   }
-  const hand = (cx, cy, deg, out, tail, half, cap, dark) => {  // narrows to its tip, with a cap over the middle
+  const hand = (cx, cy, deg, out, tail, half, cap, dark, col = on) => {  // narrows to its tip, with a cap over the middle
     const a = deg * RAD, x = Math.cos(a), y = Math.sin(a), bx = cx - x * tail, by = cy - y * tail, edge = Math.max(1, int(cap / 10))
-    c.fillStyle = '#' + on; c.beginPath(); c.moveTo(cx + x * out, cy + y * out); c.lineTo(bx - y * half, by + x * half); c.lineTo(bx + y * half, by - x * half); c.fill()
+    c.fillStyle = '#' + col; c.beginPath(); c.moveTo(cx + x * out, cy + y * out); c.lineTo(bx - y * half, by + x * half); c.lineTo(bx + y * half, by - x * half); c.fill()
     c.fillStyle = '#' + (k.on ? mix(on, k.bg, 60) : dark ? '343A43' : on); c.beginPath(); c.arc(cx, cy, cap / 2, 0, 7); c.fill()
     c.fillStyle = '#' + (k.on ? mix(on, k.bg, 26) : '191C21'); c.beginPath(); c.arc(cx, cy, cap / 2 - edge, 0, 7); c.fill()
   }
@@ -521,7 +561,7 @@ function draw(c, i, k, v, hist) {
     number('right', x + half, y + int(top / 2) - 3, int(w * 45 / 100), top - 8)
     return top
   }
-  const {x, y, w, h} = i, on = k.on || i.color, on2 = k.on || i.color2 || i.color, colourAt = q => q >= red ? k.red : on === on2 ? on : mix(on2, on, int(q * 255))
+  const {x, y, w, h} = i, on = k.on || i.color, on2 = k.on || i.color2 || i.color, colourAt = q => q >= red ? k.red : on === on2 ? on : mix(on2, on, int(q * 255)), zones = [k.on ? mix(on, k.bg, 110) : '5BA8FF', on, k.red]
   if (i.type === 'text') text(fit(i.name, w, h), on, 'center', x, y + int(h / 2), w, i.name)
   else if (i.type === 'lamp') {
     c.fillStyle = '#' + (hot ? on : mix(on, k.bg, 40)); round(x, y, w, h, 12); c.fill()
@@ -535,8 +575,8 @@ function draw(c, i, k, v, hist) {
   } else if (i.type === 'stripes') {
     const cols = MCOLS({...k, on: k.on && on}), full = Math.min(w, h)
     cols.forEach((col, n) => { const a = int(full * n / 3), z = int(full * (n + 1) / 3); w >= h ? rect(x, y + a, w, z - a, col) : rect(x + a, y, z - a, h, col) })
-  } else if (i.type === 'number' || i.type === 'highest') {
-    if (hist) { v = Math.max(v, ...hist); hot = i.warn !== null && v >= i.warn }
+  } else if (i.type === 'number' || i.type === 'highest' || i.type === 'lowest') {
+    if (hist) { v = i.type === 'lowest' ? Math.min(v, ...hist) : Math.max(v, ...hist); hot = i.warn !== null && v >= i.warn }
     const cap = i.label && h >= 90 ? 32 : 0
     if (cap) caption('center', x, y + 14, w)
     number('center', x, y + cap + int((h - cap) / 2), w, h - cap - 4, on)
@@ -575,6 +615,67 @@ function draw(c, i, k, v, hist) {
       if (d >= 84) caption('center', cx - int(d / 2), cy + int(d * 36 / 100), d, d >= 220)
       k = page
     }
+  } else if (i.type === 'box') {
+    const top = i.label ? 38 : 8
+    c.fillStyle = '#' + mix(k.text, k.bg, 22); round(x, y, w, h, Math.min(14, h / 2)); c.fill()
+    caption('left', x + 16, y + 23, w - 24)
+    number('left', x + 16, y + int((top + h - 8) / 2), w - 24, Math.max(8, h - 8 - top), on)
+  } else if (i.type === 'sign') {
+    const cap = i.label && h >= 80 ? 30 : 0, high = h - cap, size = Math.max(16, Math.min(high, i.number ? int(w * 38 / 100) : w)), gap = int(size / 6)
+    drawSign(c, s.sign, i.number ? x : x + int((w - size) / 2), y + int((high - size) / 2), size, zones[zoneOf(i, v)])
+    number('left', x + size + gap, y + int(high / 2), w - size - gap, high - 4)
+    if (cap) caption(i.number ? 'left' : 'center', x, y + h - 13, w)
+  } else if (i.type === 'status') {
+    const size = Math.max(16, Math.min(int(h * 56 / 100), int(w * 24 / 100))), x0 = x + 14 + size + 14, w0 = Math.max(20, x + w - 14 - x0), nw = i.number ? int(w0 * 46 / 100) : 0, cap = i.label && h >= 70
+    const y0 = y + (cap ? int(h * 64 / 100) : int(h / 2)), high = int(h * (cap ? 46 : 70) / 100), zone = zoneOf(i, v)
+    c.fillStyle = '#' + mix(k.text, k.bg, 22); round(x, y, w, h, Math.min(14, h / 2)); c.fill()
+    drawSign(c, s.sign, x + 14, y + int((h - size) / 2), size, zones[zone])
+    if (cap) caption('left', x0, y + int(h * 26 / 100), w0, false)
+    text(fit('High', w0 - nw, high), zones[zone], 'left', x0, y0, w0 - nw, zoneWord(s, zone))
+    number('right', x0 + w0 - nw, y0, nw, high)
+  } else if (i.type === 'fields') {
+    const bare = !i.number && !i.label, bar = Math.max(10, int(h * (bare ? 60 : thick(14, 24, 40)) / 100)), y0 = y + h - bar - 6, row = h - bar - 22, half = int(w * 55 / 100), low = lowOf(i)
+    if (!bare) { caption('left', x, y + row - 10, half, w >= 260); number('right', x + half, y + int(row / 2), int(w * 45 / 100), row) }
+    const at = v => Math.round(clamp((v - i.lo) / (i.hi - i.lo), 0, 1) * w), end = [0, low === null ? 0 : at(low), i.warn === null ? w : at(i.warn), w]
+    zones.forEach((col, n) => {
+      const a = end[n] + (end[n] > 0 ? 2 : 0), fw = end[n + 1] - (end[n + 1] < w ? 2 : 0) - a
+      if (fw > 0) { c.fillStyle = '#' + (n === zoneOf(i, v) ? col : mix(col, k.bg, 80)); round(x + a, y0, fw, bar, Math.min(4, fw / 2)); c.fill() }
+    })
+    c.fillStyle = '#' + k.text; round(x + Math.round(f * (w - 6)), y0 - 6, 6, bar + 12, 2); c.fill()
+  } else if (i.type === 'warm') {
+    const foot = i.label || i.number ? 40 : 0, cap = Math.max(8, int(Math.min(w, h) * 9 / 100)), R = Math.max(14, Math.min(int(w * 52 / 100), h - foot - int(cap / 2) - 2)), half = int(w * 55 / 100)
+    const cx = x + int(w / 2), cy = y + int((h - foot - R - int(cap / 2)) / 2) + R, t = Math.max(4, thick(int(R / 14), int(R / 9), int(R / 6))), size = Math.max(14, int(R * 30 / 100)), zone = zoneOf(i, v)
+    c.lineWidth = t; c.lineCap = 'butt'
+    for (let a = 200; a < 340; a += 4) { c.strokeStyle = '#' + zones[zoneOf(i, i.lo + (a + 2 - 200) / 140 * (i.hi - i.lo))]; c.beginPath(); c.arc(cx, cy, R - t / 2, a * RAD, (a + 4.3 - (a === 336) * 0.3) * RAD); c.stroke() }
+    if (R >= 70) [209, 331].forEach((a, n) => {
+      const r = R - t - 20, q = n ? i.hi : i.lo
+      text([22, 'Txt'], k.dim, 'center', Math.round(cx + Math.cos(a * RAD) * r) - 30, Math.round(cy + Math.sin(a * RAD) * r), 60, lowOf(i) !== null && s.unit === '°C' ? 'CH'[n] : num(i.hi >= 3000 ? q / 1000 : q))
+    })
+    drawSign(c, s.sign, cx - int(size / 2), cy - int(R * 52 / 100) - int(size / 2), size, zone === 1 ? k.dim : zones[zone])
+    if (foot) {
+      caption(i.number ? 'left' : 'center', x, y + h - 14, i.number ? half : w, w >= 260)
+      number(i.label ? 'right' : 'center', i.label ? x + half : x, y + h - 16, i.label ? int(w * 45 / 100) : w, 28)
+    }
+    hand(cx, cy, 200 + 140 * f, R - int(t / 2), 0, Math.max(2, int(R / 30)), cap, true, k.text)
+  } else if (i.type === 'ladder') {
+    const top = i.number ? Math.min(60, int(h / 4)) : 0, foot = i.label ? 34 : 0, high = Math.max(24, h - top - foot - 20), y0 = y + top + 10, side = w >= 100 ? 62 : 0
+    const bw = Math.min(high - 1, thick(Math.min(18, int(w / 5)), Math.min(34, int(w / 4)), Math.min(60, int(w / 3)))), x0 = x + int((w - side - bw) / 2) + side, st = step(i.lo, i.hi), span = i.hi - i.lo
+    number('center', x, y + int(top / 2) - 4, w, top - 12)
+    caption('center', x, y + h - 14, w, w >= 150)
+    if (side) {
+      const every = Math.max(1, Math.ceil(26 / (st / span * high) - 0.001)), up = q => y0 + high - 1 - Math.round(q / span * (high - 1))
+      for (let n = 0; n * st <= span * 1.0001; n += every) text([22, 'Txt'], k.dim, 'right', x0 - 74, up(n * st), 50, num((i.lo + n * st) / (i.hi >= 3000 ? 1000 : 1)))
+      for (let n = 0; n * st / 5 <= span * 1.0001; n++) if (n % 5 === 0 || st / 5 / span * high >= 5) rect(x0 - 6 - (n % 5 ? 6 : 12), up(n * st / 5) - 1, n % 5 ? 6 : 12, 2, n % 5 ? k.dim : k.text)
+    }
+    drawBar(c, k, styleOf(i), x0, y0, bw, high, 0, f, colourAt, st / 5 / span)
+  } else if (i.type === 'range') {
+    const t = thick(6, 10, 18), dot = t + 10, y0 = y + h - 36 - dot / 2, row = h - 36 - dot - 10, len = w - dot, half = int(w * 55 / 100), all = hist ? [v, ...hist] : [v], ends = [Math.min(...all), Math.max(...all)]
+    caption('left', x, y + row - 10, half, w >= 260)
+    number('right', x + half, y + int(row / 2), int(w * 45 / 100), row)
+    const at = q => Math.round(clamp((q - i.lo) / (i.hi - i.lo), 0, 1) * len), line = (a, wide, col) => { c.fillStyle = '#' + col; round(a, y0 - t / 2, wide, t, t / 2); c.fill() }
+    line(x, w, mix(on, k.bg, 46)); line(x + at(ends[0]), at(ends[1]) - at(ends[0]) + dot, on)
+    c.fillStyle = '#' + k.text; c.beginPath(); c.arc(x + Math.round(f * len) + dot / 2, y0, dot / 2, 0, 7); c.fill()
+    ends.forEach((q, n) => text([22, 'Txt'], k.dim, n ? 'right' : 'left', x + n * int(w / 2), y + h - 13, int(w / 2), `${n ? 'Max' : 'Min'} ${valueText(s, q)}`))
   } else if (i.type === 'e9x' || i.type === 'sport') {
     const e9x = i.type === 'e9x', d = Math.min(w, h), cx = x + int(w / 2), cy = y + int(h / 2), rim = e9x ? Math.max(4, int(d / 34)) : Math.max(2, int(d / 110)), page = k
     if (e9x) {
@@ -753,7 +854,7 @@ function draw(c, i, k, v, hist) {
   }
 }
 // How strong the pattern is at a point, as studio_pattern() in src/studio_parse.h; it repeats every 32 pixels across.
-const HIST = {graph: 0.3, area: 0.3, highest: 0.3, columns: 0.45}  // seconds from one point to the next
+const HIST = {graph: 0.3, area: 0.3, highest: 0.3, lowest: 0.3, range: 0.3, columns: 0.45}  // seconds from one point to the next
 const patternAt = {carbon: (x, y) => 0.02 + 0.08 * ((x >> 3) + (y >> 3) & 1 ? x & 7 : y & 7) / 7, grid: (x, y) => x % 32 && y % 32 ? 0 : 0.12, lines: (x, y) => y % 4 ? 0 : 0.08,
   dots: (x, y) => (x % 16 - 8) ** 2 + (y % 16 - 8) ** 2 <= 3 ? 0.2 : 0, stripes: (x, y) => (x + y) % 32 < 16 ? 0.05 : 0}
 const strips = new Map()
@@ -813,7 +914,7 @@ function reading(key, t) {
   const v = {rpm: Math.floor(rpm / 50) * 50, speed, gear: gear + 1, boost, boost_want: boost + 0.08 * Math.sin(t * 2.1), oil: 92, water: 88,
     charge_air: 30 + 25 * load, exhaust: 220 + 380 * load, torque: nm, power: nm * rpm / 7023.5, rail: 300 + 1300 * load, rail_want: 310 + 1300 * load,
     fuel: 1 + 20 * load * load, volt: 13.9 + 0.3 * load,
-    fuel_100: 3 + 9 * load, fuel_trip: 5.8, trip_km: 87, trip_min: 74, trip_avg: 71, best_100: 8.4, boost_off: -0.08 * Math.sin(t * 2.1), rail_off: 40 * Math.sin(t * 1.7), inj1: 0.42, inj2: -0.18, inj3: -0.55, inj4: 1.3, inj5: 0.2, inj6: -0.3, lambda: 1 - 0.12 * load, air: 60 + 600 * load, spark: 30 - 16 * load}
+    fuel_100: 3 + 9 * load, fuel_trip: 5.8, trip_km: 87, trip_min: 74, trip_avg: 71, best_100: 8.4, boost_off: -0.08 * Math.sin(t * 2.1), rail_off: 40 * Math.sin(t * 1.7), inj1: 0.42, inj2: -0.18, inj3: -0.55, inj4: 1.3, inj5: 0.2, inj6: -0.3, lambda: 1 - 0.12 * load, air: 60 + 600 * load, spark: 30 - 16 * load, soot: 14.2, filter: 14, ash: 41, best_60: 6.1, best_80: 7.2}
   return v[key]
 }
 
@@ -860,6 +961,13 @@ let gauge = null, line = Promise.resolve(), round = 0
 const shots = {}   // screen number -> its picture, half size
 let large = null   // {n, pic}: the one that is open, full size
 const turn = f => line = line.then(f, f)  // the gauge takes one question at a time
+// Whole, or asked for once more: with the radio full the gauge can lose the end of an answer. Seen on the gauge.
+const get = async (path, ms) => {
+  for (let k = 0; ; k++) try {
+    const r = await fetch(path, {signal: after(ms)})
+    return new Response(await r.blob(), {status: r.status})
+  } catch (e) { if (k) throw e }
+}
 const post = (path, type, body) => fetch(path, {method: 'POST', headers: {'Content-Type': type, 'X-Studio': '1'}, body, signal: after(20000)})
 const HOME = () => gauge.names.length
 const nightDesign = () => gauge?.designs[gauge.design] === 'Night'
@@ -904,13 +1012,13 @@ function fitCar({scales, lacks}) {
       if (n) Object.assign(i, {src: n.key, lo: n.lo, hi: n.hi, warn: n.warn})
     }
   }
-  if (src('boost').none && EXAMPLES.some(p => p.name === 'Boost')) EXAMPLES.splice(EXAMPLES.findIndex(p => p.name === 'Boost'), 1)
+  if (src('boost').none) for (let n; (n = EXAMPLES.findIndex(p => p.name === 'Boost')) >= 0;) EXAMPLES.splice(n, 1)
 }
-const askState = async () => readState(await (await fetch('state', {signal: after(8000)})).text())
+const askState = async () => readState(await (await get('state', 8000)).text())
 const follow = n => turn(() => onGauge && post('show?n=' + n, 'text/plain', '').catch(() => {}))
 // A picture of screen n: 16 bits a pixel, every by-th one, packed by studio_pack() in src/studio_parse.h.
 const shoot = (n, by) => turn(async () => {
-  const w = W / by, h = H / by, r = await fetch(`shot?n=${n}&by=${by}`, {signal: after(20000)})
+  const w = W / by, h = H / by, r = await get(`shot?n=${n}&by=${by}`, 20000)
   if (!r.ok) return false
   const d = new Uint16Array(await r.arrayBuffer()), px = new Uint16Array(w * h)
   let to = 0
@@ -1069,9 +1177,15 @@ const view = $('view'), ctx = view.getContext('2d')
 let guides = [], drag = null
 const fingers = new Map()  // while the photo is moved
 const still = matchMedia('(prefers-reduced-motion: reduce)')
+const pixels = () => {  // as many as the screen has where the picture stands
+  const k = clamp(Math.round(view.clientWidth * devicePixelRatio) || W, W, 3 * W)
+  if (view.width !== k) { view.width = k; view.height = Math.round(k * H / W); ctx.imageSmoothingQuality = 'high' }
+  ctx.setTransform(k / W, 0, 0, view.height / H, 0, 0)
+}
 function paint() {
   const t = still.matches ? 1 : performance.now() / 1000
   if (at === ALL) return
+  pixels()
   if (!spot()) {
     const n = at - GAUGE, pic = large?.n === n ? large.pic : shots[n]
     ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H)
@@ -1208,20 +1322,24 @@ function slide(name, lo, hi, step, value, text, set) {
   const out = el('output', {}, text(value)), s = el('input', {type: 'range', min: lo, max: hi, step, value, 'aria-label': name, oninput: () => { out.textContent = text(+s.value) }, onchange: () => set(+s.value)})
   return group(name, el('div', {className: 'slide'}, s, out))
 }
-function kinds(now, choose) {
-  const size = {number: [160, 100], highest: [160, 100], lcd: [200, 90], tile: [200, 110], gears: [220, 50], arc: [220, 110], fan: [190, 140], lights: [220, 30], thermo: [90, 150], tape: [220, 110], area: [220, 130], columns: [220, 130], car: [230, 120], text: [200, 60], lamp: [200, 70], half: [200, 130], bar: [200, 80], segments: [200, 80], zero: [200, 80], scale: [220, 120], graph: [220, 130], panel: [180, 110], line: [200, 20], stripes: [200, 36]}
-  return el('div', {}, ...GROUPS.map(([name, types]) => el('section', {className: 'group'}, el('h3', {}, name), el('div', {className: 'kinds'}, ...types.map(t => {
-    const pic = el('canvas', {width: 240, height: 160}), c = pic.getContext('2d'), [w, h] = size[t] || [152, 152], fast = ['needle', 'scale', 'e9x', 'sport', 'tape'].includes(t), off = t === 'zero', gear = t === 'gears'
-    const i = {...PLAIN, type: t, src: fast ? 'speed' : gear ? 'gear' : off ? 'boost_off' : 'boost', x: int((240 - w) / 2), y: int((160 - h) / 2), w, h, color: '5BA8FF', lo: off ? -0.4 : 0, hi: fast ? 250 : gear ? 6 : off ? 0.4 : 2.5, warn: t === 'lamp' ? 1 : null, name: t === 'text' ? 'Text' : ''}
-    draw(c, i, {bg: '22272D', text: 'F1F4F7', dim: 'A5AFBA', red: 'FF3B3B'}, fast ? 90 : gear ? 3 : off ? 0.18 : 1.42, HIST[t] ? Array.from({length: 60}, (_, n) => 1.2 + Math.sin(n / 8)) : null)
+function kinds(now, choose, key = 'boost') {  // drawn with the reading it is for
+  const size = {number: [160, 100], highest: [160, 100], lowest: [160, 100], box: [170, 90], warm: [200, 150], fields: [220, 90], status: [220, 80], sign: [200, 90], ladder: [120, 156], range: [220, 110], lcd: [200, 90], tile: [200, 110], gears: [220, 50], arc: [220, 110], fan: [190, 140], lights: [220, 30], thermo: [90, 150], tape: [220, 110], area: [220, 130], columns: [220, 130], car: [230, 120], text: [200, 60], lamp: [200, 70], half: [200, 130], bar: [200, 80], segments: [200, 80], zero: [200, 80], scale: [220, 120], graph: [220, 130], panel: [180, 110], line: [200, 20], stripes: [200, 36]}
+  const list = lowOf({src: key, lo: 0, warn: 1}) === null && src(key).unit !== '°C' ? GROUPS : [GROUPS[1], GROUPS[0], ...GROUPS.slice(2)]  // for a temperature those made for it come first
+  return el('div', {}, ...list.map(([name, types]) => el('section', {className: 'group'}, el('h3', {}, name), el('div', {className: 'kinds'}, ...types.map(t => {
+    const s = src(t === 'gears' ? 'gear' : t === 'zero' && src(key).lo >= 0 ? 'boost_off' : key), pic = el('canvas', {width: 360, height: 240}), c = pic.getContext('2d'), [w, h] = size[t] || [152, 152]
+    const v = s.key === 'boost_off' ? 0.18 : s.key === 'boost' ? 1.42 : reading(s.key, 1), warn = t === 'lamp' ? v : t === 'gears' ? null : s.warn
+    const i = {...PLAIN, type: t, src: s.key, x: int((240 - w) / 2), y: int((160 - h) / 2), w, h, color: GROUPS[1][1].includes(t) && warn !== null ? OKAY : '5BA8FF', lo: s.lo, hi: s.hi, warn, name: t === 'text' ? 'Text' : ''}
+    c.scale(1.5, 1.5)
+    draw(c, i, {bg: '22272D', text: 'F1F4F7', dim: 'A5AFBA', red: 'FF3B3B'}, v, HIST[t] ? Array.from({length: 60}, (_, n) => s.lo + (v - s.lo) * (0.6 + 0.4 * Math.sin(n / 8))) : null)
     return el('button', {'aria-pressed': t === now, onclick: () => choose(t)}, pic, TYPE_NAME[t])
   })))))
 }
 // The same instrument in every style; the colour is that of the instrument.
 const styles = (now, i, choose) => el('div', {className: 'kinds'}, ...STYLES.map(([key, name]) => {
-  const pic = el('canvas', {width: 240, height: 160}), c = pic.getContext('2d'), wide = ['bar', 'segments', 'zero', 'tile'].includes(i.type), tall = wide && i.h > i.w
+  const pic = el('canvas', {width: 360, height: 240}), c = pic.getContext('2d'), wide = ['bar', 'segments', 'zero', 'tile'].includes(i.type), tall = i.type === 'ladder' || (wide && i.h > i.w)
   const [w, h] = wide && !tall ? [200, 36] : tall ? [44, 150] : i.type === 'half' ? [200, 130] : i.type === 'arc' ? [220, 110] : [152, 152]
-  draw(c, {...PLAIN, color: i.color, color2: i.color2, thick: i.thick, type: i.type === 'tile' ? 'bar' : i.type, src: 'rpm', lo: 0, hi: 5000, warn: 4200, name: '', number: false, label: false, style: key, x: int((240 - w) / 2), y: int((160 - h) / 2), w, h},
+  c.scale(1.5, 1.5)
+  draw(c, {...PLAIN, color: i.color, color2: i.color2, thick: i.thick, type: ['tile', 'ladder'].includes(i.type) ? 'bar' : i.type, src: 'rpm', lo: 0, hi: 5000, warn: 4200, name: '', number: false, label: false, style: key, x: int((240 - w) / 2), y: int((160 - h) / 2), w, h},
     {bg: '22272D', text: 'F1F4F7', dim: 'A5AFBA', red: 'FF3B3B'}, 3100, null)
   return el('button', {'aria-pressed': key === now, onclick: () => choose(key)}, pic, name)
 }))
@@ -1243,16 +1361,19 @@ function freePlace(items, w, h) {  // the first one, from the top
 }
 // The instrument that i lies over by mistake: not a shape, nor what stands inside a round one.
 function under(i, items) {
-  const round = [...GROUPS[1][1], ...GROUPS[2][1]], inside = (a, b) => round.includes(b.type) && a.x >= b.x && a.y >= b.y && a.x + a.w <= b.x + b.w && a.y + a.h <= b.y + b.h
+  const round = [...GROUPS[2][1], ...GROUPS[3][1]], inside = (a, b) => round.includes(b.type) && a.x >= b.x && a.y >= b.y && a.x + a.w <= b.x + b.w && a.y + a.h <= b.y + b.h
   return shape(i) ? undefined : items.find(q => q !== i && !shape(q) && meet(i, q) && !inside(i, q) && !inside(q, i))
 }
+const OKAY = '7BD65A'  // the colour of what is as it should be
+let want = ''  // the reading the next instrument is for; '': one that is not on the page yet
+const readings = () => el('div', {className: 'chips reads', role: 'group', 'aria-label': 'What it shows'}, ...SRC.filter(q => !q.none).map(q => el('button', {'aria-pressed': q.key === want, onclick: () => { want = want === q.key ? '' : q.key; const left = document.querySelector('.reads').scrollLeft; show(); document.querySelector('.reads').scrollLeft = left }}, q.name)))
 const oneCar = 'One car a page is what the gauge has room for.'
 function add(type) {
   if (type === 'car' && page().items.some(i => i.type === 'car')) return say(oneCar, true)
-  const [, w, h] = KINDS[type], items = page().items, used = items.map(i => i.src), list = SRC.filter(q => !q.none && (type !== 'zero' || q.lo < 0)), s = (shape({type}) ? null : list.find(q => q.key === {gears: 'gear', lights: 'rpm', thermo: 'water'}[type]) || list.find(q => !used.includes(q.key))) || list[0]
+  const [, w, h] = KINDS[type], items = page().items, used = items.map(i => i.src), list = SRC.filter(q => !q.none && (type !== 'zero' || q.lo < 0)), s = (shape({type}) ? null : list.find(q => q.key === (type === 'gears' ? 'gear' : want)) || list.find(q => q.key === {lights: 'rpm', thermo: 'water', warm: 'oil', fields: 'water', status: 'oil', sign: 'water', ladder: 'oil', lowest: 'volt'}[type]) || list.find(q => !used.includes(q.key))) || list[0]
   if (!s) return say('This car has no reading for that one.', true)
   const place = [1, 0.8, 0.6].map(k => () => freePlace(items, int(w * k), int(h * k))).reduce((had, look) => had || look(), null)  // a full page: smaller
-  const i = {...PLAIN, type, src: s.key, ...(place || {x: int((W - w) / 2), y: int((H - h) / 2), w, h}), color: ['number', 'highest', 'text'].includes(type) ? page().text : '5BA8FF', lo: s.lo, hi: s.hi, warn: s.warn, name: type === 'text' ? 'Text' : ''}
+  const i = {...PLAIN, type, src: s.key, ...(place || {x: int((W - w) / 2), y: int((H - h) / 2), w, h}), color: ['number', 'highest', 'lowest', 'box', 'text'].includes(type) ? page().text : GROUPS[1][1].includes(type) && s.warn !== null ? OKAY : '5BA8FF', lo: s.lo, hi: s.hi, warn: s.warn, name: type === 'text' ? 'Text' : ''}
   become(i, type)
   type === 'panel' || type === 'car' ? items.unshift(i) : items.push(i)  // a panel and the car go behind the rest
   sel = items.indexOf(i)
@@ -1271,10 +1392,19 @@ const palettes = p => el('div', {className: 'palettes'}, ...PALETTES.map(q => {
   b.style.background = `linear-gradient(#${bg}, #${bg2})`
   return b
 }))
+// A page of the gauge as instruments you can change, in the colours and the style chosen for the gauge.
+function template(n) {
+  const p = structuredClone(EXAMPLES.find(q => q.instead === n)), [lo, hi] = gauge?.tones[nightDesign() ? 0 : gauge.tone] || []
+  if (lo) for (const i of p.items) if (can(i, 's')) Object.assign(i, {color: lo, color2: hi === lo ? null : hi, style: STYLES[gauge.style][0]})
+  return p
+}
 // A page from the examples, or an empty one.
 function newPage() {
   const empty = {bg: '0A1220', bg2: '000000', text: 'FFFFFF', name: `Page ${pages.length + 1}`, pattern: '', pic: 0, dark: 0, items: []}
-  $('designs').replaceChildren(...[empty, ...EXAMPLES].map((p, n) => tile(n ? p.name : 'Empty page', thumb(320, c => drawPage(c, p, false, 1.7)), () => { $('fresh').close(); addPage(structuredClone(p)) })))
+  const free = p => { delete p.instead; return p }, one = (p, n) => tile(n === -1 ? 'Empty page' : p.name, thumb(400, c => drawPage(c, p, false, 1.7)), () => { $('fresh').close(); addPage(structuredClone(p)) })
+  $('designs').replaceChildren(one(empty, -1), ...EXAMPLES.filter(p => p.instead == null).map(one), el('h3', {}, "The gauge's own pages, to change"),
+    ...EXAMPLES.filter(p => p.instead != null && (!gauge || has(p.instead))).map(p => one(free(template(p.instead)))))
+  $('designs').scrollTop = 0
   $('fresh').showModal()
 }
 function addPage(p) {
@@ -1316,41 +1446,55 @@ function showItem(i) {
       el('button', {onclick: () => { sel = -1; part = ''; show() }}, 'Close')),
     ...(below ? [el('p', {className: 'hint over'}, `Lies over ${below.name || src(below.src).name}. Drag it to a free place, or make it smaller.`)] : []),
     ...parts([
+      ...(i.type === 'car' ? [['Car', () => carControls(i)]] : []),
       ...(bare ? [] : [[words ? 'Text' : 'Reading', () => [words ? row('Text', own) : row('Reading', pick), ...(words ? [] : [row('Name', own)]),
-        ...(words || lamp || i.type === 'number' || i.type === 'highest' ? [] : [group('Scale', el('div', {className: 'pair'}, limit('Scale from', 'lo', v => wide(v, i.hi)), limit('Scale to', 'hi', v => wide(i.lo, v))))]),
+        ...(words || lamp || ['number', 'highest', 'lowest', 'box'].includes(i.type) ? [] : [group('Scale', el('div', {className: 'pair'}, limit('Scale from', 'lo', v => wide(v, i.hi)), limit('Scale to', 'hi', v => wide(i.lo, v))))]),
         words ? el('p', {className: 'hint'}, 'The letters fill the box. Drag its corner to make them larger or smaller.') : row(lamp ? 'Lights from' : 'Red from', limit(lamp ? 'Lights from' : 'Red from', 'warn', v => v !== null || !lamp))]]]),
-      ['Kind', () => [kinds(i.type, t => { if (t === 'car' && items.some(q => q !== i && q.type === 'car')) return say(oneCar, true); become(i, t); changed() })]],
-      ['Look', () => i.type === 'car' ? carControls(i) : [...(can(i, 'c') ? [group('Colour', colours(i.color, COLS, c => { i.color = c }, 'Colour'))] : [el('p', {className: 'hint'}, 'The three M colours. Night makes them amber.')]),
+      ['Kind', () => [kinds(i.type, t => { if (t === 'car' && items.some(q => q !== i && q.type === 'car')) return say(oneCar, true); become(i, t); changed() }, bare ? undefined : i.src)]],
+      ...(i.type === 'car' ? [] : [['Look', () => [...(can(i, 'c') ? [group('Colour', colours(i.color, COLS, c => { i.color = c }, 'Colour'))] : [el('p', {className: 'hint'}, 'The three M colours. Night makes them amber.')]),
         ...(can(i, '2') ? [group('Ends in', colours(i.color2, COLS, c => { i.color2 = c === i.color ? null : c }, 'Second colour'))] : []),
         ...(can(i, 't') ? [pickOne(i.type === 'panel' ? 'Filled' : 'Width', i.type === 'panel' ? [[1, 'Outline'], [2, 'Soft'], [3, 'Full']] : [[1, 'Thin'], [2, 'Normal'], [3, 'Thick']], i.thick, v => { i.thick = v })] : []),
         ...(can(i, 's') ? [group('Style', styles(i.style, i, key => { i.style = key; changed() }))] : []),
         ...(can(i, 'n') ? [tick('Show number', i.number, v => { i.number = v })] : []), ...(can(i, 'l') ? [tick('Show name', i.label, v => { i.label = v })] : []),
         el('div', {className: 'acts'}, ...(can(i, 'c') && items.length > 1 ? [el('button', {onclick: () => { for (const q of items) q.color = i.color; changed() }}, 'This colour on all')] : []),
           ...(can(i, 's') && items.length > 1 ? [el('button', {onclick: () => { for (const q of items) if (can(q, 's')) q.style = i.style; changed() }}, 'This style on all')] : []),
-          ...(i.color2 ? [el('button', {onclick: () => { i.color2 = null; changed() }}, 'One colour')] : []))]],
+          ...(i.color2 ? [el('button', {onclick: () => { i.color2 = null; changed() }}, 'One colour')] : []))]]]),
       ['Place', () => [group('Left', stepper(i.x, 0, W - i.w, v => { i.x = v }, 'Left')), group('Top', stepper(i.y, 0, H - i.h, v => { i.y = v }, 'Top')),
         group('Width', stepper(i.w, MINW, W, setW, 'Width')), group('Height', stepper(i.h, MINH, H, setH, 'Height')),
         el('div', {className: 'acts'}, el('button', {onclick: () => { i.x = int((W - i.w) / 2); changed() }}, 'Middle across'), el('button', {onclick: () => { i.y = int((H - i.h) / 2); changed() }}, 'Middle down'),
           el('button', {disabled: sel === items.length - 1, onclick: () => { items.push(...items.splice(sel, 1)); sel = items.length - 1; changed() }}, 'Bring to front'),
           el('button', {disabled: sel === 0, onclick: () => { items.unshift(...items.splice(sel, 1)); sel = 0; changed() }}, 'Send to back'))]]])]
 }
-function carControls(i) {
-  const [n, paint] = carIs(i), now = carOf(n)
-  const set = part => {
+// Body, front, year and colour; set(n, paint) gets the car that was chosen.
+function carChoice(n, paint, set) {
+  const now = carOf(n)
+  const change = part => {
     const next = {...now, ...part}
     if (next.front === 2) { next.later = 0; if (next.body === 1) part.body === 1 ? next.front = 1 : next.body = 0 }  // no M3 Touring was built
-    Object.assign(i, {car: carNo(next), paint})
+    set(carNo(next), paint)
   }
-  const same = i.car === null && i.paint === null
-  return [...(gauge ? [tick('As on the gauge', same, v => Object.assign(i, v ? {car: null, paint: null} : {car: n, paint}))] : []),
-    pickOne('Body', BODIES.map((t, k) => [k, t]), now.body, v => set({body: v})), pickOne('Front', FRONTS.map((t, k) => [k, t]), now.front, v => set({front: v})),
-    ...(now.front === 2 ? [] : [pickOne('Year', [[0, 'Original'], [1, 'Facelift']], now.later, v => set({later: v}))]),
+  const pick = (name, list, is, key) => group(name, el('div', {className: 'pick'}, ...list.map((t, k) => el('button', {'aria-pressed': k === is, onclick: () => change({[key]: k})}, t))))
+  return [pick('Body', BODIES, now.body, 'body'), pick('Front', FRONTS, now.front, 'front'), ...(now.front === 2 ? [] : [pick('Year', ['Original', 'Facelift'], now.later, 'later')]),
     group('Colour', el('div', {className: 'cols'}, ...PAINTS.map(([name, r, g, b], k) => {
-      const e = el('button', {'aria-label': name, 'aria-pressed': k === paint, onclick: () => { Object.assign(i, {car: n, paint: k}); changed() }})
+      const e = el('button', {'aria-label': name, title: name, 'aria-pressed': k === paint, onclick: () => set(n, k)})
       e.style.background = `rgb(${r} ${g} ${b})`
       return e
-    }))),
+    })))]
+}
+function carControls(i) {
+  const [n, paint] = carIs(i), same = i.car === null && i.paint === null
+  return [...(gauge ? [tick('As on the gauge', same, v => Object.assign(i, v ? {car: null, paint: null} : {car: n, paint}))] : []),
+    ...carChoice(n, paint, (car, paint) => { Object.assign(i, {car, paint}); changed() }),
     el('p', {className: 'hint'}, 'Drag its corner to make it larger or smaller. Under Place you can send it behind the instruments.')]
+}
+// The car the gauge shows on its own pages, and where "As on the gauge" is ticked.
+function gaugeCar() {
+  if (!gauge.car) return []
+  const [n, paint] = gauge.car, pic = carPicture(n, paint), [c, x] = canvas(SEEN.w, SEEN.h)
+  if (pic) x.drawImage(pic, 0, 0)
+  c.className = 'mycar'
+  return [el('section', {id: 'car'}, el('h2', {}, 'Your car'), el('div', {className: 'carbox'}, c, el('div', {}, ...carChoice(n, paint, (car, paint) => { gauge.car = [car, paint]; tell('car', `${car} ${paint}`); show() }),
+    el('p', {className: 'hint'}, 'This is the car on the designs My car and Drive, and on the Temp page. For a page of your own: open the page and press Put a car on the page.'))))]
 }
 function picControls(p) {
   const own = p === pages.boot, free = own || freePic(), choose = t => el('button', {className: p.pic ? '' : 'main', disabled: !free && !p.pic, onclick: () => $('pickPic').click()}, t)
@@ -1407,7 +1551,7 @@ function showPage(p) {
       el('button', {onclick: () => { pages.splice(at, 1); history.back(); changed(false); setTimeout(() => say('Page removed. Undo brings it back.'), 100) }}, 'Remove')),
     ...parts([
       ['Add', () => [el('p', {className: 'hint', style: 'margin-bottom:12px'}, p.items.length < ITEMS ? 'Tap something in the picture to change it. Drag it, or its corner. Add more here:' : `This page is full: ${ITEMS} instruments. Tap one to change it.`),
-        ...(p.items.length < ITEMS ? [kinds('', add)] : [])]],
+        ...(p.items.length < ITEMS ? [el('h3', {}, 'What should it show?'), readings(), el('div', {className: 'acts carhere'}, el('button', {disabled: p.items.some(i => i.type === 'car'), onclick: () => add('car')}, 'Put a car on the page')), kinds('', add, want || undefined)] : [])]],
       ['Picture', () => picControls(p)],
       ['Colours', () => [palettes(p), pickOne('Pattern', PATTERNS.map((v, n) => [v, PATTERN_NAME[n]]), p.pattern, v => { p.pattern = v }), group('Top', colours(p.bg, BACKS, c => { p.bg = c }, 'Background at the top')), group('Bottom', colours(p.bg2, BACKS, c => { p.bg2 = c }, 'Background at the bottom')), group('Text', colours(p.text, COLS, c => { p.text = c }, 'Text'))]],
       ['Page', () => [row('Name', name), tick('First after start', !!p.first, v => { for (const q of pages) q.first = false; p.first = v }),
@@ -1418,7 +1562,6 @@ function showPage(p) {
 function thumbNone(c, t) { c.fillStyle = '#000'; c.fillRect(0, 0, W, H); c.fillStyle = '#a5afba'; c.font = '90px Txt'; c.textAlign = 'center'; c.fillText(t, W / 2, 270) }
 
 // ---------- the overview, and one of the gauge's pages ----------
-const LIKE = {Cluster: 'Classic', Dash: 'Track', Engine: 'Logger', Boost: 'Boost', Speed: 'Speed', Temp: 'Temps', Tach: 'Tach', Volt: 'Volt', Injectors: 'Injectors'}  // page of the gauge -> the example that comes closest
 function shotTile(n, name, note, off) {
   const pic = shots[n] || canvas(400, 240)[0]
   pic.dataset.shot = n
@@ -1434,6 +1577,7 @@ function showAll() {
     ...(gauge ? [
       el('section', {}, el('h2', {}, "The gauge's pages"), el('div', {className: 'chips', role: 'group', 'aria-label': 'Design'}, ...gauge.designs.map((d, n) => el('button', {'aria-pressed': n === gauge.design, onclick: () => { gauge.design = n; tell('design', n); show() }}, d))), ...gaugeStyle(),
         el('div', {className: 'tiles'}, start, shotTile(HOME(), 'Home', 'Order and hide pages'), ...gauge.order.filter(has).map(n => shotTile(n, gauge.names[n], shown(n) ? '' : 'Hidden', !shown(n))))),
+      ...gaugeCar(),
       el('section', {}, el('h2', {}, 'Light and warnings'), ...settings())]
     : [el('section', {}, el('p', {className: 'hint'}, "The gauge's own pages, its design and its settings show here when the phone is on the gauge's Wi-Fi."))])]
 }
@@ -1492,14 +1636,14 @@ function showGauge(n) {
       return [on, el('span', {}, gauge.names[p]), el('button', {disabled: k === 0, 'aria-label': `${gauge.names[p]} earlier`, onclick: () => moveShown(k, -1)}, '↑'),
         el('button', {disabled: k === gauge.order.length - 1, 'aria-label': `${gauge.names[p]} later`, onclick: () => moveShown(k, 1)}, '↓')]
     }))]
-  const name = gauge.names[n], k = gauge.order.indexOf(n), on = el('input', {type: 'checkbox', checked: shown(n), onchange: () => setShown(n, on.checked)}), like = LIKE[name] && EXAMPLES.find(p => p.name === LIKE[name])
+  const name = gauge.names[n], k = gauge.order.indexOf(n), on = el('input', {type: 'checkbox', checked: shown(n), onchange: () => setShown(n, on.checked)}), like = EXAMPLES.some(p => p.instead === n)
   const mine = pages.findIndex(p => p.instead === n)
   return [head(name), row('On the gauge', on),
     ...(n === FAULTS || !pages.length ? [] : [row('Shows', el('select', {onchange: e => { const v = +e.target.value; v < 0 ? setInstead(pages[mine], null) : setInstead(pages[v], n) }}, el('option', {value: -1, selected: mine < 0}, "The gauge's own"),
       ...pages.map((p, k) => el('option', {value: k, selected: k === mine}, `Yours: ${p.name || `Page ${k + 1}`}`))))]),
     el('div', {className: 'acts'}, el('button', {disabled: k === 0, onclick: () => moveShown(k, -1)}, 'Move earlier'), el('button', {disabled: k === gauge.order.length - 1, onclick: () => moveShown(k, 1)}, 'Move later')),
-    ...(like ? [el('div', {className: 'acts'}, el('button', {className: 'main', disabled: pages.length >= PAGES, onclick: () => addPage(structuredClone(like))}, 'Make your own like this')),
-      el('p', {className: 'hint', style: 'margin-top:8px'}, 'You get a page with the same readings that you can change as you like. This one stays.')]
+    ...(like ? [el('div', {className: 'acts'}, el('button', {className: 'main', disabled: pages.length >= PAGES, onclick: () => { for (const q of pages) if (q.instead === n) delete q.instead; addPage(template(n)) }}, 'Change this page')),
+      el('p', {className: 'hint', style: 'margin-top:8px'}, 'You get it as a page of your own, where you can move, change and add everything. It takes the place of this one; remove it, and this one is back.')]
     : [el('p', {className: 'hint', style: 'margin-top:16px'}, 'This page follows the design, the style and the colour you choose for the gauge.')])]
 }
 function show() {
@@ -1556,7 +1700,7 @@ async function send(over = false) {  // over: also over the pages of another pho
       tried = text
       if (r.ok) r = await post(`layout?show=${show100}&new=${[...waits].reduce((m, n) => m | 1 << n, 0)}${over ? '' : '&from=' + sum(began)}`, 'text/plain', text)
       why = r.ok ? '' : await r.text()
-      if (r.status === 409 && before && await (await fetch('layout', {signal: after(8000)})).text() === before) began = before  // our own, only the answer was lost
+      if (r.status === 409 && before && await (await get('layout', 8000)).text() === before) began = before  // our own, only the answer was lost
       else if (why !== 'A picture is missing') break
       there = {}  // another phone came meanwhile: once more, with all of them
       waits.clear()
@@ -1575,7 +1719,7 @@ async function done() {
   try { await turn(() => post('done', 'text/plain', '')); onGauge = false; say('All of it is saved. The gauge starts again and goes back to the car.'); $('send').disabled = false } catch { say('The gauge did not answer. Press Done on the gauge instead.', true); $('send').disabled = false }
 }
 async function fetchGauge() {
-  const r = await fetch('layout', {signal: after(8000)})
+  const r = await get('layout', 8000)
   if (!r.ok) throw 0
   const t = await r.text()
   if (!t) return {text: '', pages: []}
@@ -1583,7 +1727,7 @@ async function fetchGauge() {
   return {text: t, pages: list, pics: async () => {  // gets them all, then hands over what puts them in: a lost one changes nothing here
     const got = []
     for (const pic of new Set([...list.map(p => p.pic), list.boot?.pic])) if (pic) {
-      const r = await fetch('bg' + pic, {signal: after(20000)}), f = new FileReader()
+      const r = await get('bg' + pic, 20000), f = new FileReader()
       if (!r.ok) { got.push([pic]); continue }
       const b = await r.blob()
       await new Promise(done => { f.onloadend = done; f.readAsDataURL(b) })

@@ -1,6 +1,6 @@
 'use strict';
 // The gauge on this page plays pictures drawn by the gauge's own code (tools/site_images.py): 48 steps of a pull per design.
-const V = '?v=5653717f';  // which pictures these are: tools/site_version.py keeps it, so no phone lays a new screen on an old, saved photo
+const V = '?v=91f19ef8';  // which pictures these are: tools/site_version.py keeps it, so no phone lays a new screen on an old, saved photo
 const $ = id => document.getElementById(id);
 const DESIGNS = [[5, 'My car'], [1, 'Drive'], [0, 'Miami'], [3, 'M Digital'], [2, 'Digital'], [4, 'Night']];
 const LAST = 47;
@@ -208,7 +208,9 @@ addEventListener('scroll', again, { passive: true });
 new IntersectionObserver(([e], me) => {
   if (!e.isIntersecting) return;
   me.disconnect();
-  for (let i = 0; i < TOUR; i++) (frames[i] = picture(`img/tour/${String(i).padStart(2, '0')}.webp${V}`)).ok.then(again);
+  const fine = innerWidth >= 1024 && innerWidth * devicePixelRatio > 1700;  // a large window gets the large ones
+  if (fine) { tour.canvas.width = 2560; tour.canvas.height = 1440; }
+  for (let i = 0; i < TOUR; i++) (frames[i] = picture(`img/tour${fine ? '_xl' : ''}/${String(i).padStart(2, '0')}.webp${V}`)).ok.then(again);
 }, { rootMargin: '200% 0px' }).observe(document.querySelector('.fitting'));
 
 const NO = document.documentElement.lang === 'no';  // the Norwegian page (no.html) shares this file
