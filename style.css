@@ -115,6 +115,20 @@ nav .buy:hover { background: var(--mark); color: var(--night); }
 .made img { width: 100%; border-radius: .4rem; }
 
 /* Details */
+.studio { padding-bottom: 3rem; }
+.adapters { padding-block: clamp(3rem, 6vw, 5rem) clamp(5rem, 11vw, 10rem); }
+.adapters .inner { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(3rem, 8vw, 8rem); align-items: start; }
+.adapters p { margin-top: 1.25rem; color: #d0d7de; }
+.adapters h3 { margin-top: 2.75rem; font-size: 1.1875rem; }
+.adapters h3:first-child { margin-top: 0; }
+.adapters dl { margin-top: .5rem; }
+.adapters dl div { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border-bottom: 1px solid var(--line); }
+.adapters dt { color: var(--ink); font-weight: 600; }
+.adapters dd { color: var(--soft); }
+.adapters .best dt { font: 600 2.4rem/1 "Barlow Condensed", sans-serif; }
+.adapters .best div { align-items: center; padding-block: 1.1rem; }
+.adapters .no dt { color: var(--soft); font-weight: 500; }
+
 .facts { background: var(--slate); padding-block: clamp(5rem, 9vw, 8rem); }
 .facts .inner { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(3rem, 8vw, 8rem); align-items: start; }
 .facts h2 { font-size: clamp(2.2rem, 3.4vw, 3.2rem); }
@@ -149,6 +163,7 @@ footer p + p { margin-top: .5rem; }
   #designs button { flex: 0 0 7.5rem; }
 }
 @media (max-width: 36rem) {
+  .adapters dl div { grid-template-columns: minmax(0, 1fr); gap: .15rem; }
   .hero { padding-top: 0; }
   .stage { order: 0; margin: 0; aspect-ratio: 1080 / 1500; }
   .stage::after { background: linear-gradient(180deg, transparent 80%, var(--night)); }
@@ -161,7 +176,7 @@ footer p + p { margin-top: .5rem; }
   nav a:not(.buy) { display: none; }
   .dark img { min-height: 0; height: 80vw; object-position: 8% 50%; }
   .dark div { position: static; transform: none; width: auto; padding: 0 1.5rem 4rem; }
-  .answer, .studio .inner, .facts .inner { grid-template-columns: minmax(0, 1fr); }
+  .answer, .studio .inner, .adapters .inner, .facts .inner { grid-template-columns: minmax(0, 1fr); }
   .models button { flex: 1 0 4.6rem; }
   .answer img { border-width: .5rem; border-radius: .7rem; }
   .phone { max-width: 17rem; margin-inline: auto; }
