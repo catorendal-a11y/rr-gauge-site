@@ -1,0 +1,1233 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Try Studio | RR Gauge</title>
+<style>
+@font-face{font-family:Num;src:url(../fonts/BarlowCondensed-SemiBold.ttf)}
+@font-face{font-family:Txt;src:url(../fonts/Barlow-Medium.ttf)}
+@font-face{font-family:Bold;src:url(../fonts/Barlow-SemiBold.ttf)}
+:root{--back:#15181c;--raise:#22272d;--press:#303740;--line:#39414b;--text:#f1f4f7;--soft:#a5afba;--act:#81c4ff;--bad:#ff8a80}
+*{box-sizing:border-box;margin:0}
+html{background:var(--back);color:var(--text);font:17px/1.35 Txt,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+body{min-height:100dvh;display:grid;grid-template:auto auto 1fr auto/minmax(0,1fr);padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+button,input,select{font:inherit;color:inherit;background:var(--raise);border:0;border-radius:8px;min-height:44px;min-width:44px;padding:0 14px;touch-action:manipulation}
+button{cursor:pointer}
+button:active{background:var(--press)}
+button:disabled{color:#66707b;cursor:default}
+:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+h2{font:400 21px/1.2 Bold,sans-serif;margin-bottom:12px}
+header{display:flex;gap:8px;align-items:center;padding:8px 12px}
+header b,#back{margin-right:auto}
+header b{font:400 22px Bold,sans-serif;padding-left:4px}
+.quiet{background:none}
+#stage{position:sticky;top:0;z-index:1;background:var(--back);padding-bottom:4px}
+#view{display:block;width:100%;aspect-ratio:5/3;touch-action:none;background:#000}
+.parts{display:flex;gap:4px;background:var(--raise);border-radius:10px;padding:4px;margin-bottom:16px}
+.parts button{flex:1;min-width:0;min-height:40px;padding:0 4px;background:none;color:var(--soft)}
+.parts [aria-pressed=true]{background:var(--press);color:var(--text)}
+.head{display:flex;align-items:center;gap:6px;margin-bottom:12px}
+.head h2{margin:0 auto 0 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.head button{padding:0 12px;flex:none}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;align-items:start}
+.tile{background:none;padding:0;text-align:left;font-size:16px;min-width:0}
+.tile canvas,.tile i{display:block;width:100%;aspect-ratio:5/3;border-radius:8px;background:#000;margin-bottom:5px}
+.tile i{display:grid;place-items:center;background:var(--raise);font:400 34px Txt,sans-serif;color:var(--soft)}
+.tile span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile small{color:var(--soft);font-size:14px}
+.tile.off canvas{opacity:.3}
+.tile.off span{color:var(--soft)}
+.chips{display:flex;gap:6px;overflow-x:auto;margin:0 -12px 14px;padding:3px 12px;scrollbar-width:none}
+.chips button{flex:none;border:2px solid transparent}
+.chips [aria-pressed=true]{border-color:var(--act)}
+.order{display:grid;grid-template-columns:26px 1fr 44px 44px;gap:8px 12px;align-items:center}
+.order input{width:26px;min-width:26px;min-height:26px;accent-color:var(--act)}
+.slide{display:grid;grid-template-columns:1fr 72px;gap:10px;align-items:center}
+.slide output{text-align:right}
+#panel{padding:14px 12px 28px;max-width:640px;width:100%}
+#panel section+section{margin-top:28px}
+.row{display:grid;grid-template-columns:112px 1fr;gap:12px;align-items:center;min-height:52px}
+.row>span:first-child{color:var(--soft)}
+.row input,.row select{width:100%}
+.row input[type=checkbox]{width:26px;min-width:26px;min-height:26px;accent-color:var(--act)}
+.row input[type=range]{accent-color:var(--act);padding:0;background:none}
+.pick{display:flex;flex-wrap:wrap;gap:6px}
+.pick button{flex:1 0 auto;border:2px solid transparent;padding:0 6px}
+.pick [aria-pressed=true]{border-color:var(--act)}
+.main{background:var(--act);color:#0b1c2b}
+#designs{grid-template-columns:1fr 1fr;max-height:62dvh;overflow-y:auto}
+#designs button{margin:0;background:none}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.group{margin-bottom:16px}
+#panel .group+.group{margin-top:0}
+h3{font:400 16px Txt,sans-serif;color:var(--soft);margin-bottom:8px}
+.palettes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.palettes button{padding:8px 4px;font-size:15px;border:1px solid var(--line)}
+.palettes div{display:flex;justify-content:center;gap:4px;margin-bottom:4px}
+.palettes i{width:16px;height:16px;border-radius:50%}
+.kinds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.kinds button{padding:6px 0;font-size:14px;border:2px solid transparent}
+.kinds [aria-pressed=true]{border-color:var(--act)}
+.kinds canvas{display:block;width:100%;max-width:120px;margin:0 auto 4px;aspect-ratio:3/2}
+.row.wide{display:block;padding:6px 0}
+.row.wide>span{display:block;margin-bottom:6px}
+.cols{display:grid;grid-template-columns:repeat(9,1fr);gap:5px;max-width:420px}
+.cols button,.cols input{width:100%;min-width:0;min-height:0;height:auto;aspect-ratio:1;padding:0;border-radius:50%;border:3px solid var(--back)}
+.cols [aria-pressed=true]{outline:2px solid var(--text);outline-offset:0}
+.cols input{border:3px solid var(--line);background:conic-gradient(#f44,#fd3,#4d6,#3cf,#66f,#f4a,#f44);appearance:none;cursor:pointer}
+.cols input::-webkit-color-swatch-wrapper,.cols input::-webkit-color-swatch{opacity:0}
+.step{display:flex}
+.step input{text-align:center;padding:0;border-radius:0;min-width:0}
+.step button:first-child{border-radius:8px 0 0 8px}
+.step button:last-child{border-radius:0 8px 8px 0}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.hint{color:var(--soft);max-width:60ch}
+.over{color:#ffb03a;margin-bottom:12px}
+footer{position:sticky;bottom:0;background:var(--back);border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:grid;gap:8px}
+#send{background:var(--act);color:#0b1c2b;font-family:Bold,sans-serif;min-height:52px;font-size:19px}
+#send.calm{background:var(--raise);color:var(--text)}
+#send:disabled{background:var(--press);color:var(--soft)}
+#say:empty{display:none}
+#say{color:var(--soft)}
+.all #stage{display:none}
+.all #panel{max-width:1100px}
+[hidden]{display:none!important}
+#say.bad{color:var(--bad)}
+dialog{color:inherit;background:var(--raise);border:0;border-radius:14px;padding:18px;width:min(420px,calc(100vw - 32px));margin:auto}
+dialog::backdrop{background:#000a}
+dialog button{background:var(--press);width:100%;margin-top:8px}
+@media (min-width:900px),(orientation:landscape) and (min-width:540px){
+ body{grid-template:auto 1fr auto/minmax(0,1.5fr) minmax(300px,1fr);height:100dvh}
+ header{grid-column:1/3}
+ #stage{grid-row:2/4;padding:0 0 8px 12px;overflow:hidden}
+ #view{max-height:calc(100dvh - 84px);width:auto;max-width:100%}
+ #panel{overflow-y:auto;max-width:none}
+ body.all{display:block;height:auto}
+ .all #panel{overflow:visible;margin:0 auto}
+}
+</style>
+<style>
+header{flex-wrap:wrap}
+#demo{flex:1 0 100%;display:flex;flex-wrap:wrap;gap:2px 16px;justify-content:space-between;color:var(--soft);font-size:15px;padding:4px 4px 0}
+#demo a{color:var(--act);padding:4px 0}
+@media (min-width:900px),(orientation:landscape) and (min-width:540px){#view{max-height:calc(100dvh - 124px)}}
+</style>
+<link rel="icon" href="data:,">
+<header><b>Studio</b><button class="quiet" id="back">‹ All pages</button>
+ <button class="quiet" id="undo">Undo</button>
+ <button class="quiet" id="night" aria-pressed="false">Night</button>
+ <button class="quiet" id="more">Files</button>
+ <p id="demo"><span>Demo: try everything, it all stays in this browser.</span><a href="../">Back to RR Gauge</a></p>
+</header>
+<div id="stage"><canvas id="view" width="800" height="480" tabindex="0" aria-label="The page as the gauge shows it. Tap an instrument to change it, arrow keys move it."></canvas></div>
+<main id="panel"></main>
+<footer><p id="say" role="status"></p><button id="send">Send to gauge</button></footer>
+<dialog id="files"><h2>Files</h2>
+ <p class="hint">Your pages are kept in this browser. Save a file to keep them somewhere else too.</p>
+ <button id="save">Save to a file</button><button id="open">Open a file</button><button id="sample">Start from the examples</button><button id="fromGauge">Get the pages on the gauge</button><button id="close">Close</button>
+ <input type="file" id="pick" accept=".txt,text/plain" hidden><input type="file" id="pickPic" accept="image/*" hidden>
+</dialog>
+<dialog id="fresh"><h2>New page</h2><div class="tiles" id="designs"></div><button id="noPage">Cancel</button></dialog>
+<dialog id="noPic" aria-labelledby="noPicHead"><h2 id="noPicHead"></h2><p class="hint" id="noPicWhy"></p><button id="otherPic">Choose another picture</button><button id="closePic">Close</button></dialog>
+<script>
+// The gauge of the demo: it answers what the real one answers over its Wi-Fi.
+{
+  const real = fetch, V = 'd2feec19'
+  const answer = (body, status = 200) => new Response(body, {status})
+  let state = "design 5\npages 4095\norder 6 3 2 10 0 11 7 9 1 5 8 4\nlight 160 40\nshift 4000 2500 5500\nboot 0\nhas 4095\nscale rpm 5000 4500\nscale gear 6 -\nscale boost 2.5 2.3\nscale boost_want 2.5 -\nscale rail 2000 -\nscale rail_want 2000 -\nscale oil 150 120\nscale water 130 115\nscale exhaust 800 650\nscale torque 500 -\nscale power 250 -\nlacks inj5 inj6 lambda air spark\nauto 1\nsay SHIFT\nlimit 0 115 90 125 1 Water above\nlimit 1 120 90 150 5 Oil above\nlimit 2 2.3 1 3 0.1 Boost above\nlimit 3 70 40 100 5 Intake above\nlimit 4 12 11 12.6 0.1 Battery below\nlimit 5 15.2 14.4 16 0.1 Battery above\ndesign-name A  Miami\ndesign-name B  Drive\ndesign-name C  Digital\ndesign-name D  M Digital\ndesign-name E  Night\ndesign-name F  My car\npage-name SPEED\npage-name TACH\npage-name TEMP\npage-name BOOST\npage-name DPF\npage-name DASH\npage-name CLUSTER\npage-name VOLT\npage-name PERF\npage-name FAULTS\npage-name ENGINE\npage-name INJECTORS\n", layout = ''
+  const pics = {}
+  const design = () => /^design (\d+)/m.exec(state)[1]
+  async function shot(n, by) {
+    const img = new Image()
+    img.src = `../img/all/${design()}-${n}.webp?v=${V}`
+    await img.decode()
+    const c = document.createElement('canvas'), x = c.getContext('2d')
+    const w = c.width = 800 / by, h = c.height = 480 / by
+    x.imageSmoothingQuality = 'high'
+    x.drawImage(img, 0, 0, w, h)
+    const from = x.getImageData(0, 0, w, h).data, to = []
+    for (let k = 0; k < w * h; k++) {
+      if (k % 32767 === 0) to.push(Math.min(32767, w * h - k))
+      to.push(from[k * 4] >> 3 << 11 | from[k * 4 + 1] >> 2 << 5 | from[k * 4 + 2] >> 3)
+    }
+    return answer(new Uint16Array(to).buffer)
+  }
+  function change(lines) {
+    for (const l of lines.split('\n').filter(Boolean)) {
+      const [key, k, v] = l.split(' ')
+      if (key === 'limit') state = state.replace(RegExp(`^limit ${k} \\S+`, 'm'), () => `limit ${k} ${v}`)
+      else state = state.replace(RegExp(`^${key}( .*)?$`, 'm'), () => l)
+    }
+    return answer(state)
+  }
+  window.fetch = async (url, o = {}) => {
+    const [path, ask] = String(url).split('?'), q = new URLSearchParams(ask)
+    if (/^(data|blob):/.test(url)) return real(url, o)
+    if (path === 'shot') return shot(+q.get('n'), +q.get('by'))
+    if (path === 'state') return o.method === 'POST' ? change(o.body) : answer(state)
+    if (path === 'layout' && o.method === 'POST') layout = o.body
+    else if (path === 'layout') return answer(layout)
+    else if (/^bg[1-5]$/.test(path) && o.method === 'POST') pics[path] = o.body
+    else if (/^bg[1-5]$/.test(path)) return pics[path] ? answer(pics[path]) : answer('', 404)
+    return answer('ok')
+  }
+}
+</script>
+<script>
+'use strict'
+const SRC = [{"key": "rpm", "name": "Rpm", "unit": "", "dec": 0, "lo": 0.0, "hi": 5000.0, "warn": 4500.0}, {"key": "speed", "name": "Speed", "unit": "km/h", "dec": 0, "lo": 0.0, "hi": 250.0, "warn": null}, {"key": "gear", "name": "Gear", "unit": "", "dec": 0, "lo": 0.0, "hi": 6.0, "warn": null}, {"key": "boost", "name": "Boost", "unit": "bar", "dec": 2, "lo": 0.0, "hi": 2.5, "warn": 2.3}, {"key": "boost_want", "name": "Boost wanted", "unit": "bar", "dec": 2, "lo": 0.0, "hi": 2.5, "warn": null}, {"key": "oil", "name": "Oil", "unit": "°C", "dec": 0, "lo": 0.0, "hi": 150.0, "warn": 120.0}, {"key": "water", "name": "Water", "unit": "°C", "dec": 0, "lo": 40.0, "hi": 130.0, "warn": 115.0}, {"key": "charge_air", "name": "Intake", "unit": "°C", "dec": 0, "lo": 0.0, "hi": 100.0, "warn": 70.0}, {"key": "exhaust", "name": "Exhaust", "unit": "°C", "dec": 0, "lo": 0.0, "hi": 800.0, "warn": 650.0}, {"key": "torque", "name": "Torque", "unit": "Nm", "dec": 0, "lo": 0.0, "hi": 500.0, "warn": null}, {"key": "power", "name": "Power", "unit": "hp", "dec": 0, "lo": 0.0, "hi": 250.0, "warn": null}, {"key": "rail", "name": "Rail", "unit": "bar", "dec": 0, "lo": 0.0, "hi": 2000.0, "warn": null}, {"key": "rail_want", "name": "Rail wanted", "unit": "bar", "dec": 0, "lo": 0.0, "hi": 2000.0, "warn": null}, {"key": "fuel", "name": "Fuel", "unit": "L/h", "dec": 1, "lo": 0.0, "hi": 40.0, "warn": null}, {"key": "volt", "name": "Battery", "unit": "V", "dec": 1, "lo": 11.0, "hi": 15.5, "warn": 15.0}, {"key": "fuel_100", "name": "Fuel now", "unit": "L/100", "dec": 1, "lo": 0.0, "hi": 20.0, "warn": null}, {"key": "fuel_trip", "name": "Trip fuel", "unit": "L/100", "dec": 1, "lo": 0.0, "hi": 15.0, "warn": null}, {"key": "trip_km", "name": "Trip", "unit": "km", "dec": 0, "lo": 0.0, "hi": 1000.0, "warn": null}, {"key": "trip_min", "name": "Trip time", "unit": "min", "dec": 0, "lo": 0.0, "hi": 300.0, "warn": null}, {"key": "trip_avg", "name": "Trip speed", "unit": "km/h", "dec": 0, "lo": 0.0, "hi": 150.0, "warn": null}, {"key": "best_100", "name": "Best 0-100", "unit": "s", "dec": 1, "lo": 0.0, "hi": 20.0, "warn": null}, {"key": "boost_off", "name": "Boost diff", "unit": "bar", "dec": 2, "lo": -0.4, "hi": 0.4, "warn": null}, {"key": "rail_off", "name": "Rail diff", "unit": "bar", "dec": 0, "lo": -200.0, "hi": 200.0, "warn": null}, {"key": "inj1", "name": "Cylinder 1", "unit": "mg", "dec": 2, "lo": -4.0, "hi": 4.0, "warn": null}, {"key": "inj2", "name": "Cylinder 2", "unit": "mg", "dec": 2, "lo": -4.0, "hi": 4.0, "warn": null}, {"key": "inj3", "name": "Cylinder 3", "unit": "mg", "dec": 2, "lo": -4.0, "hi": 4.0, "warn": null}, {"key": "inj4", "name": "Cylinder 4", "unit": "mg", "dec": 2, "lo": -4.0, "hi": 4.0, "warn": null}, {"key": "inj5", "name": "Cylinder 5", "unit": "mg", "dec": 2, "lo": -4.0, "hi": 4.0, "warn": null}, {"key": "inj6", "name": "Cylinder 6", "unit": "mg", "dec": 2, "lo": -4.0, "hi": 4.0, "warn": null}, {"key": "lambda", "name": "Lambda", "unit": "", "dec": 2, "lo": 0.6, "hi": 1.4, "warn": null}, {"key": "air", "name": "Air", "unit": "kg/h", "dec": 0, "lo": 0.0, "hi": 900.0, "warn": null}, {"key": "spark", "name": "Spark", "unit": "°", "dec": 0, "lo": -10.0, "hi": 50.0, "warn": null}], EXAMPLE = "e9x-studio 1\np 0A1220 000000 FFFFFF Track\ni segments rpm 24 24 752 110 5BA8FF 0 5000 4500\ni ring boost 24 160 300 300 5BA8FF 0 2.5 2.3\ni number speed 344 160 220 170 FFFFFF 0 250 -\ni number gear 344 350 220 110 5BA8FF 0 6 -\ni bar oil 588 170 188 80 FFB03A 0 150 120\ni bar water 588 270 188 80 4FD8C4 40 130 115\ni bar volt 588 370 188 80 C9D2E0 11 15.5 15\np 000000 000000 FFFFFF Classic\ni needle speed 20 40 400 400 FF5A36 0 250 -\ni needle rpm 440 20 340 340 FF5A36 0 5000 4500\ni number torque 440 370 160 100 FFFFFF 0 500 -\ni number power 620 370 160 100 FFFFFF 0 250 -\np 101418 05070A E8EDF2 Logger\ni graph boost 24 20 752 200 5BA8FF 0 2.5 2.3\ni graph torque 24 240 440 220 FF8A3D 0 500 -\ni segments rail 490 240 80 220 5BA8FF 0 2000 -\ni bar charge_air 590 240 80 220 4FD8C4 0 100 70\ni bar fuel 690 240 86 220 FFB03A 0 40 -\np 0C1F1A 000000 FFFFFF Boost\ni ring boost 30 40 400 400 4FD8C4 0 2.5 2.3 Turbo\ni graph boost 470 40 306 180 4FD8C4 0 2.5 2.3\ni number rpm 470 236 306 100 FFFFFF 0 5000 4500\ni number torque 470 350 150 100 4FD8C4 0 500 -\ni number power 626 350 150 100 4FD8C4 0 250 -\np 000000 101418 FFFFFF Speed\ni number speed 30 20 500 330 FFFFFF 0 250 -\ni number gear 560 30 210 190 FFD23F 0 6 -\ni number oil 560 230 210 120 FFB03A 0 150 120\ni segments rpm 30 370 740 90 FFB03A 0 5000 4500\np 1A0F2E 000000 FFFFFF Temps\ni text rpm 200 20 400 70 B48CFF 0 1 - Temperatures\ni ring oil 24 110 230 230 FFB03A 0 150 120\ni ring water 285 110 230 230 4FD8C4 40 130 115\ni ring charge_air 546 110 230 230 5BA8FF 0 100 70\ni bar exhaust 24 370 360 80 FF5A36 0 800 650\ni bar volt 416 370 360 80 C9D2E0 11 15.5 15\np 24100C 000000 FFFFFF Tach\ni needle rpm 20 20 440 440 FF5A36 0 5000 4500\ni number gear 500 30 270 230 FFFFFF 0 6 -\ni segments boost 500 290 270 80 FF5A36 0 2.5 2.3\ni bar oil 500 390 270 70 FFB03A 0 150 120\np 000000 0A1220 FFFFFF Volt\ni ring volt 30 40 400 400 7BD65A 11 15.5 15\ni graph volt 470 40 300 230 7BD65A 11 15.5 -\ni bar fuel 470 310 300 90 FFD23F 0 40 -\np 14171B 050607 FFFFFF Motorsport\nd carbon\ni stripes rpm 0 0 800 20 FFFFFF 0 1 -\ni segments rpm 30 40 740 130 FFB03A 0 5000 4500\no 3 1 1 FF5A36\ni number gear 290 180 220 200 FFFFFF 0 6 -\no 2 1 0 -\ni number speed 30 190 240 150 FFFFFF 0 250 -\ni number boost 530 190 240 150 FFFFFF 0 2.5 2.3\ni lamp rpm 30 390 175 66 FFD23F 0 5000 4000 Shift\ni lamp oil 218 390 175 66 FF5A36 0 150 120\ni lamp water 406 390 175 66 FF5A36 40 130 115\ni lamp boost 594 390 176 66 5BA8FF 0 2.5 2 Boost\np 060A12 0A1A30 FFFFFF Halves\ni half speed 20 20 370 240 5BA8FF 0 250 -\no 3 1 1 4FD8C4\ni half rpm 410 20 370 240 FFD23F 0 5000 4500\no 3 1 1 FF5A36\ni line rpm 30 270 740 20 5BA8FF 0 1 -\no 1 1 1 -\ni half boost 20 300 240 160 5BA8FF 0 2.5 2.3\ni half water 280 300 240 160 4FD8C4 40 130 115\ni half volt 540 300 240 160 B48CFF 11 15.5 15\np 000000 000000 FFFFFF Rings\ni ring rpm 30 30 420 420 FF5A36 0 5000 4500\no 2 0 0 FFD23F\ni ring speed 80 80 320 320 5BA8FF 0 250 -\no 2 0 0 4FD8C4\ni ring boost 126 126 228 228 B48CFF 0 2.5 2.3\no 2 0 0 FF4F9A\ni number speed 170 180 140 120 FFFFFF 0 250 -\no 2 1 0 -\ni number rpm 490 40 280 120 FFD23F 0 5000 4500\ni number speed 490 180 280 120 4FD8C4 0 250 -\ni number boost 490 320 280 120 FF4F9A 0 2.5 2.3\np 0C1F1A 06100D E8F5EE Trip\nd dots\ni panel rpm 20 20 370 440 4FD8C4 0 1 -\ni ticks fuel_100 45 40 320 320 7BD65A 0 20 -\no 2 1 1 FFB03A\ni number fuel_trip 60 360 290 95 FFFFFF 0 15 -\ni number trip_km 420 20 360 130 FFFFFF 0 1000 -\ni line rpm 430 150 340 20 4FD8C4 0 1 -\ni number trip_min 420 180 170 120 4FD8C4 0 300 -\ni number trip_avg 610 180 170 120 4FD8C4 0 150 -\ni scale speed 420 325 360 130 7BD65A 0 250 -\np 101418 05070A E8EDF2 Injectors\ni text rpm 200 14 400 60 E8EDF2 0 1 - Injectors\ni zero inj1 40 90 160 370 5BA8FF -4 4 3\no 3 1 1 -\ni zero inj2 230 90 160 370 5BA8FF -4 4 3\no 3 1 1 -\ni zero inj3 410 90 160 370 5BA8FF -4 4 3\no 3 1 1 -\ni zero inj4 600 90 160 370 5BA8FF -4 4 3\no 3 1 1 -\np 1A0505 000000 FFFFFF Best\ni highest boost 20 20 240 150 FF5A36 0 2.5 2.3\ni highest torque 280 20 240 150 FFFFFF 0 500 -\ni highest power 540 20 240 150 FFFFFF 0 250 -\ni highest speed 20 180 240 150 FFFFFF 0 250 -\ni highest rpm 280 180 240 150 FFFFFF 0 5000 4500\ni number best_100 540 180 240 150 FFD23F 0 20 -\ni segments boost 20 350 760 100 FF5A36 0 2.5 2.3\no 2 1 1 FFD23F\np 10131A 000000 FFFFFF Turbo\nd stripes\ni needle boost 20 20 440 440 5BA8FF 0 2.5 2.3\no 3 1 1 -\ni number boost_want 480 30 300 120 A5AFBA 0 2.5 -\ni zero boost_off 490 170 280 100 FFB03A -0.4 0.4 -\ni highest boost 480 290 140 110 FFFFFF 0 2.5 2.3 Max\ni number charge_air 640 290 140 110 4FD8C4 0 100 70\ni bar rail 490 410 280 50 5BA8FF 0 2000 -\no 3 0 0 -\np 0A0A14 000000 FFFFFF Lines\nd grid\ni text rpm 30 20 300 60 B48CFF 0 1 - 320d Touring\ni stripes rpm 30 86 300 20 FFFFFF 0 1 -\ni scale speed 30 120 740 160 5BA8FF 0 250 -\no 3 1 1 -\ni scale rpm 30 300 740 160 FF5A36 0 5000 4500\no 3 1 1 -\ni number gear 640 16 130 100 FFFFFF 0 6 -\no 2 1 0 -\n"
+// What a page can hold: name, size of a new one, and what of its look can be chosen (t thickness, n number, l name, 2 second colour, c colour).
+const KINDS = {number: ['Number', 200, 130, 'cl'], highest: ['Highest', 200, 130, 'cl'], text: ['Text', 320, 80, 'c'], lamp: ['Lamp', 220, 80, 'c'],
+  ring: ['Ring', 300, 300, 'c2tnl'], ticks: ['Pieces', 300, 300, 'c2tnl'], half: ['Half ring', 360, 220, 'c2tnl'], needle: ['Needle', 340, 340, 'ctnl'],
+  bar: ['Bar', 240, 90, 'c2tnl'], segments: ['Segments', 500, 100, 'c2tnl'], zero: ['From zero', 400, 100, 'ctnl'], scale: ['Scale', 500, 140, 'ctnl'], graph: ['Graph', 400, 180, 'ctnl'],
+  panel: ['Panel', 360, 220, 'ct'], line: ['Line', 400, 20, 'ct'], stripes: ['M colours', 300, 30, '']}
+const TYPES = Object.keys(KINDS), TYPE_NAME = Object.fromEntries(TYPES.map(t => [t, KINDS[t][0]]))
+const GROUPS = [['Numbers and words', TYPES.slice(0, 4)], ['Round', TYPES.slice(4, 8)], ['Bars and graphs', TYPES.slice(8, 13)], ['Shapes', TYPES.slice(13)]]
+const shape = i => GROUPS[3][1].includes(i.type), can = (i, what) => KINDS[i.type][3].includes(what)
+const PLAIN = {thick: 2, number: true, label: true, color2: null}
+const PATTERNS = ['', 'carbon', 'grid', 'lines', 'dots', 'stripes'], PATTERN_NAME = ['None', 'Carbon', 'Grid', 'Lines', 'Dots', 'Stripes']
+const COLS = ['FFFFFF', 'A5AFBA', '81C4FF', '5BA8FF', '1C69D4', '4FD8C4', '2FE0C8', '7BD65A', 'C6E84A', 'FFD23F', 'FFB03A', 'FF8A3D', 'FF5A36', 'E7222E', 'FF4F9A', 'D36BFF', 'B48CFF']
+const BACKS = ['000000', '05070A', '101418', '2A2E34', '0A1220', '0A1A30', '10294A', '1A0F2E', '2B0F3A', '0C1F1A', '1C2410', '24100C', '1A0505', '3A1408']
+// Colours for a whole page at once: name, top, bottom, text, then for the instruments.
+const PALETTES = [['M', '0A1220', '000000', 'FFFFFF', '5BA8FF', 'E7222E', 'C9D2E0'], ['Ice', '10294A', '05070A', 'E6F4FF', '81C4FF', '2FE0C8', 'FFFFFF'], ['Amber', '1A0F05', '000000', 'FFE3BD', 'FFB03A', 'FF5A36', 'FFD23F'],
+  ['Red', '1A0505', '000000', 'FFFFFF', 'FF5A36', 'FFD23F', 'FF8A3D'], ['Green', '0C1F1A', '000000', 'EAFBF4', '4FD8C4', '7BD65A', 'C6E84A'], ['Miami', '2B0F3A', '05070A', 'FFFFFF', 'FF4F9A', '2FE0C8', 'FFB03A'],
+  ['Violet', '1A0F2E', '000000', 'FFFFFF', 'B48CFF', '81C4FF', 'FF4F9A'], ['White', '101418', '000000', 'FFFFFF', 'FFFFFF', 'A5AFBA', '81C4FF']]
+const W = 800, H = 480, MINW = 40, MINH = 20, PAGES = 8, ITEMS = 20, GRID = 10, PICS = 4, BOOTPIC = 5, OWNBOOT = 2, PICMAX = 160 * 1024, DARKEST = 90
+const FILEMAX = 40, PIXELMAX = 70  // megabytes and megapixels of a photo: more than that and the phone's browser runs out of memory
+const $ = id => document.getElementById(id)
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), int = Math.trunc
+const src = key => SRC.find(s => s.key === key)
+
+// ---------- the layout file, as src/studio_parse.h reads it ----------
+// The letters the gauge's fonts have (assets/fonts); any other, an emoji too, is an empty box there.
+const letters = s => s.normalize().replace(/[^ -~\u00a0-\u017e\u1ea0-\u1ef9\u2013\u2014\u2018-\u201e\u2020-\u2022\u2026\u20ac\u2122]/gu, '').trim()
+const num = v => String(+(+v).toFixed(3))
+const wide = (lo, hi) => hi - lo >= Math.max(0.001, 2e-4 * Math.max(Math.abs(lo), Math.abs(hi)))  // the gauge refuses half of this
+function write(pages) {
+  let t = 'e9x-studio 1\n'
+  for (const p of pages) {
+    t += `p ${p.bg} ${p.bg2} ${p.text} ${p.name}\n`
+    if (p.pattern) t += `d ${p.pattern}\n`
+    if (p.pic) t += `b ${p.pic} ${p.dark}\n`
+    for (const i of p.items) {
+      t += `i ${i.type} ${i.src} ${i.x} ${i.y} ${i.w} ${i.h} ${i.color} ${num(i.lo)} ${num(i.hi)} ${i.warn === null ? '-' : num(i.warn)}${i.name ? ' ' + i.name : ''}\n`
+      if (Object.keys(PLAIN).some(k => i[k] !== PLAIN[k])) t += `o ${i.thick} ${+i.number} ${+i.label} ${i.color2 || '-'}\n`
+    }
+  }
+  const b = pages.boot, first = pages.findIndex(p => p.first) + 1
+  if (b) t += `s ${b.pic} ${b.dark} ${b.secs} ${+b.line} ${+b.info} ${b.color} ${b.place} ${b.text}\n`
+  if (first) t += `h ${first}\n`
+  return t
+}
+function read(text, most = PAGES) {
+  const lines = text.split(/\r?\n/), pages = []
+  let first = 0, styled = null
+  if (lines[0] !== 'e9x-studio 1') throw Error('This is not a Studio file.')
+  const colour = c => { if (!/^[0-9a-f]{6}$/i.test(c)) throw 0; return c.toUpperCase() }
+  const value = v => { if (!/^[-+]?\d*\.?\d+$/.test(v) || Math.abs(v) > 1e5) throw 0; return +v }
+  lines.forEach((l, n) => {
+    if (!n || !l) return
+    try {
+      const f = l.split(' ')
+      if (f[0] === 'p' && pages.length < most) pages.push({bg: colour(f[1]), bg2: colour(f[2]), text: colour(f[3]), name: cleanName(f.slice(4).join(' ')), pattern: '', pic: 0, dark: 0, items: []})
+      else if (f[0] === 'd' && f.length === 2 && f[1] && PATTERNS.includes(f[1]) && !pages.at(-1).pattern) pages.at(-1).pattern = f[1]
+      else if (f[0] === 'b' && f.length === 3) {
+        const p = pages.at(-1), n = value(f[1]), dark = value(f[2])
+        if (p.pic || n % 1 || n < 1 || n > PICS || dark % 1 || dark < 0 || dark > DARKEST || pages.some(q => q.pic === n)) throw 0
+        Object.assign(p, {pic: n, dark})
+      }
+      else if (f[0] === 's' && !pages.boot && f.length >= 8) {
+        const [pic, dark, secs, line, info] = f.slice(1, 6).map(value)
+        if (![0, BOOTPIC].includes(pic) || dark % 1 || dark < 0 || dark > DARKEST || secs % 1 || secs < 2 || secs > 8 || ![0, 1].includes(line) || ![0, 1].includes(info) || !/^[tmb]$/.test(f[7])) throw 0
+        pages.boot = {pic, dark, secs, line: !!line, info: !!info, color: colour(f[6]), place: f[7], text: cleanName(f.slice(8).join(' '))}
+      }
+      else if (f[0] === 'h' && f.length === 2 && !first && value(f[1]) >= 1) first = value(f[1])
+      else if (f[0] === 'i' && f.length >= 11 && TYPES.includes(f[1]) && src(f[2]) && pages.at(-1).items.length < ITEMS) {
+        const [x, y, w, h] = f.slice(3, 7).map(value)
+        const i = {type: f[1], src: f[2], x, y, w, h, color: colour(f[7]), lo: value(f[8]), hi: value(f[9]), warn: f[10] === '-' ? null : value(f[10]), ...PLAIN, name: cleanName(f.slice(11).join(' '))}
+        if ([x, y, w, h].some(v => v < 0 || v % 1) || w < MINW || h < MINH || x + w > W || y + h > H || i.hi <= i.lo || (i.type === 'text' && !i.name)) throw 0
+        pages.at(-1).items.push(i)
+      } else if (f[0] === 'o' && f.length === 5 && pages.at(-1).items.at(-1) !== styled && /^[123] [01] [01]$/.test(f.slice(1, 4).join(' '))) {
+        styled = pages.at(-1).items.at(-1)
+        Object.assign(styled, {thick: +f[1], number: f[2] === '1', label: f[3] === '1', color2: f[4] === '-' ? null : colour(f[4])})
+      } else throw 0
+    } catch { throw Error(`Line ${n + 1} of the file could not be read.`) }
+  })
+  if (first) { if (!pages[first - 1]) throw Error('The first page is missing.'); pages[first - 1].first = true }
+  return pages
+}
+const EXAMPLES = read(EXAMPLE, 99)
+function cleanName(s) {
+  s = letters(s)
+  while (new TextEncoder().encode(s).length > 24) s = [...s].slice(0, -1).join('')
+  return s
+}
+
+// ---------- drawing, as src/ui_studio.inc ----------
+const rgb = c => [0, 2, 4].map(k => parseInt(c.substr(k, 2), 16))
+const mix = (a, b, m) => { const p = rgb(a), q = rgb(b); return p.map((v, k) => int((v * m + q[k] * (255 - m)) / 255).toString(16).padStart(2, '0')).join('') }
+const NIGHT = {"bg": "000000", "text": "F09A4A", "dim": "A8662F", "on": "D9701E", "red": "FF2A1E"}
+const look = (p, night) => night ? NIGHT : {bg: p.bg, text: p.text, dim: mix(p.text, p.bg, p.pic ? 215 : 158), red: 'FF3B3B'}
+const FONTS = [[232, 'Num'], [176, 'Num'], [120, 'Num'], [96, 'Num'], [72, 'Num'], [48, 'Bold'], [36, 'Bold'], [28, 'Bold']]
+function valueText(s, v) { return s.key === 'gear' ? (v < 0.5 ? 'N' : v.toFixed(0)) : v.toFixed(s.dec) }
+function step(lo, hi) {
+  for (let p = 10 ** Math.floor(Math.log10((hi - lo) / 8)); ; p *= 10)
+    for (const k of [1, 2, 5]) if ((hi - lo) / (k * p) <= 8.001) return k * p
+}
+function draw(c, i, k, v, hist) {
+  const s = src(i.src), f = clamp((v - i.lo) / (i.hi - i.lo), 0, 1), red = i.warn === null ? 2 : (i.warn - i.lo) / (i.hi - i.lo)
+  let hot = i.warn !== null && v >= i.warn, thick = (...a) => a[i.thick - 1]
+  const text = (font, col, al, x, y, w, t) => {
+    c.save()
+    c.beginPath(); c.rect(x, y - font[0], w, font[0] * 2); c.clip()
+    c.font = `${font[0]}px ${font[1]}`; c.fillStyle = '#' + col; c.textBaseline = 'alphabetic'; c.textAlign = al
+    let at = al === 'left' ? x : al === 'right' ? x + w : x + w / 2
+    if (al !== 'left' && c.measureText(t).width > w) { c.textAlign = 'left'; at = x }
+    c.fillText(t, at, y + int(font[0] * 35 / 100) - 1)
+    c.restore()
+  }
+  const fit = (t, w, h) => FONTS.find(([px, fam]) => { c.font = `${px}px ${fam}`; return c.measureText(t).width <= w + 1.5 && int(px * 74 / 100) <= h }) || FONTS.at(-1)
+  const number = (al, x, y, w, h, col = k.text) => {
+    if (!i.number) return
+    const a = valueText(s, i.lo), b = valueText(s, i.hi), longest = (s.dec === 2 ? '-' : '') + (a.length > b.length ? a : b)
+    text(fit(longest, w, h), hot ? k.red : col, al, x, y, w, valueText(s, v))
+  }
+  const rect = (x, y, w, h, col) => { c.fillStyle = '#' + col; c.fillRect(x, y, w, h) }
+  const round = (x, y, w, h, r) => { c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, r) : c.rect(x, y, w, h) }
+  const own = i.name || s.name + (i.type === 'highest' ? ' max' : ''), caption = (al, x, y, w, unit = true) => i.label && text([22, 'Txt'], k.dim, al, x, y, w, unit && s.unit ? `${own}  ${s.unit}` : own)
+  const {x, y, w, h} = i, on = k.on || i.color, on2 = k.on || i.color2 || i.color, colourAt = q => q >= red ? k.red : on === on2 ? on : mix(on2, on, int(q * 255))
+  if (i.type === 'text') text(fit(i.name, w, h), on, 'center', x, y + int(h / 2), w, i.name)
+  else if (i.type === 'lamp') {
+    c.fillStyle = '#' + (hot ? on : mix(on, k.bg, 40)); round(x, y, w, h, 12); c.fill()
+    text(fit(own, w - 24, int(h * 72 / 100)), hot ? k.bg : mix(on, k.bg, 130), 'center', x + 12, y + int(h / 2), w - 24, own)
+  } else if (i.type === 'panel') {
+    c.fillStyle = c.strokeStyle = '#' + on; c.lineWidth = 2
+    if (i.thick === 1) { round(x + 1, y + 1, w - 2, h - 2, 15); c.stroke() } else { c.save(); if (i.thick === 2) c.globalAlpha *= 40 / 255; round(x, y, w, h, 16); c.fill(); c.restore() }
+  } else if (i.type === 'line') {
+    const t = thick(2, 4, 8)
+    w >= h ? rect(x, y + int((h - t) / 2), w, t, on) : rect(x + int((w - t) / 2), y, t, h, on)
+  } else if (i.type === 'stripes') {
+    const cols = k.on ? [mix(on, k.bg, 90), mix(on, k.bg, 160), on] : ['81C4FF', '1C69D4', 'E7222E'], full = Math.min(w, h)
+    cols.forEach((col, n) => { const a = int(full * n / 3), z = int(full * (n + 1) / 3); w >= h ? rect(x, y + a, w, z - a, col) : rect(x + a, y, z - a, h, col) })
+  } else if (i.type === 'number' || i.type === 'highest') {
+    if (hist) { v = Math.max(v, ...hist); hot = i.warn !== null && v >= i.warn }
+    const cap = i.label && h >= 90 ? 32 : 0
+    if (cap) caption('center', x, y + 14, w)
+    number('center', x, y + cap + int((h - cap) / 2), w, h - cap - 4, on)
+  } else if (i.type === 'ring' || i.type === 'ticks' || i.type === 'half') {
+    const half = i.type === 'half', ticks = i.type === 'ticks', cap = half && i.label ? 30 : 0, d = half ? Math.max(20, Math.min(w, 2 * (h - cap))) : Math.min(w, h)
+    const cx = x + int(w / 2), cy = half ? y + int((h - cap - int(d / 2)) / 2) + int(d / 2) : y + int(h / 2)
+    const N = half ? 60 : ticks ? 30 : 90, from = half ? 180 : ticks ? 136 : 135, step = ticks ? 9 : 3, len = ticks ? 6 : 3, lit = Math.round(f * N)
+    const t = ticks ? thick(int(d / 12), int(d / 8), int(d / 5)) : thick(Math.max(4, int(d / 28)), Math.max(8, int(d / 14)), Math.max(12, int(d / 8)))
+    c.save(); c.lineWidth = t; c.lineCap = 'butt'
+    const base = c.globalAlpha
+    for (let n = 0; n < N;) {  // pieces that touch and look the same are one arc
+      const col = colourAt((n + 0.5) / N)
+      let m = n + 1
+      while (!ticks && m < N && m !== lit && colourAt((m + 0.5) / N) === col) m++
+      c.globalAlpha = base * (n < lit ? 1 : 0.2); c.strokeStyle = '#' + col
+      c.beginPath(); c.arc(cx, cy, d / 2 - t / 2, (from + step * n) * Math.PI / 180, (from + step * (m - 1) + len + (!ticks && m < lit)) * Math.PI / 180); c.stroke()  // a degree under the next lit one: no seam
+      n = m
+    }
+    c.restore()
+    if (half) {
+      number('center', cx - int(d * 28 / 100), cy - int(d * 13 / 100), int(d * 56 / 100), int(d * 24 / 100))
+      caption('center', cx - int(d / 2), cy + 16, d, d >= 220)
+    } else {
+      const inside = ticks ? 27 : 31
+      number('center', cx - int(d * inside / 100), cy, int(d * inside * 2 / 100), int(d * 36 / 100))
+      caption('center', cx - int(d / 2), cy + int(d * 36 / 100), d, d >= 220)
+    }
+  } else if (i.type === 'needle') {
+    const d = Math.min(w, h), cx = x + int((w - d) / 2) + int(d / 2), cy = y + int((h - d) / 2) + int(d / 2), R = d / 2, st = step(i.lo, i.hi), span = i.hi - i.lo
+    const line = (a, r0, r1, wd, col, cap = 'butt') => {
+      c.strokeStyle = '#' + col; c.lineWidth = wd; c.lineCap = cap
+      c.beginPath(); c.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0); c.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1); c.stroke()
+    }
+    const ang = q => (135 + 270 * q) * Math.PI / 180
+    for (let n = 0; n * st / 5 <= span * 1.0001; n++) {
+      const q = n * st / 5 / span
+      line(ang(q), R - 2, R * (n % 5 ? 0.94 : 0.88), n % 5 ? 2 : 4, q >= red - 0.0001 ? k.red : n % 5 ? k.dim : k.text)
+    }
+    if (d >= 180) for (let n = 0; n * st <= span * 1.0001; n++) {
+      const a = ang(n * st / span), r = d * 0.44 - 22, q = i.lo + n * st
+      text([22, 'Txt'], k.dim, 'center', Math.round(cx + Math.cos(a) * r) - 30, Math.round(cy + Math.sin(a) * r), 60, num(i.hi >= 3000 ? q / 1000 : q))
+    }
+    number('center', cx - int(d * 18 / 100), cy + int(d * 26 / 100), int(d * 36 / 100), int(d * 15 / 100))
+    caption('center', cx - int(d / 2), cy + int(d * 42 / 100), d, d >= 220)
+    line(ang(f), -d * 0.07, d * 0.41, thick(Math.max(2, int(d / 90)), Math.max(3, int(d / 60)), Math.max(4, int(d / 36))), on, 'round')
+    c.fillStyle = '#' + k.text; c.beginPath(); c.arc(cx, cy, Math.max(5, int(d / 28)), 0, 7); c.fill()
+  } else if (i.type === 'bar' || i.type === 'segments' || i.type === 'zero') {
+    const seg = i.type === 'segments', zero = i.type === 'zero', vert = h > w, bare = !i.number && !i.label
+    let bx = x, by = y, bw = w, bh = h
+    if (vert && !bare) {
+      const top = i.number ? Math.min(60, int(h / 4)) : 0
+      bw = thick(Math.min(36, int(w / 4)), Math.min(70, int(w / 2)), Math.min(130, int(w * 3 / 4))); bh = Math.max(8, h - top - (i.label ? 38 : 0)); bx = x + int((w - bw) / 2); by = y + top
+      number('center', x, y + int(top / 2) - 4, w, top - 12)
+      caption('center', x, y + h - 14, w, w >= 150)
+    } else if (!bare) {
+      bh = Math.max(14, int(h * thick(18, 36, 56) / 100)); by = y + h - bh
+      const row = h - bh - 10, half = int(w * 55 / 100)
+      caption('left', x, y + h - bh - 20, half, w >= 260)
+      number('right', x + half, y + int(row / 2), int(w * 45 / 100), row)
+    }
+    const len = vert ? bh : bw, n = seg ? Math.max(6, int(len / 15)) : Math.max(8, int(len / 3)), gap = seg ? 4 : 0
+    const none = -i.lo / (i.hi - i.lo), start = !zero ? 0 : none > 0 && none < 1 ? none : 0.5, end = zero && Number.isNaN(v) ? start : f
+    const lo = Math.round(Math.min(start, end) * n), hi = Math.round(Math.max(start, end) * n)
+    for (let q = 0; q < n; q++) {
+      const from = vert ? n - 1 - q : q, col = colourAt((from + 0.5) / n)
+      const p0 = int(q * (len + gap) / n), p1 = int((q + 1) * (len + gap) / n) - gap
+      vert ? rect(bx, by + p0, bw, p1 - p0, from >= lo && from < hi ? col : mix(col, k.bg, 52)) : rect(bx + p0, by, p1 - p0, bh, from >= lo && from < hi ? col : mix(col, k.bg, 52))
+    }
+    if (zero) vert ? rect(bx, by + bh - int(start * bh) - 1, bw, 2, k.text) : rect(bx + int(start * bw) - 1, by, 2, bh, k.text)
+  } else if (i.type === 'scale') {
+    const row = h - 58, half = int(w * 55 / 100), x0 = x + 26, len = Math.max(1, w - 52), base = y + h - 28, st = step(i.lo, i.hi), span = i.hi - i.lo
+    caption('left', x, y + row - 10, half, w >= 260)
+    number('right', x + half, y + int(row / 2), int(w * 45 / 100), row)
+    for (let n = 0; n * st / 5 <= span * 1.0001; n++) {
+      const q = n * st / 5 / span, tw = n % 5 ? 2 : 4, th = n % 5 ? 9 : 16, tx = x0 + Math.round(q * len)
+      rect(tx - tw / 2, base - th, tw, th, q >= red - 0.0001 ? k.red : n % 5 ? k.dim : k.text)
+      if (n % 5 === 0) text([22, 'Txt'], k.dim, 'center', tx - 26, y + h - 12, 52, num((i.lo + n / 5 * st) / (i.hi >= 3000 ? 1000 : 1)))
+    }
+    const tw = thick(4, 8, 14)
+    c.fillStyle = '#' + on; round(x0 + Math.round(f * len) - tw / 2, base - 26, tw, 30, 2); c.fill()
+  } else {
+    const top = i.number || i.label ? Math.min(56, int(h / 3)) : 0, half = int(w * 55 / 100)
+    caption('left', x, y + top - 18, half, w >= 260)
+    number('right', x + half, y + int(top / 2) - 3, int(w * 45 / 100), top - 8)
+    c.fillStyle = '#' + mix(k.text, k.bg, 46)
+    c.fillRect(x, y + top, w, 2); c.fillRect(x, y + h - 2, w, 2)
+    c.save(); c.beginPath(); c.rect(x, y + top, w, h - top); c.clip()
+    c.strokeStyle = '#' + on; c.lineWidth = thick(2, 4, 7); c.lineJoin = c.lineCap = 'round'; c.beginPath()
+    hist.forEach((q, n) => c.lineTo(x + w * n / (hist.length - 1), y + h - 6 - (h - top - 12) * clamp((q - i.lo) / (i.hi - i.lo), 0, 1)))
+    c.stroke(); c.restore()
+  }
+}
+// How strong the pattern is at a point, as studio_pattern() in src/studio_parse.h; it repeats every 32 pixels across.
+const patternAt = {carbon: (x, y) => 0.02 + 0.08 * ((x >> 3) + (y >> 3) & 1 ? x & 7 : y & 7) / 7, grid: (x, y) => x % 32 && y % 32 ? 0 : 0.12, lines: (x, y) => y % 4 ? 0 : 0.08,
+  dots: (x, y) => (x % 16 - 8) ** 2 + (y % 16 - 8) ** 2 <= 3 ? 0.2 : 0, stripes: (x, y) => (x + y) % 32 < 16 ? 0.05 : 0}
+const strips = new Map()
+function patterned(p) {  // a strip of the background, made once
+  const key = [p.pattern, p.bg, p.bg2, p.text].join()
+  if (strips.has(key)) return strips.get(key)
+  const [c, x] = canvas(32, H), d = x.createImageData(32, H), [a, b, t] = [p.bg, p.bg2, p.text].map(rgb)
+  for (let v = 0, o = 0; v < H; v++) for (let u = 0; u < 32; u++, o += 4) {
+    const m = patternAt[p.pattern](u, v)
+    for (let k = 0; k < 3; k++) { const g = a[k] + (b[k] - a[k]) * v / (H - 1); d.data[o + k] = g + (t[k] - g) * m }
+    d.data[o + 3] = 255
+  }
+  x.putImageData(d, 0, 0)
+  if (strips.size > 40) strips.clear()
+  strips.set(key, c)
+  return c
+}
+function drawPage(c, p, night, t) {
+  const k = look(p, night)
+  if (night || (p.bg === p.bg2 && !p.pattern)) c.fillStyle = '#' + k.bg
+  else if (p.pattern) { c.fillStyle = c.createPattern(patterned(p), 'repeat') }
+  else { const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#' + p.bg); g.addColorStop(1, '#' + p.bg2); c.fillStyle = g }
+  c.fillRect(0, 0, W, H)
+  if (!night) backdrop(c, p)
+  for (const i of p.items) draw(c, i, k, reading(i.src, t), i.type === 'graph' || i.type === 'highest' ? Array.from({length: 60}, (_, n) => reading(i.src, t - (59 - n) * 0.3)) : null)
+}
+function backdrop(c, p) {
+  const q = pics[p.pic]
+  if (!q?.img) return
+  if (moving) { c.fillStyle = '#000'; c.fillRect(0, 0, W, H); c.drawImage(q.from, ...placed(q)) } else c.drawImage(q.img, 0, 0, W, H)
+  c.fillStyle = `rgb(0 0 0/${p.dark}%)`
+  c.fillRect(0, 0, W, H)
+}
+// The start-up screen e seconds after the start, as boot_splash() in src/ui_settings_home.inc.
+function drawBoot(c, b, e) {
+  const ramp = (a, z) => { const f = clamp((e - a) / (z - a), 0, 1); return f * f * (3 - 2 * f) }, up = ramp(0.15, b.secs * 0.6), w = ramp(0.15, b.secs - 0.3)
+  c.fillStyle = '#000'
+  c.fillRect(0, 0, W, H)
+  c.save()
+  c.globalAlpha = up ** 1.6
+  backdrop(c, b)
+  if (b.text) draw(c, {type: 'text', src: 'rpm', name: b.text, ...PLAIN, x: 24, y: {t: 30, m: 200, b: 330}[b.place], w: 752, h: 80, color: b.color, lo: 0, hi: 1, warn: null}, {}, 0)
+  c.restore()
+  if (b.info && e >= 0.15) {
+    c.font = '26px Txt'; c.fillStyle = '#C4CBD6'; c.textBaseline = 'alphabetic'
+    c.textAlign = 'left'; c.fillText('Looking for the adapter', 24, 457)
+    c.textAlign = 'right'; c.fillText('12.4 V', W - 24, 457)
+  }
+  if (b.line) ['81C4FF', '1C69D4', 'E7222E'].forEach((col, k) => {
+    const x = q => 400 + int((q * W / 3 - 400) * w)
+    c.fillStyle = '#' + col; c.fillRect(x(k), 475, x(k + 1) - x(k), 5)
+  })
+}
+// Made-up driving, as the gauge shows in Studio.
+function reading(key, t) {
+  const load = 0.5 + 0.5 * Math.sin(t * 0.6), rpm = 800 + 4200 * load, nm = 40 + 310 * load, boost = -0.02 + 1.7 * load * load
+  const v = {rpm: Math.floor(rpm / 50) * 50, speed: 120 * load, gear: 1 + int(4.99 * load), boost, boost_want: boost + 0.08 * Math.sin(t * 2.1), oil: 92, water: 88,
+    charge_air: 30 + 25 * load, exhaust: 220 + 380 * load, torque: nm, power: nm * rpm / 7023.5, rail: 300 + 1300 * load, rail_want: 310 + 1300 * load,
+    fuel: 1 + 20 * load * load, volt: 13.9 + 0.3 * load,
+    fuel_100: 3 + 9 * load, fuel_trip: 5.8, trip_km: 87, trip_min: 74, trip_avg: 71, best_100: 8.4, boost_off: -0.08 * Math.sin(t * 2.1), rail_off: 40 * Math.sin(t * 1.7), inj1: 0.42, inj2: -0.18, inj3: -0.55, inj4: 1.3, inj5: 0.2, inj6: -0.3, lambda: 1 - 0.12 * load, air: 60 + 600 * load, spark: 30 - 16 * load}
+  return v[key]
+}
+
+// ---------- state ----------
+// number -> {url, img, from, z, x, y}: the JPEG as text, and drawn; the photo it was cut from, how large it is (1 = fills the page) and
+// which point of it (0..1) is in the middle. A removed one stays until its number is needed: Undo.
+const pics = {}
+let there = {}      // number -> url of the picture the gauge has
+const waits = new Set()  // the numbers of pictures sent that wait there for their pages
+let began = '', tried = '', theirs = false  // the pages the gauge had when last seen from here, the last ones sent; another phone has sent others since
+const sum = t => new TextEncoder().encode(t).reduce((h, b) => Math.imul(h ^ b, 16777619) >>> 0, 2166136261)  // text_sum() in src/studio.cpp
+let moving = false  // the photo follows the finger
+let playAt = -1e9   // when the start-up screen began to play
+const ALL = -2, GAUGE = 100  // at: the overview, -1 the start-up screen, 0.. your own pages, GAUGE + n a page of the gauge
+let pages = [], at = ALL, sel = -1, part = '', night = false, past = [], onGauge = false, sent = ''
+const page = () => pages[at], boot = () => at < 0 ? pages.boot : undefined, spot = () => page() || boot(), item = () => page() && page().items[sel]
+const keep = () => { try { localStorage.setItem('studio', write(pages)); localStorage.setItem('studioSent', sent) } catch {} }
+// The pages as text and the pictures they use: a step back brings back both.
+const state = () => ({text: write(pages), pics: Object.fromEntries(usedPics().filter(n => pics[n]).map(n => [n, {...pics[n]}]))})
+const alike = (a, b) => a.text === b.text && usedPics().every(n => a.pics[n]?.url === b.pics[n]?.url)
+let before = {text: '', pics: {}}
+function putBack(pic) {
+  for (const n in pic) if (pics[n]?.url !== pic[n].url) { pics[n] = {...pic[n]}; storePic(n, null); sent = '' }
+}
+function changed(redraw = true) {  // after every finished change: one step back is kept
+  const now = state()
+  if (!alike(now, before)) { past.push(before); if (past.length > 60) past.shift(); before = now; keep(); say(''); soon() }
+  if (redraw) show()
+}
+function load(list) { pages = list; if (at < GAUGE && at >= pages.length) at = ALL; sel = -1; moving = false }
+let scrolled = 0  // where the overview was left
+function go(n) {
+  if (at === ALL) { scrolled = scrollY; history.pushState(1, '') }  // the phone's back button leads to the overview
+  at = n; sel = -1; part = ''; moving = false; playAt = -1e9
+  show()
+  scrollTo(0, 0)
+  if (n >= GAUGE) { shoot(n - GAUGE, 1); follow(n - GAUGE) } else if (n >= 0 && sent === write(pages)) follow(100 + n)
+}
+onpopstate = () => { at = ALL; sel = -1; moving = false; say(''); show(); scrollTo(0, scrolled) }
+
+// ---------- the gauge itself: its pages and settings, as src/ui_studio_phone.inc sends them ----------
+let gauge = null, line = Promise.resolve(), round = 0
+const shots = {}   // screen number -> its picture, half size
+let large = null   // {n, pic}: the one that is open, full size
+const turn = f => line = line.then(f, f)  // the gauge takes one question at a time
+const post = (path, type, body) => fetch(path, {method: 'POST', headers: {'Content-Type': type, 'X-Studio': '1'}, body, signal: after(20000)})
+const HOME = () => gauge.names.length
+const nightDesign = () => gauge?.designs[gauge.design] === 'Night'
+function readState(text) {
+  const s = {limits: [], designs: [], names: [], scales: [], lacks: [], has: -1}
+  for (const l of text.split('\n')) {
+    const k = l.split(' ', 1)[0], v = l.slice(k.length + 1), n = v.split(' ').map(Number)
+    if (k === 'say') s.say = v
+    else if (k === 'limit') s.limits.push({v: n[1], lo: n[2], hi: n[3], step: n[4], name: v.split(' ').slice(5).join(' ')})
+    else if (k === 'scale') s.scales.push(v.split(' '))
+    else if (k === 'lacks') s.lacks = v.split(' ')
+    else if (k === 'design-name') s.designs.push(v.replace(/^\w  /, ''))
+    else if (k === 'page-name') s.names.push(v.length > 3 ? v[0] + v.slice(1).toLowerCase() : v)
+    else if (k) s[k] = n.length > 1 ? n : n[0]
+  }
+  if (!s.names.length || s.order?.length !== s.names.length) throw 0
+  return s
+}
+// What the engine in this car reaches, and what it cannot answer: a new instrument starts with it, and so do the examples.
+function fitCar({scales, lacks}) {
+  for (const s of SRC) s.none = lacks.includes(s.key)
+  for (const [key, top, red] of scales) {
+    const s = src(key), was = s?.hi, hi = +top, warn = red === '-' ? null : +red
+    if (!s || !(hi > s.lo)) continue
+    for (const i of EXAMPLES.flatMap(p => p.items)) if (i.src === key && i.hi === was) { i.hi = hi; if (i.warn !== null) i.warn = warn }
+    Object.assign(s, {hi, warn})
+  }
+  for (const p of EXAMPLES) {  // a reading this car lacks makes room for one it has, the same one all over the page
+    const swap = {}
+    for (const i of p.items) {
+      const s = src(i.src)
+      if (!s.none || shape(i)) continue
+      swap[s.key] ??= [...(s.unit === '°C' ? ['charge_air'] : []), 'air', 'fuel', 'spark', 'volt', 'charge_air', 'water', 'speed'].map(src)
+        .find(n => !n.none && !p.items.some(j => j.src === n.key))
+      const n = swap[s.key]
+      if (n) Object.assign(i, {src: n.key, lo: n.lo, hi: n.hi, warn: i.warn === null ? null : n.warn, name: ''})
+    }
+    p.items = p.items.filter(i => shape(i) || !src(i.src).none)
+    for (const i of p.items) if (i.type === 'lamp' && i.warn === null) {  // a lamp needs a reading with a limit
+      const n = ['charge_air', 'volt', 'water'].map(src).find(n => !n.none && !p.items.some(j => j.type === 'lamp' && j.src === n.key))
+      if (n) Object.assign(i, {src: n.key, lo: n.lo, hi: n.hi, warn: n.warn})
+    }
+  }
+  if (src('boost').none && EXAMPLES.some(p => p.name === 'Boost')) EXAMPLES.splice(EXAMPLES.findIndex(p => p.name === 'Boost'), 1)
+}
+const askState = async () => readState(await (await fetch('state', {signal: after(8000)})).text())
+const follow = n => turn(() => onGauge && post('show?n=' + n, 'text/plain', '').catch(() => {}))
+// A picture of screen n: 16 bits a pixel, every by-th one, packed by studio_pack() in src/studio_parse.h.
+const shoot = (n, by) => turn(async () => {
+  const w = W / by, h = H / by, r = await fetch(`shot?n=${n}&by=${by}`, {signal: after(20000)})
+  if (!r.ok) return false
+  const d = new Uint16Array(await r.arrayBuffer()), px = new Uint16Array(w * h)
+  let to = 0
+  for (let k = 0; k < d.length;) {
+    const m = d[k] & 0x7fff
+    if (d[k] & 0x8000) { px.fill(d[k + 1], to, to + m); k += 2 } else { px.set(d.subarray(k + 1, k + 1 + m), to); k += 1 + m }
+    to += m
+  }
+  if (to !== w * h) return false
+  const [c, x] = canvas(w, h), out = x.createImageData(w, h), o = new Uint32Array(out.data.buffer)
+  for (let k = 0; k < px.length; k++) { const p = px[k], a = p >> 11, b = p >> 5 & 63, d = p & 31; o[k] = 0xff000000 | (d << 3 | d >> 2) << 16 | (b << 2 | b >> 4) << 8 | a << 3 | a >> 2 }
+  x.putImageData(out, 0, 0)
+  if (by === 1) { large = {n, pic: c}; return true }
+  document.querySelector(`[data-shot="${n}"]`)?.replaceWith(c)
+  c.dataset.shot = n
+  shots[n] = c
+  return true
+}).catch(() => false)
+async function shootAll() {
+  const mine = ++round, now = at - GAUGE
+  if (now >= 0) await shoot(now, 1)
+  for (const n of [HOME(), ...gauge.order]) { if (mine !== round || !onGauge) return; await shoot(n, 2) || await shoot(n, 2) }
+}
+// A setting changes here at once and on the gauge a moment later, the last value of several.
+let told = {}, telling = 0
+function tell(key, value, redo = true) {
+  told[key] = `${key} ${value}`
+  told.redo ||= redo
+  clearTimeout(telling)
+  telling = setTimeout(flush, 400)
+}
+function flush() {  // what waits goes now; false in the end: it did not get there
+  clearTimeout(telling)
+  if (!Object.keys(told).length) return true
+  const {redo, ...lines} = told
+  told = {}
+  say('Changing it on the gauge…')
+  return turn(async () => {
+    const r = await post('state', 'text/plain', Object.values(lines).join('\n') + '\n')
+    if (!r.ok) throw 0
+    const now = readState(await r.text())
+    if (Object.keys(told).length) return true
+    gauge = now
+    say('')
+    show()
+    if (redo) shootAll()
+    return true
+  }).catch(async () => {
+    say('The gauge did not take the change. Is the phone still on its Wi-Fi?', true)
+    try { const now = await askState(); if (!Object.keys(told).length) { gauge = now; show() } } catch {}  // what it really has
+    return false
+  })
+}
+const has = n => gauge.has >> n & 1  // the engine can fill this page
+const shown = n => gauge.pages & gauge.has & 1 << n
+function setShown(n, on) {
+  if (!on && !(gauge.pages & gauge.has & ~(1 << n))) { say('One page has to stay.', true); show(); return }
+  gauge.pages = on ? gauge.pages | 1 << n : gauge.pages & ~(1 << n)
+  tell('pages', gauge.pages)
+  show()
+}
+function moveShown(k, d) {
+  const o = gauge.order
+  let to = k + d
+  while (o[to + d] !== undefined && !has(o[to])) to += d  // over the pages this car does not show
+  ;[o[k], o[to]] = [o[to], o[k]]
+  tell('order', o.join(' '))
+  show()
+}
+
+// ---------- background pictures ----------
+const draws = url => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url })
+async function setPic(n, url, how) {
+  const img = await draws(url)
+  if (img.naturalWidth !== W || img.naturalHeight !== H) throw 0
+  pics[n] = Object.assign(pics[n] || {}, {z: how?.z ?? 1, x: how?.x ?? 0.5, y: how?.y ?? 0.5, from: how?.from ?? img, url, img})  // the same object: Size holds on to it
+  storePic(n, how ? how.src : null)
+}
+const unkept = new Set()  // pictures this browser had no room for
+function storePic(n, src) {  // src: the photo it was cut from; undefined = the one kept already, null = none
+  unkept.delete(n)
+  try {
+    localStorage.setItem('studioPic' + n, pics[n].url)
+    if (src) localStorage.setItem('studioFrom' + n, src)
+    else if (src === null) localStorage.removeItem('studioFrom' + n)
+    localStorage.setItem('studioHow' + n, JSON.stringify({z: pics[n].z, x: pics[n].x, y: pics[n].y}))
+  } catch {  // an older one must not come back in its place
+    for (const k of ['Pic', 'From', 'How']) localStorage.removeItem('studio' + k + n)
+    unkept.add(n)
+    say('')
+  }
+}
+const after = ms => { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal }  // AbortSignal.timeout needs a phone from 2022
+const usedPics = () => [...pages.map(p => p.pic), pages.boot?.pic].filter(Boolean)
+function freePic() {
+  const free = Array.from({length: PICS}, (_, k) => k + 1).filter(n => !usedPics().includes(n))
+  return free.find(n => !pics[n]) ?? free[0]
+}
+const bytes = url => (url.length - url.indexOf(',') - 1) * 3 / 4
+const canvas = (w, h) => { const c = el('canvas', {width: w, height: h}), x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; return [c, x] }
+const size = i => [i.naturalWidth || i.width, i.naturalHeight || i.height]
+const smallest = q => { const [w, h] = size(q.from); return Math.min(W / w, H / h) / Math.max(W / w, H / h) }  // all of the photo shows
+function placed(q) {  // where the photo lies on the page; it covers the page, or stands in the middle where it is smaller
+  const [iw, ih] = size(q.from), k = Math.max(W / iw, H / ih) * q.z, w = iw * k, h = ih * k
+  const lay = (full, len, mid) => len <= full ? (full - len) / 2 : clamp(full / 2 - mid * len, full - len, 0)
+  const x = lay(W, w, q.x), y = lay(H, h, q.y)
+  q.x = (W / 2 - x) / w; q.y = (H / 2 - y) / h
+  return [x, y, w, h]
+}
+// The photo as it lies on the page, as a JPEG the gauge has room for.
+async function cut(n, how, src) {
+  const [c, x] = canvas(W, H)
+  x.fillRect(0, 0, W, H)
+  x.drawImage(how.from, ...placed(how))
+  const url = [0.9, 0.8, 0.65, 0.5, 0.3].map(q => () => c.toDataURL('image/jpeg', q)).reduce((had, make) => had && bytes(had) <= PICMAX ? had : make(), '')
+  if (!url.startsWith('data:image/jpeg') || bytes(url) > PICMAX) throw Error('no picture')  // a phone out of memory makes an empty one
+  await setPic(n, url, {from: how.from, z: how.z, x: how.x, y: how.y, src})
+}
+function refuse(title, why) {
+  $('noPicHead').textContent = title
+  $('noPicWhy').textContent = `${why} ${spot()?.pic ? 'The picture you had is still there.' : 'Nothing was changed.'}`
+  $('noPic').showModal()
+}
+const tooLarge = (is, most) => refuse('The picture is too large', `It is ${is}. The phone can shrink photos of up to ${most} for the gauge. Make it smaller on the phone, or send a screenshot of it.`)
+async function choosePic(file) {
+  if (file.size > FILEMAX * 1048576) return tooLarge(`${Math.ceil(file.size / 1048576)} MB`, `${FILEMAX} MB`)
+  const p = spot(), n = p === pages.boot ? BOOTPIC : freePic() ?? p.pic, link = URL.createObjectURL(file)
+  try {
+    const img = await draws(link), [w, h] = size(img), k = Math.min(1, 1600 / Math.max(w, h))
+    if (w * h > PIXELMAX * 1e6) return tooLarge(`${w} × ${h}, ${Math.ceil(w * h / 1e6)} megapixels`, `${PIXELMAX} megapixels`)
+    const [c, x] = canvas(Math.round(img.naturalWidth * k), Math.round(img.naturalHeight * k))
+    x.drawImage(img, 0, 0, c.width, c.height)
+    await cut(n, {from: c, z: 1, x: 0.5, y: 0.5}, c.toDataURL('image/jpeg', 0.85))
+    if (!p.pic) p.dark = p === pages.boot ? 0 : 40
+    p.pic = n
+    pics[n].was = k < 1 ? `${w} × ${h}` : ''
+    sel = -1
+    moving = true
+    changed()
+    unsent()
+  } catch { refuse('The picture could not be opened', 'Try a JPEG or PNG, or send a screenshot of it.') } finally { URL.revokeObjectURL(link) }
+}
+const unsent = () => { sent = ''; keep(); soon() }  // the text can be the same while the picture is another
+const recut = async () => { const n = spot().pic; try { await cut(n, pics[n]); changed(false); unsent() } catch { say('The phone could not make the picture. Close other apps and try again.', true) } }
+function say(t, bad = false) {
+  const same = write(pages) === sent
+  if (!t && !(onGauge && same) && usedPics().some(n => unkept.has(n))) { t = 'This browser has no room to keep the picture. Send the pages before you close it.'; bad = true }
+  $('say').textContent = t || (!onGauge ? '' : same ? 'The gauge has all of it.' : 'Not on the gauge yet.')
+  $('say').className = bad ? 'bad' : ''
+  $('send').textContent = !onGauge ? 'Save to a file' : same ? 'Finish' : 'Send to gauge'
+  $('send').classList.toggle('calm', onGauge && same)
+}
+
+// ---------- the picture: tap, drag, corner ----------
+const view = $('view'), ctx = view.getContext('2d')
+let guides = [], drag = null
+const fingers = new Map()  // while the photo is moved
+const still = matchMedia('(prefers-reduced-motion: reduce)')
+function paint() {
+  const t = still.matches ? 1 : performance.now() / 1000
+  if (at === ALL) return
+  if (!spot()) {
+    const n = at - GAUGE, pic = large?.n === n ? large.pic : shots[n]
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H)
+    if (pic) ctx.drawImage(pic, 0, 0, W, H)
+    return
+  }
+  if (boot()) { const e = performance.now() / 1000 - playAt; drawBoot(ctx, boot(), e < boot().secs + 0.6 ? e : 99); return }
+  drawPage(ctx, page(), night && !moving, t)
+  const i = item(), px = W / view.clientWidth
+  if (!i) return
+  ctx.strokeStyle = '#81c4ff'; ctx.lineWidth = 1.5 * px
+  ctx.strokeRect(i.x, i.y, i.w, i.h)
+  ctx.fillStyle = '#81c4ff'; ctx.beginPath(); ctx.arc(i.x + i.w, i.y + i.h, 9 * px, 0, 7); ctx.fill()
+  ctx.lineWidth = px
+  for (const g of guides) { ctx.beginPath(); g.x === undefined ? (ctx.moveTo(0, g.y), ctx.lineTo(W, g.y)) : (ctx.moveTo(g.x, 0), ctx.lineTo(g.x, H)); ctx.stroke() }
+}
+(function loop() { paint(); requestAnimationFrame(loop) })()
+const point = e => { const r = view.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height] }
+function movePhoto(e) {
+  const was = [...fingers.values()], [x, y] = point(e), q = pics[spot().pic]
+  fingers.set(e.pointerId, [x, y])
+  const now = [...fingers.values()], mid = f => [0, 1].map(k => f.reduce((s, v) => s + v[k], 0) / f.length), [a, b] = [mid(was), mid(now)]
+  zoomPhoto(q, was.length > 1 ? Math.hypot(now[0][0] - now[1][0], now[0][1] - now[1][1]) / Math.max(1, Math.hypot(was[0][0] - was[1][0], was[0][1] - was[1][1])) : 1, a)
+  const [, , w, h] = placed(q)
+  q.x -= (b[0] - a[0]) / w; q.y -= (b[1] - a[1]) / h
+  placed(q)
+}
+function zoomPhoto(q, by, [x, y] = [W / 2, H / 2]) {  // the point under the fingers stays there
+  const [px, py, w, h] = placed(q), u = (x - px) / w, v = (y - py) / h
+  q.z = clamp(q.z * by, smallest(q), 5)
+  const [, , w2, h2] = placed(q)
+  q.x = u + (W / 2 - x) / w2; q.y = v + (H / 2 - y) / h2
+  placed(q)
+  const s = $('zoom')
+  if (s) s.value = q.z
+}
+let settle = 0
+view.onwheel = e => {
+  if (!moving) return
+  e.preventDefault()
+  zoomPhoto(pics[spot().pic], 1.0015 ** -e.deltaY, point(e))
+  clearTimeout(settle)
+  settle = setTimeout(recut, 300)
+}
+view.onpointerdown = e => {
+  if (moving) { if (fingers.size < 2) { fingers.set(e.pointerId, point(e)); view.setPointerCapture(e.pointerId) } return }
+  if (!page() || drag) return
+  const [x, y] = point(e), i = item(), reach = 26 * W / view.clientWidth
+  const inside = q => x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h
+  if (i && Math.hypot(x - i.x - i.w, y - i.y - i.h) < reach) drag = {size: true}
+  else {
+    let hit = i && inside(i) ? sel : page().items.findLastIndex(inside)
+    if (hit !== sel) { sel = hit; show() }
+    if (hit < 0) return
+    drag = {}
+  }
+  const q = item()
+  Object.assign(drag, {id: e.pointerId, x, y, ox: q.x, oy: q.y, ow: q.w, oh: q.h, tap: true})
+  view.setPointerCapture(e.pointerId)
+}
+// To the edges and middles of the page and of the other instruments, else to the grid.
+function snap(vals, lines) {
+  let best = null
+  for (const v of vals) for (const l of lines) if (Math.abs(l - v) <= 7 && (!best || Math.abs(l - v) < Math.abs(best.by))) best = {by: l - v, line: l}
+  return best
+}
+view.onpointermove = e => {
+  if (fingers.has(e.pointerId)) { movePhoto(e); return }
+  if (drag?.id !== e.pointerId) return
+  const [x, y] = point(e), dx = x - drag.x, dy = y - drag.y, i = item(), rest = page().items.filter(q => q !== i)
+  if (drag.tap && Math.hypot(dx, dy) < 8) return
+  drag.tap = false
+  const xs = [0, W / 2, W, 24, W - 24], ys = [0, H / 2, H, 24, H - 24]
+  for (const q of rest) { xs.push(q.x, q.x + q.w / 2, q.x + q.w); ys.push(q.y, q.y + q.h / 2, q.y + q.h) }
+  guides = []
+  const place = (v, vals, lines, key) => { const s = snap(vals(v), lines); if (s) guides.push({[key]: s.line}); return Math.round(s ? v + s.by : Math.round(v / GRID) * GRID) }
+  if (drag.size) {
+    i.w = clamp(place(drag.ow + dx, v => [i.x + v], xs, 'x'), MINW, W - i.x)
+    i.h = clamp(place(drag.oh + dy, v => [i.y + v], ys, 'y'), MINH, H - i.y)
+  } else {
+    i.x = clamp(place(drag.ox + dx, v => [v, v + i.w / 2, v + i.w], xs, 'x'), 0, W - i.w)
+    i.y = clamp(place(drag.oy + dy, v => [v, v + i.h / 2, v + i.h], ys, 'y'), 0, H - i.h)
+  }
+}
+view.onpointerup = view.onpointercancel = e => { if (fingers.delete(e.pointerId)) { if (!fingers.size) recut(); return } if (drag?.id !== e.pointerId) return; if (!drag.tap) changed(); drag = null; guides = [] }
+view.onkeydown = e => {
+  const d = {ArrowLeft: [-GRID, 0], ArrowRight: [GRID, 0], ArrowUp: [0, -GRID], ArrowDown: [0, GRID]}[e.key], i = item()
+  if (d && moving) {
+    const q = pics[spot().pic], [, , w, h] = placed(q)
+    e.preventDefault()
+    q.x -= d[0] / w; q.y -= d[1] / h
+    recut()
+  }
+  if (!d || !i) return
+  e.preventDefault()
+  i.x = clamp(i.x + d[0], 0, W - i.w); i.y = clamp(i.y + d[1], 0, H - i.h)
+  changed()
+}
+
+// ---------- controls ----------
+function el(tag, props = {}, ...kids) {
+  const e = document.createElement(tag)
+  for (const [k, v] of Object.entries(props)) k.includes('-') ? e.setAttribute(k, v) : e[k] = v
+  e.append(...kids)
+  return e
+}
+const row = (name, ...kids) => el('label', {className: 'row'}, el('span', {}, name), ...kids)
+const group = (name, ...kids) => el('div', {className: kids[0].className === 'cols' ? 'row wide' : 'row', role: 'group', 'aria-label': name}, el('span', {}, name), ...kids)
+function colours(now, list, set, name) {
+  const own = el('input', {type: 'color', value: '#' + (now || 'FFFFFF').toLowerCase(), 'aria-label': name + ', any colour'})
+  own.oninput = () => set(own.value.slice(1).toUpperCase(), false)
+  own.onchange = () => changed()
+  return el('div', {className: 'cols'}, ...list.map(c => {
+    const b = el('button', {'aria-label': `${name} ${c}`, 'aria-pressed': c === now, onclick: () => { set(c); changed() }})
+    b.style.background = '#' + c
+    return b
+  }), own)
+}
+function stepper(value, lo, hi, set, name) {
+  const box = el('input', {type: 'text', inputMode: 'numeric', value, 'aria-label': name})
+  const go = v => { set(clamp(Math.round(v), lo, hi)); changed() }
+  box.onchange = () => go(+box.value || 0)
+  return el('div', {className: 'step'}, el('button', {onclick: () => go(value - GRID), 'aria-label': name + ' less'}, '−'), box, el('button', {onclick: () => go(value + GRID), 'aria-label': name + ' more'}, '+'))
+}
+const tick = (name, on, set) => { const b = el('input', {type: 'checkbox', checked: on, onchange: () => { set(b.checked); changed() }}); return row(name, b) }
+const pickOne = (name, list, now, set) => group(name, el('div', {className: 'pick'}, ...list.map(([v, t]) => el('button', {'aria-pressed': v === now, onclick: () => { set(v); changed() }}, t))))
+// One group of controls at a time, so the picture stays in sight.
+function parts(list) {
+  const now = list.find(([name]) => name === part) || list[0]
+  return [el('nav', {className: 'parts'}, ...list.map(([name]) => el('button', {'aria-pressed': name === now[0], onclick: () => { part = name; show() }}, name))), el('section', {}, ...now[1]())]
+}
+const head = (name, ...acts) => el('div', {className: 'head'}, el('h2', {}, name), ...acts)
+function slide(name, lo, hi, step, value, text, set) {
+  const out = el('output', {}, text(value)), s = el('input', {type: 'range', min: lo, max: hi, step, value, 'aria-label': name, oninput: () => { out.textContent = text(+s.value) }, onchange: () => set(+s.value)})
+  return group(name, el('div', {className: 'slide'}, s, out))
+}
+function kinds(now, choose) {
+  const size = {number: [160, 100], highest: [160, 100], text: [200, 60], lamp: [200, 70], half: [200, 130], bar: [200, 80], segments: [200, 80], zero: [200, 80], scale: [220, 120], graph: [220, 130], panel: [180, 110], line: [200, 20], stripes: [200, 36]}
+  return el('div', {}, ...GROUPS.map(([name, types]) => el('section', {className: 'group'}, el('h3', {}, name), el('div', {className: 'kinds'}, ...types.map(t => {
+    const pic = el('canvas', {width: 240, height: 160}), c = pic.getContext('2d'), [w, h] = size[t] || [152, 152], fast = t === 'needle' || t === 'scale', off = t === 'zero'
+    const i = {...PLAIN, type: t, src: fast ? 'speed' : off ? 'boost_off' : 'boost', x: int((240 - w) / 2), y: int((160 - h) / 2), w, h, color: '5BA8FF', lo: off ? -0.4 : 0, hi: fast ? 250 : off ? 0.4 : 2.5, warn: t === 'lamp' ? 1 : null, name: t === 'text' ? 'Text' : ''}
+    draw(c, i, {bg: '22272D', text: 'F1F4F7', dim: 'A5AFBA', red: 'FF3B3B'}, fast ? 90 : off ? 0.18 : 1.42, t === 'graph' ? Array.from({length: 60}, (_, n) => 1.2 + Math.sin(n / 8)) : null)
+    return el('button', {'aria-pressed': t === now, onclick: () => choose(t)}, pic, TYPE_NAME[t])
+  })))))
+}
+// What the kind needs besides the box: a word for a text, a limit for a lamp.
+function become(i, type) {
+  if ((type === 'text') !== (i.type === 'text')) i.name = type === 'text' ? i.name || src(i.src).name : ''
+  if (type === 'lamp') i.warn ??= +(i.lo + (i.hi - i.lo) * 0.8).toFixed(2)
+  // A kind without the tick for it always shows its number and name.
+  if (!KINDS[type][3].includes('n')) i.number = true
+  if (!KINDS[type][3].includes('l')) i.label = true
+  i.type = type
+}
+const meet = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h
+function freePlace(items, w, h) {  // the first one, from the top
+  const others = items.filter(i => i.type !== 'panel')
+  for (let y = 20; y + h <= H - 10; y += 10) for (let x = 20; x + w <= W - 10; x += 10) if (!others.some(i => meet(i, {x, y, w, h}))) return {x, y, w, h}
+}
+// The instrument that i lies over by mistake: not a shape, nor what stands inside a round one.
+function under(i, items) {
+  const round = GROUPS[1][1], inside = (a, b) => round.includes(b.type) && a.x >= b.x && a.y >= b.y && a.x + a.w <= b.x + b.w && a.y + a.h <= b.y + b.h
+  return shape(i) ? undefined : items.find(q => q !== i && !shape(q) && meet(i, q) && !inside(i, q) && !inside(q, i))
+}
+function add(type) {
+  const [, w, h] = KINDS[type], items = page().items, used = items.map(i => i.src), list = SRC.filter(q => !q.none && (type !== 'zero' || q.lo < 0)), s = (shape({type}) ? null : list.find(q => !used.includes(q.key))) || list[0]
+  if (!s) return say('This car has no reading for that one.', true)
+  const place = [1, 0.8, 0.6].map(k => () => freePlace(items, int(w * k), int(h * k))).reduce((had, look) => had || look(), null)  // a full page: smaller
+  const i = {...PLAIN, type, src: s.key, ...(place || {x: int((W - w) / 2), y: int((H - h) / 2), w, h}), color: ['number', 'highest', 'text'].includes(type) ? page().text : '5BA8FF', lo: s.lo, hi: s.hi, warn: s.warn, name: type === 'text' ? 'Text' : ''}
+  become(i, type)
+  type === 'panel' ? items.unshift(i) : items.push(i)  // a panel goes behind the rest
+  sel = items.indexOf(i)
+  part = ''
+  changed()
+}
+// New colours for the whole page: what had the colour of the text keeps it, the others share the palette's.
+function recolour(p, [, bg, bg2, text, ...cols]) {
+  const was = [...new Set(p.items.flatMap(i => [i.color, i.color2]).filter(c => c && c !== p.text))], now = c => !c ? c : c === p.text ? text : cols[was.indexOf(c) % cols.length]
+  for (const i of p.items) Object.assign(i, {color: now(i.color), color2: now(i.color2)})
+  Object.assign(p, {bg, bg2, text})
+  changed()
+}
+const palettes = p => el('div', {className: 'palettes'}, ...PALETTES.map(q => {
+  const [name, bg, bg2, , ...cols] = q, b = el('button', {onclick: () => recolour(p, q)}, el('div', {}, ...cols.map(c => { const d = el('i'); d.style.background = '#' + c; return d })), name)
+  b.style.background = `linear-gradient(#${bg}, #${bg2})`
+  return b
+}))
+// A page from the examples, or an empty one.
+function newPage() {
+  const empty = {bg: '0A1220', bg2: '000000', text: 'FFFFFF', name: `Page ${pages.length + 1}`, pattern: '', pic: 0, dark: 0, items: []}
+  $('designs').replaceChildren(...[empty, ...EXAMPLES].map((p, n) => tile(n ? p.name : 'Empty page', thumb(320, c => drawPage(c, p, false, 1.7)), () => { $('fresh').close(); addPage(structuredClone(p)) })))
+  $('fresh').showModal()
+}
+function addPage(p) {
+  pages.push(p)
+  if (at === ALL) { scrolled = scrollY; history.pushState(1, '') }
+  at = pages.length - 1; sel = -1; part = ''; moving = false
+  changed()
+  scrollTo(0, 0)
+}
+const tile = (name, pic, onclick, note = '', off = false) => el('button', {className: off ? 'tile off' : 'tile', onclick}, pic, el('span', {}, name), el('small', {}, note))
+function thumb(px, paint) {
+  const [c, x] = canvas(px, px * H / W)
+  x.scale(px / W, px / W)
+  paint(x)
+  return c
+}
+
+function showItem(i) {
+  const s = src(i.src), items = page().items
+  const pick = el('select', {onchange: () => { const n = src(pick.value); Object.assign(i, {src: n.key, lo: n.lo, hi: n.hi, warn: n.warn}); become(i, i.type); changed() }},
+    ...SRC.filter(q => !q.none || q === s).map(q => el('option', {value: q.key, selected: q === s}, q.unit ? `${q.name} (${q.unit})` : q.name)))
+  const limit = (name, key, other) => {
+    const box = el('input', {type: 'text', inputMode: 'decimal', value: i[key] ?? '', placeholder: 'never', 'aria-label': name})
+    box.onchange = () => {
+      const t = box.value.trim().replace(',', '.'), v = t === '' ? null : +num(t)  // as the file has it
+      if ((v === null && key !== 'warn') || Number.isNaN(v) || Math.abs(v) > 1e5 || !other(v)) { say(`${name} does not fit the scale.`, true); box.value = i[key] ?? ''; return }
+      i[key] = v
+      changed()
+    }
+    return box
+  }
+  const own = el('input', {type: 'text', value: i.name, maxLength: 24, placeholder: s.name, onchange: () => { i.name = cleanName(own.value) || (words ? 'Text' : ''); changed() }}), words = i.type === 'text', bare = shape(i), lamp = i.type === 'lamp'
+  const below = under(i, items)
+  const setW = v => { i.w = Math.min(v, W); i.x = Math.min(i.x, W - i.w) }, setH = v => { i.h = Math.min(v, H); i.y = Math.min(i.y, H - i.h) }
+  return [
+    head(words ? 'Text' : bare ? TYPE_NAME[i.type] : i.name || s.name,
+      el('button', {disabled: items.length >= ITEMS, onclick: () => { items.push({...i, ...(freePlace(items, i.w, i.h) || {x: clamp(i.x + 20, 0, W - i.w), y: clamp(i.y + 20, 0, H - i.h)})}); sel = items.length - 1; changed() }}, 'Copy'),
+      el('button', {onclick: () => { items.splice(sel, 1); sel = -1; changed(); say('Instrument removed. Undo brings it back.') }}, 'Remove'),
+      el('button', {onclick: () => { sel = -1; part = ''; show() }}, 'Close')),
+    ...(below ? [el('p', {className: 'hint over'}, `Lies over ${below.name || src(below.src).name}. Drag it to a free place, or make it smaller.`)] : []),
+    ...parts([
+      ...(bare ? [] : [[words ? 'Text' : 'Reading', () => [words ? row('Text', own) : row('Reading', pick), ...(words ? [] : [row('Name', own)]),
+        ...(words || lamp || i.type === 'number' || i.type === 'highest' ? [] : [group('Scale', el('div', {className: 'pair'}, limit('Scale from', 'lo', v => wide(v, i.hi)), limit('Scale to', 'hi', v => wide(i.lo, v))))]),
+        words ? el('p', {className: 'hint'}, 'The letters fill the box. Drag its corner to make them larger or smaller.') : row(lamp ? 'Lights from' : 'Red from', limit(lamp ? 'Lights from' : 'Red from', 'warn', v => v !== null || !lamp))]]]),
+      ['Kind', () => [kinds(i.type, t => { become(i, t); changed() })]],
+      ['Look', () => [...(can(i, 'c') ? [group('Colour', colours(i.color, COLS, c => { i.color = c }, 'Colour'))] : [el('p', {className: 'hint'}, 'The three M colours. Night makes them amber.')]),
+        ...(can(i, '2') ? [group('Ends in', colours(i.color2, COLS, c => { i.color2 = c === i.color ? null : c }, 'Second colour'))] : []),
+        ...(can(i, 't') ? [pickOne(i.type === 'panel' ? 'Filled' : 'Width', i.type === 'panel' ? [[1, 'Outline'], [2, 'Soft'], [3, 'Full']] : [[1, 'Thin'], [2, 'Normal'], [3, 'Thick']], i.thick, v => { i.thick = v })] : []),
+        ...(can(i, 'n') ? [tick('Show number', i.number, v => { i.number = v })] : []), ...(can(i, 'l') ? [tick('Show name', i.label, v => { i.label = v })] : []),
+        el('div', {className: 'acts'}, ...(can(i, 'c') && items.length > 1 ? [el('button', {onclick: () => { for (const q of items) q.color = i.color; changed() }}, 'This colour on all')] : []),
+          ...(i.color2 ? [el('button', {onclick: () => { i.color2 = null; changed() }}, 'One colour')] : []))]],
+      ['Place', () => [group('Left', stepper(i.x, 0, W - i.w, v => { i.x = v }, 'Left')), group('Top', stepper(i.y, 0, H - i.h, v => { i.y = v }, 'Top')),
+        group('Width', stepper(i.w, MINW, W, setW, 'Width')), group('Height', stepper(i.h, MINH, H, setH, 'Height')),
+        el('div', {className: 'acts'}, el('button', {onclick: () => { i.x = int((W - i.w) / 2); changed() }}, 'Middle across'), el('button', {onclick: () => { i.y = int((H - i.h) / 2); changed() }}, 'Middle down'),
+          el('button', {disabled: sel === items.length - 1, onclick: () => { items.push(...items.splice(sel, 1)); sel = items.length - 1; changed() }}, 'Bring to front'),
+          el('button', {disabled: sel === 0, onclick: () => { items.unshift(...items.splice(sel, 1)); sel = 0; changed() }}, 'Send to back'))]]])]
+}
+function picControls(p) {
+  const own = p === pages.boot, free = own || freePic(), choose = t => el('button', {className: p.pic ? '' : 'main', disabled: !free && !p.pic, onclick: () => $('pickPic').click()}, t)
+  if (!p.pic) return [el('div', {className: 'acts'}, choose('Choose a picture')),
+    el('p', {className: 'hint'}, own ? `A photo of your car, for one. Studio makes it small first: at most ${PICMAX / 1024} KB on the gauge. Without a picture the screen is black.` : free ? `Any photo on the phone. Studio makes it small first: at most ${PICMAX / 1024} KB on the gauge. Night leaves it out.` : `${PICS} pages have a picture, and there is no room for more.`)]
+  const q = pics[p.pic], dark = el('input', {type: 'range', min: 0, max: DARKEST, step: 5, value: p.dark, 'aria-label': 'Darker', oninput: () => { p.dark = +dark.value }, onchange: () => changed()})
+  const remove = el('button', {onclick: () => { p.pic = p.dark = 0; moving = false; changed(); say('Picture removed. Undo brings it back.') }}, 'Remove picture')
+  if (!q) return [el('p', {className: 'hint'}, 'The picture itself is not in this browser. Choose it again.'), el('div', {className: 'acts'}, choose('Choose a picture'), remove)]
+  const zoom = el('input', {type: 'range', id: 'zoom', min: smallest(q), max: 5, step: 0.01, value: q.z, 'aria-label': 'Size', oninput: () => zoomPhoto(q, +zoom.value / q.z), onchange: recut})
+  return [...(moving ? [el('p', {className: 'hint'}, `Drag the photo to move it. Pinch, or use Size, to zoom.${q.was ? ` It was ${q.was} and has been made smaller: ${Math.ceil(bytes(q.url) / 1024)} KB on the gauge.` : ''}`), row('Size', zoom)] : []), row('Darker', dark),
+    el('div', {className: 'acts'}, el('button', {className: moving ? 'main' : '', onclick: () => { moving = !moving; sel = -1; say(''); show() }}, moving ? 'Done' : 'Move and zoom'),
+      ...(moving ? [el('button', {onclick: () => { Object.assign(q, {z: 1, x: 0.5, y: 0.5}); recut().then(show) }}, 'Fill the page'), el('button', {onclick: () => { Object.assign(q, {z: smallest(q), x: 0.5, y: 0.5}); recut().then(show) }}, 'Show all of it')]
+        : [choose('Change picture'), remove]))]
+}
+async function copyPage(p) {
+  const q = structuredClone(p), n = p.pic && pics[p.pic] && freePic()
+  q.first = false
+  if (n) { const from = localStorage.getItem('studioFrom' + p.pic); await setPic(n, pics[p.pic].url, {...pics[p.pic], src: from}) }
+  q.pic = n || 0
+  if (!q.pic) q.dark = 0
+  pages.splice(++at, 0, q)
+  moving = false
+  changed()
+  if (p.pic && !n) say('Copied without the picture: there is no room for more.')
+}
+function showBoot(b) {
+  const which = gauge ? [pickOne('Shows', [...(b ? [[OWNBOOT, 'Yours']] : []), [0, 'RR Gauge'], [1, 'None']], gauge.boot, v => { gauge.boot = v; tell('boot', v, false) })] : []
+  if (!b) return [head('Start-up screen'), ...which,
+    el('p', {className: 'hint'}, 'What the gauge shows when the ignition comes on. Take a photo of your own, write something on it, or both.'),
+    el('div', {className: 'acts'}, el('button', {className: 'main', onclick: () => { pages.boot = {pic: 0, dark: 0, secs: 4, line: true, info: true, color: 'FFFFFF', place: 'b', text: 'RR GAUGE'}; play(); changed() }}, 'Make your own'))]
+  if (moving) return [head('Picture'), ...picControls(b)]
+  const text = el('input', {type: 'text', value: b.text, maxLength: 24, placeholder: 'none', onchange: () => { b.text = cleanName(text.value); changed() }})
+  return [head('Start-up screen', el('button', {onclick: play}, 'Play it'), el('button', {onclick: () => { pages.boot = undefined; moving = false; changed(); say('Removed. Undo brings it back.') }}, 'Remove')),
+    ...parts([
+      ['Picture', () => picControls(b)],
+      ['Text', () => [row('Text', text), group('Colour', colours(b.color, COLS, c => { b.color = c }, 'Text')), pickOne('Place', [['t', 'Top'], ['m', 'Middle'], ['b', 'Bottom']], b.place, v => { b.place = v })]],
+      ['More', () => [...which, slide('Lasts', 2, 8, 1, b.secs, v => `${v} s`, v => { b.secs = v; play(); changed() }),
+        tick('M colours', b.line, v => { b.line = v }), tick('Adapter and battery', b.info, v => { b.info = v })]]])]
+}
+const play = () => { playAt = performance.now() / 1000 }
+function showPage(p) {
+  const name = el('input', {type: 'text', value: p.name, maxLength: 24, onchange: () => { p.name = cleanName(name.value); changed() }})
+  const move = d => { [pages[at], pages[at + d]] = [pages[at + d], pages[at]]; at += d; changed() }
+  if (moving) return [head('Picture'), ...picControls(p)]
+  return [head(p.name || `Page ${at + 1}`,
+      el('button', {disabled: pages.length >= PAGES, onclick: () => copyPage(p)}, 'Copy'),
+      el('button', {onclick: () => { pages.splice(at, 1); history.back(); changed(false); setTimeout(() => say('Page removed. Undo brings it back.'), 100) }}, 'Remove')),
+    ...parts([
+      ['Add', () => [el('p', {className: 'hint', style: 'margin-bottom:12px'}, p.items.length < ITEMS ? 'Tap something in the picture to change it. Drag it, or its corner. Add more here:' : `This page is full: ${ITEMS} instruments. Tap one to change it.`),
+        ...(p.items.length < ITEMS ? [kinds('', add)] : [])]],
+      ['Picture', () => picControls(p)],
+      ['Colours', () => [palettes(p), pickOne('Pattern', PATTERNS.map((v, n) => [v, PATTERN_NAME[n]]), p.pattern, v => { p.pattern = v }), group('Top', colours(p.bg, BACKS, c => { p.bg = c }, 'Background at the top')), group('Bottom', colours(p.bg2, BACKS, c => { p.bg2 = c }, 'Background at the bottom')), group('Text', colours(p.text, COLS, c => { p.text = c }, 'Text'))]],
+      ['Page', () => [row('Name', name), tick('First after start', !!p.first, v => { for (const q of pages) q.first = false; p.first = v }),
+        el('div', {className: 'acts'}, el('button', {disabled: at === 0, onclick: () => move(-1)}, 'Move earlier'), el('button', {disabled: at === pages.length - 1, onclick: () => move(1)}, 'Move later'))]]])]
+}
+function thumbNone(c, t) { c.fillStyle = '#000'; c.fillRect(0, 0, W, H); c.fillStyle = '#a5afba'; c.font = '90px Txt'; c.textAlign = 'center'; c.fillText(t, W / 2, 270) }
+
+// ---------- the overview, and one of the gauge's pages ----------
+const LIKE = {Cluster: 'Classic', Dash: 'Track', Engine: 'Logger', Boost: 'Boost', Speed: 'Speed', Temp: 'Temps', Tach: 'Tach', Volt: 'Volt', Injectors: 'Injectors'}  // page of the gauge -> the example that comes closest
+function shotTile(n, name, note, off) {
+  const pic = shots[n] || canvas(400, 240)[0]
+  pic.dataset.shot = n
+  return tile(name, pic, () => go(GAUGE + n), note, off)
+}
+function showAll() {
+  const boot = pages.boot && (!gauge || gauge.boot === OWNBOOT), night = nightDesign()
+  const start = tile('Start-up', thumb(400, c => boot ? drawBoot(c, pages.boot, 99) : thumbNone(c, ['RR Gauge', 'None'][gauge?.boot] || 'Built in')), () => go(-1), boot ? 'Your own' : 'Comes with the gauge')
+  return [
+    el('section', {}, el('h2', {}, 'Your pages'), el('div', {className: 'tiles'},
+      ...pages.map((p, n) => tile(p.name || `Page ${n + 1}`, thumb(400, c => drawPage(c, p, night, 1.7)), () => go(n), p.first ? 'First after start' : '')),
+      ...(pages.length < PAGES ? [tile('New page', el('i', {}, '+'), newPage)] : []), ...(gauge ? [] : [start]))),
+    ...(gauge ? [
+      el('section', {}, el('h2', {}, "The gauge's pages"), el('div', {className: 'chips', role: 'group', 'aria-label': 'Design'}, ...gauge.designs.map((d, n) => el('button', {'aria-pressed': n === gauge.design, onclick: () => { gauge.design = n; tell('design', n); show() }}, d))),
+        el('div', {className: 'tiles'}, start, shotTile(HOME(), 'Home', 'Order and hide pages'), ...gauge.order.filter(has).map(n => shotTile(n, gauge.names[n], shown(n) ? '' : 'Hidden', !shown(n))))),
+      el('section', {}, el('h2', {}, 'Light and warnings'), ...settings())]
+    : [el('section', {}, el('p', {className: 'hint'}, "The gauge's own pages, its design and its settings show here when the phone is on the gauge's Wi-Fi."))])]
+}
+function settings() {
+  const pct = v => `${int(v * 100 / 255)} %`, text = el('input', {type: 'text', value: gauge.say, maxLength: 32, placeholder: 'no banner', onchange: () => { gauge.say = letters(text.value); tell('say', gauge.say, false) }})
+  const light = k => v => { gauge.light[k] = v; tell('light', gauge.light.join(' '), false) }
+  const follow = el('input', {type: 'checkbox', checked: gauge.auto, onchange: () => { gauge.auto = +follow.checked; tell('auto', gauge.auto, false); show() }})
+  return [...(gauge.auto === undefined ? [] : [row('Light by itself', follow), ...(gauge.auto ? [el('p', {className: 'hint'}, 'In the car the gauge measures the light and goes between these two.')] : [])]),
+    slide(gauge.auto ? 'Light, daytime' : 'Light, day', 20, 255, 5, gauge.light[0], pct, light(0)), slide(gauge.auto ? 'Light, dark' : 'Light, night', 5, 255, 5, gauge.light[1], pct, light(1)),
+    slide('Shift at', gauge.shift[1], gauge.shift[2], 100, gauge.shift[0], v => `${v} rpm`, v => { gauge.shift[0] = v; tell('shift', v) }), row('Shift text', text),
+    ...gauge.limits.flatMap((l, k) => l.name ? [slide(l.name, l.lo, l.hi, l.step, l.v, v => `${+v.toFixed(1)} ${['°C', '°C', 'bar', '°C', 'V', 'V'][k] || ''}`, v => { l.v = v; tell('limit ' + k, +v.toFixed(1)) })] : [])]
+}
+function showGauge(n) {
+  if (n === HOME()) return [head('Home'), el('p', {className: 'hint', style: 'margin-bottom:12px'}, 'Untick a page to hide it. The first four that show are the large ones on Home, and swiping follows the same order.'),
+    el('div', {className: 'order'}, ...gauge.order.flatMap((p, k) => {
+      if (!has(p)) return []
+      const on = el('input', {type: 'checkbox', checked: shown(p), 'aria-label': `Show ${gauge.names[p]}`, onchange: () => setShown(p, on.checked)})
+      return [on, el('span', {}, gauge.names[p]), el('button', {disabled: k === 0, 'aria-label': `${gauge.names[p]} earlier`, onclick: () => moveShown(k, -1)}, '↑'),
+        el('button', {disabled: k === gauge.order.length - 1, 'aria-label': `${gauge.names[p]} later`, onclick: () => moveShown(k, 1)}, '↓')]
+    }))]
+  const name = gauge.names[n], k = gauge.order.indexOf(n), on = el('input', {type: 'checkbox', checked: shown(n), onchange: () => setShown(n, on.checked)}), like = LIKE[name] && EXAMPLES.find(p => p.name === LIKE[name])
+  return [head(name), row('On the gauge', on),
+    el('div', {className: 'acts'}, el('button', {disabled: k === 0, onclick: () => moveShown(k, -1)}, 'Move earlier'), el('button', {disabled: k === gauge.order.length - 1, onclick: () => moveShown(k, 1)}, 'Move later')),
+    ...(like ? [el('div', {className: 'acts'}, el('button', {className: 'main', disabled: pages.length >= PAGES, onclick: () => addPage(structuredClone(like))}, 'Make your own like this')),
+      el('p', {className: 'hint', style: 'margin-top:8px'}, 'You get a page with the same readings that you can change as you like. This one stays.')]
+    : [el('p', {className: 'hint', style: 'margin-top:16px'}, 'The design of this page is fixed. It follows the design you choose for the gauge.')])]
+}
+function show() {
+  if (at >= GAUGE && !gauge) at = ALL
+  const all = at === ALL
+  document.body.classList.toggle('all', all)
+  $('panel').replaceChildren(...(all ? showAll() : at >= GAUGE ? showGauge(at - GAUGE) : at < 0 ? showBoot(pages.boot) : item() ? showItem(item()) : showPage(page())))
+  document.querySelector('header b').hidden = $('more').hidden = !all
+  $('back').hidden = all
+  $('night').hidden = !page()
+  $('undo').hidden = at >= GAUGE
+  $('undo').disabled = !past.length
+  $('night').setAttribute('aria-pressed', night)
+  $('night').textContent = night ? 'Day' : 'Night'
+}
+
+// ---------- gauge and files ----------
+// A saved file is the layout, then the pictures on lines of their own.
+async function openFile(text) {
+  const lines = text.split(/\r?\n/), list = read(lines.filter(l => !l.startsWith('#pic ')).join('\n'))
+  const found = lines.map(l => /^#pic ([1-5]) (data:image\/jpeg;base64,[\w+/=]+)$/.exec(l)).filter(Boolean)
+  if (found.some(m => bytes(m[2]) > PICMAX)) throw Error('A picture in the file is too large for the gauge.')  // before any of them takes the place of yours
+  const mine = state().pics
+  try { for (const m of found) await setPic(+m[1], m[2]) } catch { putBack(mine); throw 0 }
+  return list
+}
+function saveFile() {
+  const a = el('a', {href: URL.createObjectURL(new Blob([write(pages), ...usedPics().filter(n => pics[n]).map(n => `#pic ${n} ${pics[n].url}\n`)], {type: 'text/plain'})), download: 'rr-gauge-pages.txt'})
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000)
+  say('Saved as rr-gauge-pages.txt.')
+}
+// Every change goes to the gauge by itself, a moment after the last one.
+let later = 0, sending = false
+function soon() { if (onGauge && !theirs) { clearTimeout(later); later = setTimeout(send, 600) } }
+async function send(over = false) {  // over: also over the pages of another phone
+  if (sending) { soon(); return }
+  clearTimeout(later)
+  const text = write(pages), show100 = at >= 0 && at < GAUGE ? at : 0
+  sending = true
+  $('send').disabled = true
+  say('Sending…')
+  await turn(async () => {
+    let r, why
+    const before = tried
+    for (let again = 0; again < 3; again++) {
+      r = {ok: true}
+      for (const n of usedPics()) if (r.ok && pics[n] && there[n] !== pics[n].url) {  // first the pictures it does not have: the pages show as soon as they are in
+        const url = pics[n].url
+        say('Sending the pictures…')
+        r = await post('bg' + n, 'image/jpeg', await (await fetch(url)).blob())
+        if (r.ok) { there[n] = url; waits.add(n) }
+      }
+      tried = text
+      if (r.ok) r = await post(`layout?show=${show100}&new=${[...waits].reduce((m, n) => m | 1 << n, 0)}${over ? '' : '&from=' + sum(began)}`, 'text/plain', text)
+      why = r.ok ? '' : await r.text()
+      if (r.status === 409 && before && await (await fetch('layout', {signal: after(8000)})).text() === before) began = before  // our own, only the answer was lost
+      else if (why !== 'A picture is missing') break
+      there = {}  // another phone came meanwhile: once more, with all of them
+      waits.clear()
+    }
+    theirs = r.status === 409
+    if (theirs) say('Another phone has changed the pages on the gauge. Send yours over them, or get those under Files on the first screen.', true)
+    else if (!r.ok) say(`The gauge did not take it. ${why}`, true)
+    else { waits.clear(); began = text; there = Object.fromEntries(usedPics().map(n => [n, there[n]])); sent = text; keep(); gauge = await askState(); say('') }
+  }).catch(() => { there = {}; waits.clear(); say('The gauge did not answer. Is the phone still on its Wi-Fi?', true); clearTimeout(later); later = setTimeout(send, 8000) })  // it may be starting again
+  sending = false
+  $('send').disabled = false
+}
+async function done() {
+  $('send').disabled = true
+  if (!await flush()) { $('send').disabled = false; return }  // the gauge restarts on done: a setting still waiting has to be there first
+  try { await turn(() => post('done', 'text/plain', '')); onGauge = false; say('All of it is saved. The gauge starts again and goes back to the car.'); $('send').disabled = false } catch { say('The gauge did not answer. Press Done on the gauge instead.', true); $('send').disabled = false }
+}
+async function fetchGauge() {
+  const r = await fetch('layout', {signal: after(8000)})
+  if (!r.ok) throw 0
+  const t = await r.text()
+  if (!t) return {text: '', pages: []}
+  const list = read(t)
+  return {text: t, pages: list, pics: async () => {  // gets them all, then hands over what puts them in: a lost one changes nothing here
+    const got = []
+    for (const pic of new Set([...list.map(p => p.pic), list.boot?.pic])) if (pic) {
+      const r = await fetch('bg' + pic, {signal: after(20000)}), f = new FileReader()
+      if (!r.ok) { got.push([pic]); continue }
+      const b = await r.blob()
+      await new Promise(done => { f.onloadend = done; f.readAsDataURL(b) })
+      got.push([pic, f.result])
+    }
+    return async () => {
+      for (const [pic, url] of got) try { if (!url || pics[pic]?.url !== url) await setPic(pic, url); there[pic] = url } catch { delete pics[pic] }  // never an older one in its place
+    }
+  }}
+}
+const replaceWith = list => { $('files').close(); load(list); changed() }
+$('send').onclick = () => !onGauge ? saveFile() : write(pages) === sent ? done() : send(theirs)
+$('back').onclick = () => history.back()
+$('save').onclick = () => { saveFile(); $('files').close() }
+$('open').onclick = () => $('pick').click()
+const SAVEDMAX = BOOTPIC * PICMAX * 4 / 3 + 5e4  // all pictures as text, and the pages
+$('pick').onchange = async () => {
+  const f = $('pick').files[0]
+  $('pick').value = ''
+  if (!f) return
+  try { if (f.size > SAVEDMAX) throw Error('The file is too large. Is it one that Studio saved?'); replaceWith(await openFile(await f.text())); say('File opened.') } catch (e) { $('files').close(); say(e?.message || 'A picture in the file could not be read.', true) }
+}
+$('closePic').onclick = () => $('noPic').close()
+$('otherPic').onclick = () => { $('noPic').close(); $('pickPic').click() }
+$('pickPic').onchange = () => { const f = $('pickPic').files[0]; $('pickPic').value = ''; if (f && spot()) choosePic(f) }
+$('sample').onclick = () => { replaceWith(structuredClone(EXAMPLES.slice(0, 3))); say('The examples are in. Undo brings your own back.') }
+$('fromGauge').onclick = async () => {
+  try {
+    const g = await fetchGauge()
+    if (!g.text) { began = ''; theirs = false; $('files').close(); say('There are no pages on the gauge yet.'); return }
+    await (await g.pics())()
+    began = g.text
+    theirs = false
+    replaceWith(g.pages)
+    say('These are the pages on the gauge.')
+  } catch { $('files').close(); say('The gauge did not answer.', true) }
+}
+$('more').onclick = () => { $('fromGauge').hidden = !onGauge; $('files').showModal() }
+$('noPage').onclick = () => $('fresh').close()
+$('close').onclick = () => $('files').close()
+$('night').onclick = () => { night = !night; show() }
+$('undo').onclick = () => { if (!past.length) return; before = past.pop(); putBack(before.pics); load(read(before.text)); keep(); say(''); show(); soon() }
+
+;(async () => {
+  let mine = null
+  try { mine = localStorage.getItem('studio'); sent = localStorage.getItem('studioSent') || ''; if (mine) load(read(mine)) } catch { mine = null }
+  if (!mine) load(structuredClone(EXAMPLES.slice(0, 3)))
+  for (const n of usedPics()) try {
+    const [url, from, how] = ['Pic', 'From', 'How'].map(k => localStorage.getItem('studio' + k + n))
+    if (url) await setPic(n, url, from && how ? {...JSON.parse(how), from: await draws(from)} : undefined)
+  } catch {}
+  before = state()
+  say('')
+  show()
+  await Promise.all(FONTS.concat([[22, 'Txt']]).map(([px, f]) => document.fonts.load(`${px}px ${f}`).catch(() => {})))
+  show()
+  if (!location.protocol.startsWith('http')) return
+  for (;;) try {
+    const g = await fetchGauge()
+    onGauge = true
+    began = g.text
+    if (g.text && (mine ? write(pages) === sent : !past.length)) {  // nothing unsent here: the gauge is right
+      const start = before, put = await g.pics().catch(() => async () => { for (const p of [...g.pages, g.pages.boot]) if (p) delete pics[p.pic] })
+      if (before === start) { await put(); load(g.pages); sent = write(pages); before = state(); keep() }  // unless something was changed while they came
+    }
+    gauge = await askState()
+    fitCar(gauge)
+    if (!g.text && !mine && !past.length) { load(structuredClone(EXAMPLES.slice(0, 3))); before = state() }  // the examples with this car's scales
+    say('')
+    show()
+    shootAll()
+    return
+  } catch (e) {
+    if (e === 0 && !onGauge) return  // something else than the gauge answers here
+    say('The gauge does not answer. Trying again…', true)
+    await new Promise(r => setTimeout(r, 3000))
+  }
+})()
+</script>
+</html>

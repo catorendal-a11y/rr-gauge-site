@@ -1,12 +1,12 @@
 'use strict';
 // The gauge on this page plays pictures drawn by the gauge's own code (tools/site_images.py): 48 steps of a pull per design.
-const V = '?v=6585415a';  // which pictures these are: tools/site_version.py keeps it, so no phone lays a new screen on an old, saved photo
+const V = '?v=7199b748';  // which pictures these are: tools/site_version.py keeps it, so no phone lays a new screen on an old, saved photo
 const $ = id => document.getElementById(id);
-const DESIGNS = [[3, 'M Digital'], [5, 'My car'], [1, 'Drive'], [0, 'Miami'], [2, 'Digital'], [4, 'Night']];
+const DESIGNS = [[5, 'My car'], [1, 'Drive'], [0, 'Miami'], [3, 'M Digital'], [2, 'Digital'], [4, 'Night']];
 const LAST = 47;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ctx = $('screen').getContext('2d');
-let design = 3, at = 0, held = false, auto = 0, shown = '', raf = 0, then = 0, booting = false, old = null, since = 0;
+let design = 5, at = 0, held = false, auto = 0, shown = '', raf = 0, then = 0, booting = false, old = null, since = 0;
 
 function picture(src) {
   const im = new Image();
@@ -211,55 +211,11 @@ new IntersectionObserver(([e], me) => {
   for (let i = 0; i < TOUR; i++) (frames[i] = picture(`img/tour/${String(i).padStart(2, '0')}.webp${V}`)).ok.then(again);
 }, { rootMargin: '200% 0px' }).observe(document.querySelector('.fitting'));
 
-// Model -> the engines it came with -> what each one tells (the table in the README).
-const DIESEL = n => `Oil, Boost and target, Rail pressure and target, Torque, Exhaust temperature, Soot, ${n} injectors`;
-const DIRECT = 'Oil, Torque, Air flow, Fuel use, Lambda, Rail pressure, Ignition timing';
-const ENGINES = [
-  ['M47', '318d 320d', 'to 2007', DIESEL('Four'), 4700],
-  ['N47', '316d 318d 320d', 'from 2007', DIESEL('Four'), 5000],
-  ['M57', '325d 330d 335d', 'six cylinders', DIESEL('Six'), 4700],
-  ['N57', '325d 330d', 'from 2008', DIESEL('Six'), 5000],
-  ['N45', '316i 320si', 'to 2011', 'Air flow, Fuel use, Ignition timing', 7000],
-  ['N46', '318i 320i', 'to 2011', 'Air flow, Fuel use, Ignition timing', 6500],
-  ['N43', '316i 318i 320i', 'from 2007', DIRECT, 7000],
-  ['N52', '323i 325i 328i 330i', 'also the N51', 'Oil, Torque, Air flow, Fuel use, Lambda, Ignition timing', 7000],
-  ['N53', '325i 330i', 'from 2007', DIRECT, 7000],
-  ['N54', '335i 335is', 'to 2013', DIRECT.replace('Torque', 'Boost and target, Torque'), 7000],
-  ['N55', '335i', 'from 2010', DIRECT.replace('Torque', 'Boost and target, Torque'), 7000],
-  ['S65', 'M3', 'V8', 'Oil, Torque, Air flow, Fuel use, Lambda, Ignition timing', 8300],
-];
-const MODELS = ['316d', '318d', '320d', '325d', '330d', '335d', '316i', '318i', '320i', '320si', '323i', '325i', '328i', '330i', '335i', '335is', 'M3'];
-// The Norwegian page (no.html) shares this file.
-const NO = document.documentElement.lang === 'no' && {
-  'Oil': 'Olje', 'Water': 'Vann', 'Battery': 'Batteri', 'Intake air': 'Innsugsluft', 'Boost and target': 'Ladetrykk og ønsket trykk',
-  'Rail pressure and target': 'Railtrykk og ønsket trykk', 'Rail pressure': 'Railtrykk', 'Torque': 'Dreiemoment', 'Exhaust temperature': 'Eksostemperatur',
-  'Soot': 'Sot', 'Four injectors': 'Fire dyser', 'Six injectors': 'Seks dyser', 'Air flow': 'Luftmengde', 'Fuel use': 'Forbruk', 'Lambda': 'Lambda',
-  'Ignition timing': 'Tenning', 'to 2007': 'til 2007', 'from 2007': 'fra 2007', 'from 2008': 'fra 2008', 'from 2010': 'fra 2010', 'to 2011': 'til 2011',
-  'to 2013': 'til 2013', 'six cylinders': 'seks sylindre', 'also the N51': 'også N51', 'V8': 'V8',
-};
-const say = t => { if (NO && !NO[t]) console.error('no Norwegian for', t); return NO ? NO[t] ?? t : t; };
+const NO = document.documentElement.lang === 'no';  // the Norwegian page (no.html) shares this file
 const button = (text, act) => Object.assign(document.createElement('button'), { type: 'button', textContent: text, onclick: act });
 const press1 = (group, b) => { for (const c of group.children) c.setAttribute('aria-pressed', c === b); };
 
-function engine(e, model) {
-  const [name, , when, shows, red] = e;
-  press1($('tabs'), [...$('tabs').children].find(b => b.value === name));
-  $('engine-pic').src = `img/engine/${name}.webp${V}`;
-  $('engine-pic').alt = NO ? `Motorsiden slik ${name} viser den` : `The Engine page as the ${name} shows it`;
-  $('engine-name').textContent = NO ? `${model}, rødt felt fra ${red}` : `${model}, red line at ${red}`;
-  $('engine-shows').replaceChildren(...[...shows.split(', '), 'Water', 'Intake air', 'Battery'].map(t => Object.assign(document.createElement('li'), { textContent: say(t) })));
-  $('engine-proof').textContent = NO ? 'Avlesningene følger BMWs egne diagnosefiler.' : "The readings follow BMW's own diagnostic files.";
-}
-function model(m) {
-  press1($('models'), [...$('models').children].find(b => b.textContent === m));
-  const fit = ENGINES.filter(e => e[1].split(' ').includes(m));
-  $('tabs').replaceChildren(...fit.map(e => Object.assign(button(`${e[0]}, ${say(e[2])}`, () => engine(e, m)), { value: e[0] })));
-  engine(fit[fit.length - 1], m);
-}
-for (const m of MODELS) $('models').append(button(m, () => model(m)));
-model('320d');
-
 $('start').onclick = boot;  // asked for, so it plays with reduced motion too
 if (calm) { at = 26; $('stage').classList.remove('asleep'); }
-choose(3);
+choose(5);
 if (!calm) boot();
