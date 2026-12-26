@@ -43,7 +43,7 @@ nav .buy:hover { background: var(--mark); color: var(--night); }
 .stage .day { position: absolute; inset: 0; transition: opacity 2.2s ease-in-out; }
 .stage.asleep .day { opacity: 0; transition-duration: .5s; }
 .stage canvas, .face { position: absolute; left: 0; top: 0; width: 800px; height: 480px; max-width: none; transform-origin: 0 0; mix-blend-mode: screen; z-index: 1; }
-.glow { position: absolute; inset: 0; background: url(img/hero_glow.webp) 0 0 / 100% 100% var(--glow, var(--light)); background-blend-mode: multiply; mix-blend-mode: screen; opacity: var(--power, .7); transition: background-color .25s; }
+.glow { position: absolute; inset: 0; background: url(img/hero_glow.webp?v=6585415a) 0 0 / 100% 100% var(--glow, var(--light)); background-blend-mode: multiply; mix-blend-mode: screen; opacity: var(--power, .7); transition: background-color .25s; }
 .stage::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(7 9 12 / .8) 30%, transparent 58%), linear-gradient(0deg, var(--night), transparent 24%), linear-gradient(180deg, rgb(7 9 12 / .7), transparent 20%); }
 .pitch { position: absolute; z-index: 2; left: max(1.5rem, (100% - 82rem) / 2); top: 50%; transform: translateY(-58%); width: min(38rem, 44%); }
 .pitch p { margin-top: 1.6rem; max-width: 27rem; font-size: 1.25rem; line-height: 1.45; color: #d6dce2; }
@@ -65,7 +65,7 @@ nav .buy:hover { background: var(--mark); color: var(--night); }
 .shows { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); padding-top: 4rem; }
 .bench { position: sticky; top: 0; height: 100svh; grid-column: 2; grid-row: 1; overflow: hidden; mask-image: linear-gradient(90deg, transparent, rgb(0 0 0 / .35) 11%, #000 30%); }
 .near { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); aspect-ratio: 1; height: max(104%, 61vw); }
-.near .glow { background-image: url(img/bench_glow.webp); }
+.near .glow { background-image: url(img/bench_glow.webp?v=6585415a); }
 @media (max-width: 75rem) { .near { height: 88svh; } .bench { mask-image: linear-gradient(90deg, transparent, #000 14%), linear-gradient(transparent, #000 16% 84%, transparent); mask-composite: intersect; } }
 #face img { position: absolute; inset: 0; clip-path: inset(0 100% 0 0); transition: clip-path .5s ease-in-out, opacity 0s .5s; opacity: 0; }
 #face .on { opacity: 1; clip-path: inset(0); transition: clip-path .5s ease-in-out; z-index: 1; }
@@ -191,7 +191,7 @@ footer p + p { margin-top: .5rem; }
   .hero { padding-top: 0; }
   .stage { order: 0; margin: 0; aspect-ratio: 1080 / 1500; }
   .stage::after { background: linear-gradient(180deg, var(--night) 8%, rgb(7 9 12 / .82) 24%, transparent 42%), linear-gradient(180deg, transparent 80%, var(--night)); }
-  .glow { background-image: url(img/hero_m_glow.webp); }
+  .glow { background-image: url(img/hero_m_glow.webp?v=6585415a); }
   .pitch h1 { position: absolute; left: 1.5rem; right: 1.5rem; top: 5rem; margin: 0; font-size: clamp(3.2rem, 15.5vw, 6rem); }
   .controls { order: 1; margin-top: -4.5rem; flex-direction: column; }
   .pitch p { order: 2; margin-top: 1.5rem; }

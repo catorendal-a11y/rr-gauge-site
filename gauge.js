@@ -1,5 +1,6 @@
 'use strict';
 // The gauge on this page plays pictures drawn by the gauge's own code (tools/site_images.py): 48 steps of a pull per design.
+const V = '?v=6585415a';  // which pictures these are: tools/site_version.py keeps it, so no phone lays a new screen on an old, saved photo
 const $ = id => document.getElementById(id);
 const DESIGNS = [[3, 'M Digital'], [5, 'My car'], [1, 'Drive'], [0, 'Miami'], [2, 'Digital'], [4, 'Night']];
 const LAST = 47;
@@ -14,7 +15,7 @@ function picture(src) {
   return im;
 }
 const steps = {};
-const step = (d, i) => (steps[d] ??= [])[i] ??= picture(`img/${d}/${String(i).padStart(2, '0')}.webp`);
+const step = (d, i) => (steps[d] ??= [])[i] ??= picture(`img/${d}/${String(i).padStart(2, '0')}.webp${V}`);
 const smooth = f => { f = Math.min(1, Math.max(0, f)); return f * f * (3 - 2 * f); };
 const ready = im => im.complete && im.naturalWidth > 0;
 
@@ -88,7 +89,7 @@ async function boot() {
   booting = true;
   cancelAnimationFrame(raf);
   raf = at = 0;
-  const [colours, dial, needle] = ['colours', 'dial', 'needle'].map(n => picture(`img/boot/${n}.webp`));
+  const [colours, dial, needle] = ['colours', 'dial', 'needle'].map(n => picture(`img/boot/${n}.webp${V}`));
   $('stage').classList.add('asleep');  // the car is dark, and the logo lights it
   const all = await Promise.all([colours.ok, dial.ok, needle.ok]);
   if (!all.every(Boolean) || held) { booting = false; $('stage').classList.remove('asleep'); shown = ''; draw(); return; }
@@ -161,7 +162,7 @@ for (const [d, name] of DESIGNS) {
   const b = document.createElement('button');
   b.type = 'button';
   b.value = d;
-  b.innerHTML = `<img src="img/${d}/small.webp" width="240" height="144" alt="">${name}`;
+  b.innerHTML = `<img src="img/${d}/small.webp${V}" width="240" height="144" alt="">${name}`;
   b.onclick = () => choose(d);
   $('designs').append(b);
 }
@@ -169,7 +170,7 @@ for (const [d, name] of DESIGNS) {
 const asks = [...$('asks').children];
 for (const li of asks) {
   const im = new Image(800, 480);
-  im.src = `img/${li.dataset.shot}.webp`;
+  im.src = `img/${li.dataset.shot}.webp${V}`;
   im.alt = '';
   $('face').append(im);
 }
@@ -207,7 +208,7 @@ addEventListener('scroll', again, { passive: true });
 new IntersectionObserver(([e], me) => {
   if (!e.isIntersecting) return;
   me.disconnect();
-  for (let i = 0; i < TOUR; i++) (frames[i] = picture(`img/tour/${String(i).padStart(2, '0')}.webp`)).ok.then(again);
+  for (let i = 0; i < TOUR; i++) (frames[i] = picture(`img/tour/${String(i).padStart(2, '0')}.webp${V}`)).ok.then(again);
 }, { rootMargin: '200% 0px' }).observe(document.querySelector('.fitting'));
 
 // Model -> the engines it came with -> what each one tells (the table in the README).
@@ -243,7 +244,7 @@ const press1 = (group, b) => { for (const c of group.children) c.setAttribute('a
 function engine(e, model) {
   const [name, , when, shows, red] = e;
   press1($('tabs'), [...$('tabs').children].find(b => b.value === name));
-  $('engine-pic').src = `img/engine/${name}.webp`;
+  $('engine-pic').src = `img/engine/${name}.webp${V}`;
   $('engine-pic').alt = NO ? `Motorsiden slik ${name} viser den` : `The Engine page as the ${name} shows it`;
   $('engine-name').textContent = NO ? `${model}, rødt felt fra ${red}` : `${model}, red line at ${red}`;
   $('engine-shows').replaceChildren(...[...shows.split(', '), 'Water', 'Intake air', 'Battery'].map(t => Object.assign(document.createElement('li'), { textContent: say(t) })));
