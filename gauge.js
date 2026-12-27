@@ -176,7 +176,12 @@ for (const li of asks) {
 }
 const ask = k => asks.forEach((li, i) => { li.classList.toggle('on', i === k); $('face').children[i].classList.toggle('on', i === k); });
 const seen = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) ask(asks.indexOf(e.target)); }, { rootMargin: '-58% 0px -41% 0px' });
-asks.forEach(li => seen.observe(li));
+// A narrow screen has the picture pinned on top: there the question lit is the first whose heading is in sight below it.
+if (matchMedia('(max-width: 52rem)').matches) addEventListener('scroll', () => {
+  const under = document.querySelector('.bench').getBoundingClientRect().bottom - 30, k = asks.findIndex(li => li.querySelector('h2, h3').getBoundingClientRect().top >= under);
+  ask(k < 0 ? asks.length - 1 : k);
+}, { passive: true });
+else asks.forEach(li => seen.observe(li));
 ask(0);
 
 // What the scroll turns: the fitting, 72 pictures that end in a photo, and the evening that comes. It follows a little behind, so that it runs evenly.
@@ -199,6 +204,7 @@ const again = () => { turning ||= requestAnimationFrame(follow); };
 function turn(f) {
   const k = stops.findLastIndex(s => f >= s);
   [...$('steps').children].forEach((li, i) => li.classList.toggle('on', i === k));
+  if (calm) f = stops[k];  // reduced motion: stills, one a step
   let i = Math.round(Math.min(1, f / END) * (TOUR - 1));
   while (i > 0 && !(frames[i] && ready(frames[i]))) i--;
   if (i !== turned && frames[i] && ready(frames[i])) { tour.drawImage(frames[i], 0, 0); turned = i; }

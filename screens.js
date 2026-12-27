@@ -45,6 +45,7 @@
   const rows = Object.fromEntries(Object.entries(CHOICES).map(([key, names]) => {
     const row = Object.assign(document.createElement('div'), { className: 'chips' });
     row.setAttribute('role', 'group');
+    row.setAttribute('aria-label', (NO ? { body: 'Karosseri', year: 'Årsmodell', front: 'Front' } : { body: 'Body', year: 'Year', front: 'Front' })[key]);
     row.append(...names.map((t, i) => button(t, () => {
       look[key] = i;
       if (key === 'body' && i === 1 && look.front === 2) look.front = 1;  // there never was an M3 touring
@@ -55,6 +56,8 @@
     return [key, row];
   }));
   const paints = Object.assign(document.createElement('div'), { className: 'paints' });
+  paints.setAttribute('role', 'group');
+  paints.setAttribute('aria-label', NO ? 'Farge' : 'Colour');
   paints.append(...PAINTS.map(([en, no, colour], i) => {
     const b = button('', () => { look.paint = i; dress(); });
     b.style.background = colour;
