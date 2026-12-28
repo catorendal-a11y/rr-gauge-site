@@ -145,6 +145,8 @@ pedal.addEventListener('pointerdown', e => { if (e.button === 0) { pedal.setPoin
 for (const end of ['pointerup', 'pointercancel', 'lostpointercapture', 'blur']) pedal.addEventListener(end, () => press(false));
 pedal.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); press(true); } });
 pedal.addEventListener('keyup', () => press(false));
+// A screen reader or voice control only clicks: that is one short pull.
+pedal.addEventListener('click', e => { if (!e.detail && !held) { auto = performance.now() + 2000; go(); } });
 pedal.addEventListener('contextmenu', e => e.preventDefault());
 
 function choose(d) {
@@ -176,13 +178,18 @@ for (const li of asks) {
   $('face').append(im);
 }
 const ask = k => asks.forEach((li, i) => { li.classList.toggle('on', i === k); $('face').children[i].classList.toggle('on', i === k); });
-const seen = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) ask(asks.indexOf(e.target)); }, { rootMargin: '-58% 0px -41% 0px' });
+const seen = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting && !matchMedia('(max-width: 52rem)').matches) ask(asks.indexOf(e.target)); }, { rootMargin: '-58% 0px -41% 0px' });
 // A narrow screen has the picture pinned on top: there the question lit is the first whose heading is in sight below it.
-if (matchMedia('(max-width: 52rem)').matches) addEventListener('scroll', () => {
-  const under = document.querySelector('.bench').getBoundingClientRect().bottom - 30, k = asks.findIndex(li => li.querySelector('h2, h3').getBoundingClientRect().top >= under);
+// Asked each time, so it holds when the phone is turned.
+const narrow = matchMedia('(max-width: 52rem)');
+const under = () => {
+  const y = document.querySelector('.bench').getBoundingClientRect().bottom - 30, k = asks.findIndex(li => li.querySelector('h2, h3').getBoundingClientRect().top >= y);
   ask(k < 0 ? asks.length - 1 : k);
-}, { passive: true });
-else asks.forEach(li => seen.observe(li));
+};
+addEventListener('scroll', () => { if (narrow.matches) under(); }, { passive: true });
+const watch = () => { seen.disconnect(); if (!narrow.matches) asks.forEach(li => seen.observe(li)); };
+narrow.addEventListener('change', watch);
+watch();
 ask(0);
 
 // What the scroll turns: the fitting, 72 pictures that end in a photo, and the evening that comes. It follows a little behind, so that it runs evenly.

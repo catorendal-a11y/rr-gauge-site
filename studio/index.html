@@ -119,6 +119,7 @@ h3{font:400 16px Txt,sans-serif;color:var(--soft);margin-bottom:8px}
 .hint{color:var(--soft);max-width:60ch}
 .over{color:#ffb03a;margin-bottom:12px}
 footer{position:sticky;bottom:0;background:var(--back);border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+footer:not(:has(#say:not(:empty),#send:not([hidden]))){display:none}
 #send{flex:1 0 auto;background:var(--act);color:#0b1c2b;font-family:Bold,sans-serif;min-height:48px;font-size:19px}
 #send.calm{background:var(--raise);color:var(--text)}
 #send:disabled{background:var(--press);color:var(--soft);opacity:1}

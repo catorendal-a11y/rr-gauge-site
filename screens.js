@@ -11,7 +11,7 @@
   const large = document.createElement('figure'), title = document.createElement('figcaption');
   large.append(Object.assign(new Image(800, 480), { loading: 'lazy' }), title);
   const tiles = SCREENS.slice(1).map((_, i) => {
-    const b = button('', () => { [shown[0], shown[i + 1]] = [shown[i + 1], shown[0]]; paint(); });
+    const b = button('', () => { [shown[0], shown[i + 1]] = [shown[i + 1], shown[0]]; paint(); large.scrollIntoView({ block: 'nearest' }); });
     b.append(Object.assign(new Image(800, 480), { alt: '', loading: 'lazy' }), document.createElement('span'));
     return b;
   });
