@@ -1395,7 +1395,7 @@ function say(t, bad = false) {
   if (!t && untold) { t = 'A setting has not reached the gauge. Is the phone still on its Wi-Fi? It is tried again.'; bad = true }
   if (held && performance.now() > held.till) held = null
   if (held && !bad && (!t || t.endsWith('…'))) ({t, bad} = held)  // the sending that follows a tap does not wipe what it said
-  $('say').textContent = t || (!onGauge ? '' : same ? 'Saved on the gauge.' : !past.length && !/\np /.test(began) ? 'The gauge has none of these pages. Send them if you want them there.' : 'Not on the gauge yet.')
+  $('say').textContent = t || (!onGauge ? '' : same ? pages.length || pages.boot || pages.home ? 'Saved on the gauge.' : '' : !past.length && !/\np /.test(began) ? 'The gauge has none of these pages. Send them if you want them there.' : 'Not on the gauge yet.')
   $('say').className = bad ? 'bad' : !onGauge ? '' : same ? 'ok' : 'wait'
   $('send').textContent = !onGauge ? 'Save to a file' : same ? 'Exit Studio' : theirs ? elsewhere ? `Send to Set ${set}` : 'Send over theirs' : 'Send to gauge'
   $('send').hidden = onGauge && same
@@ -1978,7 +1978,7 @@ function showAll() {
   return [
     el('section', {id: 'mine'}, el('h2', {}, gauge ? 'My pages' : 'Your pages'),
       hint(gauge ? 'Changes sync automatically to the gauge.' : 'Tap a page to change it. It is kept in this browser.'), ...mines, ...yours,
-      el('h3', {}, 'Start-up screen'), el('div', {className: 'tiles'}, start),
+      el('h3', {style: 'margin-top:20px'}, 'Start-up screen'), el('div', {className: 'tiles'}, start),
       pages.length || pages.home ? homeColours() : ''),
     ...(gauge ? [
       el('section', {id: 'its'}, el('h2', {}, 'Original designs'), el('div', {className: 'chips', role: 'group', 'aria-label': 'Design'}, ...gauge.designs.map((d, n) => el('button', {'aria-pressed': n === gauge.design, onclick: () => { gauge.design = n; tell('design', n); show() }}, d))), ...originalLook(),

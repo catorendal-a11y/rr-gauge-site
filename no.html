@@ -15,7 +15,7 @@
 <link rel="alternate" hreflang="x-default" href="https://catorendal-a11y.github.io/rr-gauge-site/">
 <link rel="icon" href="img/icon.png?v=0a1b832b">
 <link rel="preload" href="fonts/BarlowCondensed-SemiBold.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="style.css?v=3f120882">
+<link rel="stylesheet" href="style.css?v=e93142e8">
 </head>
 <body data-design="3">
 <header>
@@ -24,7 +24,7 @@
     <a href="#shows">Hva den viser</a>
     <a href="#fits">Passer den?</a>
     <a href="#fitting">Montering</a>
-    <a href="#yours">Gjør den til din</a>
+    <a href="#studio">Gjør den til din</a>
     <a href="#questions">Spørsmål</a>
     <a class="lang" href="./" hreflang="en" lang="en">English</a>
     <a class="buy" href="#buy">Kommer snart</a>
@@ -75,7 +75,7 @@
   <div class="inner">
     <div>
       <h2 id="fits-title">Passer den bilen min?</h2>
-      <p>Sjekk tre ting: karosseriet, årsmodellen og adapteren i OBD-kontakten.</p>
+      <p>Sjekk fire ting: karosseriet, årsmodellen, motoren og adapteren i OBD-kontakten.</p>
     </div>
     <dl class="best">
       <div><dt>Biler</dt><dd>BMW 3-serie E90, E91, E92, E93 og M3</dd></div>
@@ -101,6 +101,10 @@
       <h3>Også riktig type</h3>
       <dl>
         <div><dt>OBDLink CX</dt><dd>Bluetooth Low Energy</dd></div>
+      </dl>
+      <details class="every"><summary>Vis alle adapterne</summary>
+      <h3>Også riktig type</h3>
+      <dl>
         <div><dt>Veepeak OBDCheck BLE, BLE+</dt><dd>Bluetooth Low Energy</dd></div>
         <div><dt>vLinker MC+</dt><dd>Sjekk at den har Bluetooth LE (BLE)</dd></div>
         <div><dt>UniCarScan UCSI-2100</dt><dd>Sjekk at den har Bluetooth LE (BLE)</dd></div>
@@ -114,6 +118,7 @@
         <div><dt>Kabler, ENET</dt><dd>Måleren trenger Bluetooth</dd></div>
         <div><dt>Billige ELM327-kopier</dt><dd>Standard OBD-II-verdier i beste fall, ingen BMW-verdier eller BMW-feil</dd></div>
       </dl>
+      </details>
     </div>
   </div>
 </section>
@@ -130,58 +135,15 @@
   </div>
 </section>
 
-<section class="made-of" aria-labelledby="made-title">
-  <img src="img/surface.webp?v=0a1b832b" width="2560" height="1760" loading="lazy" alt="Hjørnet på holderen tett på: glatt, matt svart og senket i den sølvgrå listen">
-  <div>
-    <h2 id="made-title">Laget for en varm bil.</h2>
-    <p>Holderen er SLA-printet i høytemperatur-resin, som er oppgitt til å tåle 101 °C. Vanlig resin, PLA og PETG blir for mykt i en bil som står i sola.</p>
-  </div>
-</section>
-
 <section class="pair" aria-labelledby="pair-title">
   <div class="inner">
-    <h2 id="pair-title">Med eller uten 12 V-uttak.</h2>
+    <h2 id="pair-title">Laget for en varm bil, med eller uten 12 V-uttak.</h2>
+    <p>Holderen er SLA-printet i høytemperatur-resin, som er oppgitt til å tåle 101 °C. Vanlig resin, PLA og PETG blir for mykt i en bil som står i sola.</p>
     <p>Ikke alle biler har det, så holderen kommer i to utgaver. Skjermen sitter på samme sted i begge.</p>
     <div class="two">
       <figure><img src="img/pair_socket.webp?v=0a1b832b" width="1800" height="1238" loading="lazy" alt="Holderen med 12 V-uttaket i brettet ved siden av skjermen"><figcaption><strong>Med uttak.</strong> Originaluttaket ditt flyttes over.</figcaption></figure>
       <figure><img src="img/pair_plain.webp?v=0a1b832b" width="1800" height="1238" loading="lazy" alt="Holderen med et flatt, helt brett ved siden av skjermen"><figcaption><strong>Uten uttak.</strong> Et flatt brett til småting.</figcaption></figure>
     </div>
-  </div>
-</section>
-
-<section class="own" id="yours" aria-labelledby="shift-title">
-  <div class="inner">
-    <canvas id="shift-pic" width="800" height="480" role="img" aria-label="Skiftevarselet slik måleren viser det: rød skjerm med dine ord"></canvas>
-    <div>
-      <h2 id="shift-title">Dine egne ord når du skal gire.</h2>
-      <p>Måleren blir rød og sier fra. Hva den sier, bestemmer du: skriv det på måleren, eller fra telefonen.</p>
-      <label class="write"><span>Prøv selv</span><input id="shift-text" type="text" maxlength="32" value="GIR!" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
-    </div>
-  </div>
-</section>
-
-<section class="dark" aria-labelledby="night-title">
-  <div class="dusk">
-    <div class="far" id="far">
-      <picture><source media="(min-width: 100rem), (min-width: 64rem) and (min-resolution: 1.5dppx)" srcset="img/dash_xl.webp?v=0a1b832b"><img src="img/dash.webp?v=0a1b832b" width="2400" height="1200" loading="lazy" alt=""></picture>
-      <picture><source media="(min-width: 100rem), (min-width: 64rem) and (min-resolution: 1.5dppx)" srcset="img/dash_night_xl.webp?v=0a1b832b"><img class="late" src="img/dash_night.webp?v=0a1b832b" width="2400" height="1200" loading="lazy" alt="Måleren i dashbordet om natten: radioen, klimapanelet og måleren lyser i samme oransje"></picture>
-      <div class="face" id="lamp" aria-hidden="true"><img src="img/5/26.webp?v=0a1b832b" width="800" height="480" loading="lazy" alt=""><img class="late" src="img/4/26.webp?v=0a1b832b" width="800" height="480" loading="lazy" alt=""></div>
-    </div>
-  <div class="words">
-    <h2 id="night-title">Oransje når det er mørkt, som resten av bilen.</h2>
-    <p>Designet Night viser fart, gir og én linje for motoren. Er noe galt, sier den fra. Resten er svart, og en lyssensor demper skjermen av seg selv.</p>
-  </div>
-  </div>
-</section>
-
-<section class="car" id="car" aria-labelledby="yours-title">
-  <div class="inner">
-    <div>
-      <h2 id="yours-title">Din egen bil på skjermen.</h2>
-      <p>Sedan, touring, coupé eller cabriolet, før eller etter faceliften, med eller uten M Sport, og i din farge. Du velger én gang, så blir den med på My car, Drive og Temp.</p>
-      <div id="look"></div>
-    </div>
-    <img id="look-pic" src="img/car/05-00.webp?v=0a1b832b" width="800" height="480" loading="lazy" alt="">
   </div>
 </section>
 
@@ -202,6 +164,42 @@
     <li><div class="phone"><img src="img/studio3.webp?v=0a1b832b" width="750" height="1520" loading="lazy" alt="Studio: stilene en ring kan ha"></div><p>Gi dem stilen du liker</p></li>
     <li><div class="phone"><img src="img/studio4.webp?v=0a1b832b" width="750" height="1520" loading="lazy" alt="Studio: de fire fargene på din egen Home"></div><p>Sidene dine får sin egen Home</p></li>
   </ul>
+</section>
+
+<section class="car" id="car" aria-labelledby="yours-title">
+  <div class="inner">
+    <div>
+      <h2 id="yours-title">Din egen bil på skjermen.</h2>
+      <p>Sedan, touring, coupé eller cabriolet, før eller etter faceliften, med eller uten M Sport, og i din farge. Du velger én gang, så blir den med på My car, Drive og Temp.</p>
+      <div id="look"></div>
+    </div>
+    <img id="look-pic" src="img/car/05-00.webp?v=0a1b832b" width="800" height="480" loading="lazy" alt="">
+  </div>
+</section>
+
+<section class="dark" aria-labelledby="night-title">
+  <div class="dusk">
+    <div class="far" id="far">
+      <picture><source media="(min-width: 100rem), (min-width: 64rem) and (min-resolution: 1.5dppx)" srcset="img/dash_xl.webp?v=0a1b832b"><img src="img/dash.webp?v=0a1b832b" width="2400" height="1200" loading="lazy" alt=""></picture>
+      <picture><source media="(min-width: 100rem), (min-width: 64rem) and (min-resolution: 1.5dppx)" srcset="img/dash_night_xl.webp?v=0a1b832b"><img class="late" src="img/dash_night.webp?v=0a1b832b" width="2400" height="1200" loading="lazy" alt="Måleren i dashbordet om natten: radioen, klimapanelet og måleren lyser i samme oransje"></picture>
+      <div class="face" id="lamp" aria-hidden="true"><img src="img/5/26.webp?v=0a1b832b" width="800" height="480" loading="lazy" alt=""><img class="late" src="img/4/26.webp?v=0a1b832b" width="800" height="480" loading="lazy" alt=""></div>
+    </div>
+  <div class="words">
+    <h2 id="night-title">Oransje når det er mørkt, som resten av bilen.</h2>
+    <p>Designet Night viser fart, gir og én linje for motoren. Er noe galt, sier den fra. Resten er svart, og en lyssensor demper skjermen av seg selv.</p>
+  </div>
+  </div>
+</section>
+
+<section class="own" id="yours" aria-labelledby="shift-title">
+  <div class="inner">
+    <canvas id="shift-pic" width="800" height="480" role="img" aria-label="Skiftevarselet slik måleren viser det: rød skjerm med dine ord"></canvas>
+    <div>
+      <h2 id="shift-title">Dine egne ord når du skal gire.</h2>
+      <p>Måleren blir rød og sier fra. Hva den sier, bestemmer du: skriv det på måleren, eller fra telefonen.</p>
+      <label class="write"><span>Prøv selv</span><input id="shift-text" type="text" maxlength="32" value="GIR!" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+    </div>
+  </div>
 </section>
 
 <section class="all" id="screens" aria-labelledby="all-title">
