@@ -13,35 +13,35 @@
 <link rel="alternate" hreflang="en" href="https://catorendal-a11y.github.io/rr-gauge-site/">
 <link rel="alternate" hreflang="no" href="https://catorendal-a11y.github.io/rr-gauge-site/no.html">
 <link rel="alternate" hreflang="x-default" href="https://catorendal-a11y.github.io/rr-gauge-site/">
-<link rel="icon" href="img/icon.png?v=7b318cf2">
+<link rel="icon" href="img/icon.png?v=0a1b832b">
 <link rel="preload" href="fonts/BarlowCondensed-SemiBold.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="style.css?v=7390dbd9">
+<link rel="stylesheet" href="style.css?v=3f120882">
 </head>
 <body data-design="3">
 <header>
-  <a class="name" href="#top"><img src="img/logo.webp?v=7b318cf2" width="506" height="120" alt="RR Gauge"></a>
+  <a class="name" href="#top"><img src="img/logo.webp?v=0a1b832b" width="506" height="120" alt="RR Gauge"></a>
   <nav aria-label="På denne siden">
     <a href="#shows">Hva den viser</a>
+    <a href="#fits">Passer den?</a>
     <a href="#fitting">Montering</a>
-    <a href="#car">Bilen din</a>
-    <a href="#studio">Studio</a>
-    <a href="#adapters">Adaptere</a>
+    <a href="#yours">Gjør den til din</a>
+    <a href="#questions">Spørsmål</a>
     <a class="lang" href="./" hreflang="en" lang="en">English</a>
-    <a class="buy" href="#buy">Bestilling</a>
+    <a class="buy" href="#buy">Kommer snart</a>
   </nav>
 </header>
 
 <main id="top">
 <section class="hero" aria-labelledby="title">
   <div class="stage asleep" id="stage">
-    <picture><source media="(max-width: 36rem)" srcset="img/hero_m_night.webp?v=7b318cf2"><source media="(min-width: 100rem), (min-width: 64rem) and (min-resolution: 1.5dppx)" srcset="img/hero_night_xl.webp?v=7b318cf2"><img src="img/hero_night.webp?v=7b318cf2" width="2400" height="1350" alt=""></picture>
-    <picture class="day"><source media="(max-width: 36rem)" srcset="img/hero_m.webp?v=7b318cf2"><source media="(min-width: 100rem), (min-width: 64rem) and (min-resolution: 1.5dppx)" srcset="img/hero_xl.webp?v=7b318cf2"><img src="img/hero.webp?v=7b318cf2" width="2400" height="1350" alt="RR Gauge: en touchskjerm i midtkonsollen på en BMW, foran girspaken" fetchpriority="high"></picture>
+    <picture><source media="(max-width: 36rem)" srcset="img/hero_m_night.webp?v=0a1b832b"><source media="(min-width: 100rem), (min-width: 64rem) and (min-resolution: 1.5dppx)" srcset="img/hero_night_xl.webp?v=0a1b832b"><img src="img/hero_night.webp?v=0a1b832b" width="2400" height="1350" alt=""></picture>
+    <picture class="day"><source media="(max-width: 36rem)" srcset="img/hero_m.webp?v=0a1b832b"><source media="(min-width: 100rem), (min-width: 64rem) and (min-resolution: 1.5dppx)" srcset="img/hero_xl.webp?v=0a1b832b"><img src="img/hero.webp?v=0a1b832b" width="2400" height="1350" alt="RR Gauge: en touchskjerm i midtkonsollen på en BMW, foran girspaken" fetchpriority="high"></picture>
     <div class="glow" aria-hidden="true"></div>
     <canvas id="screen" width="800" height="480" role="img" aria-label="Skjermen på måleren i gang: fart, gir, turtall, temperaturer og ladetrykk"></canvas>
   </div>
   <div class="pitch">
     <h1 id="title">Målerne <span class="whole">E9x-en din</span> mangler.</h1>
-    <p>Ladetrykk, temperaturer, gir og feilkoder på én touchskjerm på 4,3 tommer, felt inn i midtkonsollen. For BMW 3-serie E90 til E93 og M3.</p>
+    <p>Ladetrykk, temperaturer, gir og feilkoder på én touchskjerm på 4,3 tommer, felt inn i midtkonsollen. Passer BMW 3-serie E90 til E93 og M3, mars 2007 eller nyere.</p>
     <div class="controls">
       <button id="pedal" type="button">Hold inne for gass</button>
       <button id="start" type="button">Start på nytt</button>
@@ -56,7 +56,7 @@
 <section class="shows" id="shows" aria-label="Hva den viser">
   <div class="bench">
     <div class="near" id="near">
-      <img src="img/bench.webp?v=7b318cf2" width="2000" height="2000" loading="lazy" alt="">
+      <img src="img/bench.webp?v=0a1b832b" width="2000" height="2000" loading="lazy" alt="">
       <div class="glow" aria-hidden="true"></div>
       <div class="face" id="face"></div>
     </div>
@@ -71,99 +71,19 @@
   </ol>
 </section>
 
-<section class="all" id="screens" aria-labelledby="all-title">
-  <div class="inner">
-    <h2 id="all-title">Alle skjermene, i alle seks design.</h2>
-    <p>Tegnet av målerens egen programvare, midt i en kjøretur. Trykk på en for å se den stor.</p>
-    <div class="chips" id="all-designs" role="group" aria-label="Design"></div>
-    <div class="wall" id="wall"></div>
-  </div>
-</section>
-
-<section class="own" aria-labelledby="shift-title">
-  <div class="inner">
-    <canvas id="shift-pic" width="800" height="480" role="img" aria-label="Skiftevarselet slik måleren viser det: rød skjerm med dine ord"></canvas>
-    <div>
-      <h2 id="shift-title">Dine egne ord når du skal gire.</h2>
-      <p>Måleren blir rød og sier fra. Hva den sier, bestemmer du: skriv det på måleren, eller fra telefonen.</p>
-      <label class="write"><span>Prøv selv</span><input id="shift-text" type="text" maxlength="32" value="GIR!" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
-    </div>
-  </div>
-</section>
-
-<section class="fitting" id="fitting" aria-label="Montering">
-  <div class="pin">
-    <canvas id="tour" width="1600" height="900" role="img" aria-label="Konsollisten senkes ned over holderen, som så sitter i den med 12 V-uttaket ved siden av skjermen"></canvas>
-    <img id="real" src="img/fitted.webp?v=7b318cf2" width="2560" height="1440" loading="lazy" alt="Måleren i konsollen på bilen, sett fra siden">
-    <ol id="steps">
-      <li><h2>Den tar plassen til skuffen.</h2><p>Holderen sitter foran girspaken, i de fire skruehullene bilen allerede har. Ingen boring, ikke noe lim.</p></li>
-      <li><h2>Du beholder 12 V-uttaket.</h2><p>Det flyttes inn ved siden av skjermen. Har bilen din aldri hatt et, er brettet helt i stedet.</p></li>
-      <li><h2>Så ser det ut som den alltid har vært der.</h2><p>Matt svart og senket i listen, som skuffen før den. Skjermen er vinklet så du leser den med et raskt blikk.</p></li>
-    </ol>
-  </div>
-</section>
-
-<section class="made-of" aria-labelledby="made-title">
-  <img src="img/surface.webp?v=7b318cf2" width="2560" height="1760" loading="lazy" alt="Hjørnet på holderen tett på: glatt, matt svart og senket i den sølvgrå listen">
-  <div>
-    <h2 id="made-title">Laget for en varm bil.</h2>
-    <p>Holderen er SLA-printet i høytemperatur-resin, som er oppgitt til å tåle 101 °C. Vanlig resin, PLA og PETG blir for mykt i en bil som står i sola.</p>
-  </div>
-</section>
-
-<section class="pair" aria-labelledby="pair-title">
-  <div class="inner">
-    <h2 id="pair-title">Med eller uten 12 V-uttak.</h2>
-    <p>Ikke alle biler har det, så holderen kommer i to utgaver. Skjermen sitter på samme sted i begge.</p>
-    <div class="two">
-      <figure><img src="img/pair_socket.webp?v=7b318cf2" width="1800" height="1238" loading="lazy" alt="Holderen med 12 V-uttaket i brettet ved siden av skjermen"><figcaption><strong>Med uttak.</strong> Originaluttaket ditt flyttes over.</figcaption></figure>
-      <figure><img src="img/pair_plain.webp?v=7b318cf2" width="1800" height="1238" loading="lazy" alt="Holderen med et flatt, helt brett ved siden av skjermen"><figcaption><strong>Uten uttak.</strong> Et flatt brett til småting.</figcaption></figure>
-    </div>
-  </div>
-</section>
-
-<section class="dark" aria-labelledby="night-title">
-  <div class="dusk">
-    <div class="far" id="far">
-      <picture><source media="(min-width: 100rem), (min-width: 64rem) and (min-resolution: 1.5dppx)" srcset="img/dash_xl.webp?v=7b318cf2"><img src="img/dash.webp?v=7b318cf2" width="2400" height="1200" loading="lazy" alt=""></picture>
-      <picture><source media="(min-width: 100rem), (min-width: 64rem) and (min-resolution: 1.5dppx)" srcset="img/dash_night_xl.webp?v=7b318cf2"><img class="late" src="img/dash_night.webp?v=7b318cf2" width="2400" height="1200" loading="lazy" alt="Måleren i dashbordet om natten: radioen, klimapanelet og måleren lyser i samme oransje"></picture>
-      <div class="face" id="lamp" aria-hidden="true"><img src="img/5/26.webp?v=7b318cf2" width="800" height="480" loading="lazy" alt=""><img class="late" src="img/4/26.webp?v=7b318cf2" width="800" height="480" loading="lazy" alt=""></div>
-    </div>
-  <div class="words">
-    <h2 id="night-title">Oransje når det er mørkt, som resten av bilen.</h2>
-    <p>Designet Night viser fart, gir og én linje for motoren. Er noe galt, sier den fra. Resten er svart, og en lyssensor demper skjermen av seg selv.</p>
-  </div>
-  </div>
-</section>
-
-<section class="car" id="car" aria-labelledby="yours-title">
+<section class="adapters" id="fits" aria-labelledby="fits-title">
   <div class="inner">
     <div>
-      <h2 id="yours-title">Din egen bil på skjermen.</h2>
-      <p>Sedan, touring, coupé eller cabriolet, før eller etter faceliften, med eller uten M Sport, og i din farge. Du velger én gang, så blir den med på My car, Drive og Temp.</p>
-      <div id="look"></div>
+      <h2 id="fits-title">Passer den bilen min?</h2>
+      <p>Sjekk tre ting: karosseriet, årsmodellen og adapteren i OBD-kontakten.</p>
     </div>
-    <img id="look-pic" src="img/car/05-00.webp?v=7b318cf2" width="800" height="480" loading="lazy" alt="">
+    <dl class="best">
+      <div><dt>Biler</dt><dd>BMW 3-serie E90, E91, E92, E93 og M3</dd></div>
+      <div><dt>Årsmodell</dt><dd>Mars 2007 eller nyere. Eldre biler gir bare standard OBD-II-verdier.</dd></div>
+      <div><dt>Motorer</dt><dd>Diesel M47, N47, M57, N57. Bensin N43, N45, N46, N52, N53, N54, N55 og S65 i M3.</dd></div>
+      <div><dt>Adapter</dt><dd>Kjøpes i tillegg. <a href="#adapters">Se hvilken</a></dd></div>
+    </dl>
   </div>
-</section>
-
-<section class="studio" id="studio" aria-labelledby="studio-title">
-  <div class="inner">
-    <div class="phone"><img src="img/studio.webp?v=7b318cf2" width="750" height="1520" loading="lazy" alt="Studio på en telefon: dine egne sider, fra bilen til analoge målere"></div>
-    <div>
-      <h2 id="studio-title">Gjør den til din, fra telefonen.</h2>
-      <p>Skann koden på måleren, så åpner Studio seg i nettleseren. Ingen app, ingen konto, ikke noe internett. Sett ringer, søyler, nåler og grafer der du vil ha dem, med ditt eget bilde bak, og se dem på måleren rett etterpå.</p>
-      <p class="try"><a href="studio/">Prøv Studio her</a> <span>Den ekte siden, på engelsk, med en liksommåler bak. Ingenting du gjør blir sendt noe sted.</span></p>
-      <p>Alt dette er laget i Studio. Trykk på et bilde, så åpnes det der:</p>
-      <div class="made"><a href="studio/#2.0"><img src="img/night/0.webp?v=7b318cf2" width="800" height="480" loading="lazy" alt="Åpne i Studio: Fart, gir og ladetrykk over lysstriper på våt vei"></a><a href="studio/#3.0"><img src="img/made/0.webp?v=7b318cf2" width="800" height="480" loading="lazy" alt="Åpne i Studio: Din egen bil med ladetrykk, fart og vanntemperatur"></a><a href="studio/#3.1"><img src="img/made/1.webp?v=7b318cf2" width="800" height="480" loading="lazy" alt="Åpne i Studio: To målere i samme stil som bilens egne, med oransje nåler"></a><a href="studio/#3.2"><img src="img/made/2.webp?v=7b318cf2" width="800" height="480" loading="lazy" alt="Åpne i Studio: En sporty turteller med fire små målere rundt"></a><a href="studio/#2.1"><img src="img/night/1.webp?v=7b318cf2" width="800" height="480" loading="lazy" alt="Åpne i Studio: Ladetrykk som ring med historikk"></a><a href="studio/#3.4"><img src="img/made/4.webp?v=7b318cf2" width="800" height="480" loading="lazy" alt="Åpne i Studio: Fart og turtall i grønne sifre av sju deler"></a><a href="studio/#2.2"><img src="img/night/2.webp?v=7b318cf2" width="800" height="480" loading="lazy" alt="Åpne i Studio: Effekt og dreiemoment som to halve ringer"></a><a href="studio/#3.3"><img src="img/made/3.webp?v=7b318cf2" width="800" height="480" loading="lazy" alt="Åpne i Studio: Neon: en tynn, lysende ring og fargede søyler"></a></div>
-    </div>
-  </div>
-  <ul class="phones" tabindex="0" aria-label="Studio">
-    <li><div class="phone"><img src="img/studio1.webp?v=7b318cf2" width="750" height="1520" loading="lazy" alt="Studio: karosseri, front, årsmodell og farge på bilen"></div><p>Sett din egen bil på siden</p></li>
-    <li><div class="phone"><img src="img/studio2.webp?v=7b318cf2" width="750" height="1520" loading="lazy" alt="Studio: målerne du kan velge mellom"></div><p>Velg blant 39 målere</p></li>
-    <li><div class="phone"><img src="img/studio3.webp?v=7b318cf2" width="750" height="1520" loading="lazy" alt="Studio: stilene en ring kan ha"></div><p>Gi dem stilen du liker</p></li>
-    <li><div class="phone"><img src="img/studio4.webp?v=7b318cf2" width="750" height="1520" loading="lazy" alt="Studio: de fire fargene på din egen Home"></div><p>Ditt eget tema får sin egen Home</p></li>
-  </ul>
 </section>
 
 <section class="adapters" id="adapters" aria-labelledby="adapters-title">
@@ -198,7 +118,104 @@
   </div>
 </section>
 
-<section class="facts" aria-labelledby="facts-title">
+<section class="fitting" id="fitting" aria-label="Montering">
+  <div class="pin">
+    <canvas id="tour" width="1600" height="900" role="img" aria-label="Konsollisten senkes ned over holderen, som så sitter i den med 12 V-uttaket ved siden av skjermen"></canvas>
+    <img id="real" src="img/fitted.webp?v=0a1b832b" width="2560" height="1440" loading="lazy" alt="Måleren i konsollen på bilen, sett fra siden">
+    <ol id="steps">
+      <li><h2>Den tar plassen til skuffen.</h2><p>Holderen sitter foran girspaken, i de fire skruehullene bilen allerede har. Ingen boring, ikke noe lim.</p></li>
+      <li><h2>Du beholder 12 V-uttaket.</h2><p>Det flyttes inn ved siden av skjermen. Har bilen din aldri hatt et, er brettet helt i stedet.</p></li>
+      <li><h2>Så ser det ut som den alltid har vært der.</h2><p>Matt svart og senket i listen, som skuffen før den. Skjermen er vinklet så du leser den med et raskt blikk.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="made-of" aria-labelledby="made-title">
+  <img src="img/surface.webp?v=0a1b832b" width="2560" height="1760" loading="lazy" alt="Hjørnet på holderen tett på: glatt, matt svart og senket i den sølvgrå listen">
+  <div>
+    <h2 id="made-title">Laget for en varm bil.</h2>
+    <p>Holderen er SLA-printet i høytemperatur-resin, som er oppgitt til å tåle 101 °C. Vanlig resin, PLA og PETG blir for mykt i en bil som står i sola.</p>
+  </div>
+</section>
+
+<section class="pair" aria-labelledby="pair-title">
+  <div class="inner">
+    <h2 id="pair-title">Med eller uten 12 V-uttak.</h2>
+    <p>Ikke alle biler har det, så holderen kommer i to utgaver. Skjermen sitter på samme sted i begge.</p>
+    <div class="two">
+      <figure><img src="img/pair_socket.webp?v=0a1b832b" width="1800" height="1238" loading="lazy" alt="Holderen med 12 V-uttaket i brettet ved siden av skjermen"><figcaption><strong>Med uttak.</strong> Originaluttaket ditt flyttes over.</figcaption></figure>
+      <figure><img src="img/pair_plain.webp?v=0a1b832b" width="1800" height="1238" loading="lazy" alt="Holderen med et flatt, helt brett ved siden av skjermen"><figcaption><strong>Uten uttak.</strong> Et flatt brett til småting.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="own" id="yours" aria-labelledby="shift-title">
+  <div class="inner">
+    <canvas id="shift-pic" width="800" height="480" role="img" aria-label="Skiftevarselet slik måleren viser det: rød skjerm med dine ord"></canvas>
+    <div>
+      <h2 id="shift-title">Dine egne ord når du skal gire.</h2>
+      <p>Måleren blir rød og sier fra. Hva den sier, bestemmer du: skriv det på måleren, eller fra telefonen.</p>
+      <label class="write"><span>Prøv selv</span><input id="shift-text" type="text" maxlength="32" value="GIR!" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+    </div>
+  </div>
+</section>
+
+<section class="dark" aria-labelledby="night-title">
+  <div class="dusk">
+    <div class="far" id="far">
+      <picture><source media="(min-width: 100rem), (min-width: 64rem) and (min-resolution: 1.5dppx)" srcset="img/dash_xl.webp?v=0a1b832b"><img src="img/dash.webp?v=0a1b832b" width="2400" height="1200" loading="lazy" alt=""></picture>
+      <picture><source media="(min-width: 100rem), (min-width: 64rem) and (min-resolution: 1.5dppx)" srcset="img/dash_night_xl.webp?v=0a1b832b"><img class="late" src="img/dash_night.webp?v=0a1b832b" width="2400" height="1200" loading="lazy" alt="Måleren i dashbordet om natten: radioen, klimapanelet og måleren lyser i samme oransje"></picture>
+      <div class="face" id="lamp" aria-hidden="true"><img src="img/5/26.webp?v=0a1b832b" width="800" height="480" loading="lazy" alt=""><img class="late" src="img/4/26.webp?v=0a1b832b" width="800" height="480" loading="lazy" alt=""></div>
+    </div>
+  <div class="words">
+    <h2 id="night-title">Oransje når det er mørkt, som resten av bilen.</h2>
+    <p>Designet Night viser fart, gir og én linje for motoren. Er noe galt, sier den fra. Resten er svart, og en lyssensor demper skjermen av seg selv.</p>
+  </div>
+  </div>
+</section>
+
+<section class="car" id="car" aria-labelledby="yours-title">
+  <div class="inner">
+    <div>
+      <h2 id="yours-title">Din egen bil på skjermen.</h2>
+      <p>Sedan, touring, coupé eller cabriolet, før eller etter faceliften, med eller uten M Sport, og i din farge. Du velger én gang, så blir den med på My car, Drive og Temp.</p>
+      <div id="look"></div>
+    </div>
+    <img id="look-pic" src="img/car/05-00.webp?v=0a1b832b" width="800" height="480" loading="lazy" alt="">
+  </div>
+</section>
+
+<section class="studio" id="studio" aria-labelledby="studio-title">
+  <div class="inner">
+    <div class="phone"><img src="img/studio.webp?v=0a1b832b" width="750" height="1520" loading="lazy" alt="Studio på en telefon: dine egne sider, fra bilen til analoge målere"></div>
+    <div>
+      <h2 id="studio-title">Gjør den til din, fra telefonen.</h2>
+      <p>Skann koden på måleren, så åpner Studio seg i nettleseren. Ingen app, ingen konto, ikke noe internett. Sett ringer, søyler, nåler og grafer der du vil ha dem, med ditt eget bilde bak. Lag dine egne sider, og se dem på måleren rett etterpå.</p>
+      <p class="try"><a href="studio/?no">Prøv Studio her</a> <span>Den ekte siden, på engelsk, med en liksommåler bak. Ingenting du gjør blir sendt noe sted.</span></p>
+      <p>Alt dette er laget i Studio. Trykk på et bilde, så åpnes det der:</p>
+      <div class="made"><a href="studio/?no#2.0"><img src="img/night/0.webp?v=0a1b832b" width="800" height="480" loading="lazy" alt="Åpne i Studio: Fart, gir og ladetrykk over lysstriper på våt vei"></a><a href="studio/?no#3.0"><img src="img/made/0.webp?v=0a1b832b" width="800" height="480" loading="lazy" alt="Åpne i Studio: Din egen bil med ladetrykk, fart og vanntemperatur"></a><a href="studio/?no#3.1"><img src="img/made/1.webp?v=0a1b832b" width="800" height="480" loading="lazy" alt="Åpne i Studio: To målere i samme stil som bilens egne, med oransje nåler"></a><a href="studio/?no#3.2"><img src="img/made/2.webp?v=0a1b832b" width="800" height="480" loading="lazy" alt="Åpne i Studio: En sporty turteller med fire små målere rundt"></a><a href="studio/?no#2.1"><img src="img/night/1.webp?v=0a1b832b" width="800" height="480" loading="lazy" alt="Åpne i Studio: Ladetrykk som ring med historikk"></a><a href="studio/?no#3.4"><img src="img/made/4.webp?v=0a1b832b" width="800" height="480" loading="lazy" alt="Åpne i Studio: Fart og turtall i grønne sifre av sju deler"></a><a href="studio/?no#2.2"><img src="img/night/2.webp?v=0a1b832b" width="800" height="480" loading="lazy" alt="Åpne i Studio: Effekt og dreiemoment som to halve ringer"></a><a href="studio/?no#3.3"><img src="img/made/3.webp?v=0a1b832b" width="800" height="480" loading="lazy" alt="Åpne i Studio: Neon: en tynn, lysende ring og fargede søyler"></a></div>
+    </div>
+  </div>
+  <ul class="phones" tabindex="0" aria-label="Studio">
+    <li><div class="phone"><img src="img/studio1.webp?v=0a1b832b" width="750" height="1520" loading="lazy" alt="Studio: karosseri, front, årsmodell og farge på bilen"></div><p>Sett din egen bil på siden</p></li>
+    <li><div class="phone"><img src="img/studio2.webp?v=0a1b832b" width="750" height="1520" loading="lazy" alt="Studio: målerne du kan velge mellom"></div><p>Velg blant 39 målere</p></li>
+    <li><div class="phone"><img src="img/studio3.webp?v=0a1b832b" width="750" height="1520" loading="lazy" alt="Studio: stilene en ring kan ha"></div><p>Gi dem stilen du liker</p></li>
+    <li><div class="phone"><img src="img/studio4.webp?v=0a1b832b" width="750" height="1520" loading="lazy" alt="Studio: de fire fargene på din egen Home"></div><p>Sidene dine får sin egen Home</p></li>
+  </ul>
+</section>
+
+<section class="all" id="screens" aria-labelledby="all-title">
+  <div class="inner">
+    <h2 id="all-title">Alle skjermene, i alle seks design.</h2>
+    <p>Tegnet av målerens egen programvare, midt i en kjøretur. Trykk på en for å se den stor.</p>
+    <details class="every"><summary>Vis alle skjermene</summary>
+    <div class="chips" id="all-designs" role="group" aria-label="Design"></div>
+    <div class="wall" id="wall"></div>
+    </details>
+  </div>
+</section>
+
+<section class="facts" id="questions" aria-labelledby="facts-title">
   <div class="inner">
     <div>
       <h2 id="facts-title">Detaljene</h2>
@@ -229,15 +246,16 @@
   <h2 id="buy-title">Salget har ikke åpnet ennå.</h2>
   <p>RR Gauge selges som ferdig enhet: skjerm, holder og programvare, klar til å monteres. Pris og bestilling kommer her.</p>
 </section>
+
 </main>
 
 <footer>
-  <img src="img/logo.webp?v=7b318cf2" width="506" height="120" loading="lazy" alt="">
+  <img src="img/logo.webp?v=0a1b832b" width="506" height="120" loading="lazy" alt="">
   <p>Still inn måleren mens bilen er parkert, og hold blikket på veien.</p>
   <p>Bildene fra bilen er foto av en ekte konsoll, der måleren er lagt inn på datamaskin. De løse delene er datategnet. Verdiene på skjermene er laget for visningen, og skjermbildene er tegnet av målerens egen kode.</p>
   <p>BMW, BimmerCode og adapternavnene er varemerker som tilhører eierne sine. RR Gauge er et privat prosjekt uten tilknytning til noen av dem. Skrift: Barlow, SIL Open Font License.</p>
 </footer>
-<script src="gauge.js?v=915bb0e4"></script>
+<script src="gauge.js?v=ec168226"></script>
 <script src="screens.js?v=7e20e198"></script>
 </body>
 </html>
