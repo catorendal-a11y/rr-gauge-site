@@ -71,7 +71,7 @@
     rows.year.children[1].disabled = m3;  // one front of each M3
     press1(paints, paints.children[look.paint]);
     $('look-pic').src = `img/car/${two(look.body | look.front << 2 | (m3 ? 0 : look.year) << 4)}-${two(look.paint)}.webp${V}`;
-    $('look-pic').alt = [CHOICES.body[look.body], CHOICES.front[look.front], paints.children[look.paint].ariaLabel].join(', ');
+    $('look-pic').alt = [CHOICES.body[look.body], CHOICES.front[look.front], paints.children[look.paint].getAttribute('aria-label')].join(', ');
   }
   dress();
 
