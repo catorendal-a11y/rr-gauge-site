@@ -55,8 +55,6 @@ header b{font:400 22px Bold,sans-serif;padding-left:4px}
 .reads .rest{flex:1 0 100%;text-align:left;background:none;border-color:var(--line);color:var(--soft)}
 .row .choose{width:100%;min-width:0;display:flex;justify-content:space-between;gap:8px;align-items:center;text-align:left}
 .choose::after{content:'\203a';color:var(--soft)}
-.order{display:grid;grid-template-columns:26px 1fr 44px 44px;gap:8px 12px;align-items:center}
-.order input{width:26px;min-width:26px;min-height:26px;accent-color:var(--act)}
 .slide{display:grid;grid-template-columns:1fr 72px;gap:10px;align-items:center}
 .slide output{text-align:right}
 #panel{padding:14px 12px 28px;max-width:640px;width:100%;overscroll-behavior:contain}
@@ -96,9 +94,6 @@ h3{font:400 16px Txt,sans-serif;color:var(--soft);margin-bottom:8px}
 .kinds button{padding:6px 0;font-size:14px;border:2px solid transparent}
 .kinds [aria-pressed=true]{border-color:var(--act)}
 .kinds canvas{display:block;width:100%;max-width:180px;margin:0 auto 4px;aspect-ratio:3/2}
-.strip{display:flex;overflow-x:auto;margin:0 -12px 12px;padding:3px 12px;scrollbar-width:none}
-.strip button{flex:0 0 84px}
-.tones{max-width:none;grid-template-columns:repeat(14,minmax(26px,1fr));margin-bottom:16px}
 .row>.kinds{grid-column:1/3}
 .row:has(>.kinds)>span{grid-column:1/3}
 .row.wide{display:block;padding:6px 0}
@@ -160,13 +155,11 @@ dialog button{background:var(--press);width:100%;margin-top:8px}
 @media (min-width:900px){
  .chips{flex-wrap:wrap;overflow:visible}
  .kinds{grid-template-columns:repeat(auto-fill,minmax(max(6.6em,15%),1fr))}
- .strip{display:grid;overflow:visible;grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
  #fresh{width:min(1200px,calc(100vw - 64px))}
  #designs{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));max-height:74dvh}
  .all #panel{max-width:min(1720px,100% - 48px)}
  .all .tiles{grid-template-columns:repeat(auto-fill,minmax(clamp(200px,16vw,300px),1fr));gap:20px}
  .all .slide{grid-template-columns:minmax(0,520px) 72px}
- .all .tones{max-width:900px}
  .all footer{justify-content:center}
  .all #send{flex:0 1 420px}
  .all .row{grid-template-columns:150px 1fr}
@@ -218,14 +211,24 @@ header{flex-wrap:wrap}
   const themes = {"1": "", "2": "e9x-studio 1\np 05070A 000000 FFFFFF Night drive\nb 1 25\ni segments rpm 20 18 760 54 81C4FF 0 5000 4500\no 2 0 0 1C69D4\ni number speed 230 218 340 200 FFFFFF 0 250 -\no 2 1 0 -\ni text rpm 340 420 120 36 A5AFBA 0 1 - km/h\ni number gear 40 250 150 150 81C4FF 0 6 -\ni number boost 610 250 160 90 FFFFFF 0 2.5 2.3\ni number water 610 355 160 90 FFFFFF 40 130 115\np 05070A 000000 FFFFFF Pressure\nb 2 45\ni ring boost 24 60 370 370 81C4FF 0 2.5 2.3\no 3 1 1 1C69D4\ni graph boost 424 30 352 170 81C4FF 0 2.5 2.3\ni number boost_want 424 215 168 110 A5AFBA 0 2.5 -\ni highest boost 608 215 168 110 FFFFFF 0 2.5 2.3 Highest\ni zero boost_off 424 340 352 110 81C4FF -0.4 0.4 -\np 05070A 000000 FFFFFF Tunnel\nb 3 45\ni half power 30 30 350 230 81C4FF 0 250 -\no 3 1 1 1C69D4\ni half torque 420 30 350 230 81C4FF 0 500 -\no 3 1 1 1C69D4\ni highest power 40 300 170 140 FFFFFF 0 250 - Highest\ni number best_100 315 300 170 140 FFD23F 0 20 -\ni highest torque 590 300 170 140 FFFFFF 0 500 - Highest\np 05070A 000000 FFFFFF Homeward\nb 4 45\ni number fuel_trip 40 30 330 180 FFFFFF 0 15 -\ni number trip_km 430 30 330 180 FFFFFF 0 1000 -\ni bar fuel_100 40 250 330 80 81C4FF 0 20 -\ni number trip_min 40 350 155 110 A5AFBA 0 300 -\ni number trip_avg 215 350 155 110 A5AFBA 0 150 -\ni number water 430 350 155 110 A5AFBA 40 130 115\ni number volt 605 350 155 110 A5AFBA 11 15.5 15\ni bar charge_air 430 250 330 80 81C4FF 0 100 70\np 0A0D12 000000 FFFFFF Pit stop\nd carbon\ni zero inj1 24 24 170 250 81C4FF -4 4 3\ni zero inj2 218 24 170 250 81C4FF -4 4 3\ni zero inj3 412 24 170 250 81C4FF -4 4 3\ni zero inj4 606 24 170 250 81C4FF -4 4 3\ni lamp water 24 300 170 64 E7222E 40 130 110\ni lamp charge_air 218 300 170 64 E7222E 0 100 70\ni lamp volt 412 300 170 64 FFB03A 11 15.5 15 Volt\ni lamp rpm 606 300 170 64 E7222E 0 5000 4500 Rpm\ni bar rail 24 386 364 70 81C4FF 0 2000 -\ni bar volt 412 386 364 70 A5AFBA 11 15.5 15\n", "3": "e9x-studio 1\np 1C2A3E 05070A FFFFFF Garage\ni car rpm 170 66 460 240 FFFFFF 0 1 -\ni lights rpm 24 20 752 34 7BD65A 0 5000 4500\no 2 1 1 FFD23F\ni circle boost 24 250 210 210 5BA8FF 0 2.5 2.3\no 2 1 1 1C69D4 smooth\ni number speed 270 310 260 150 FFFFFF 0 250 -\ni circle water 566 250 210 210 4FD8C4 40 130 115\no 2 1 1 1C69D4 smooth\np 05070A 05070A FFFFFF Cockpit\ni e9x speed 30 6 350 350 FF5A28 0 250 -\ni e9x rpm 420 6 350 350 FF5A28 0 5000 4500\ni lcd trip_km 24 366 220 104 FF5A28 0 1000 -\ni lcd gear 340 366 120 104 FF5A28 0 6 -\ni lcd water 556 366 220 104 FF5A28 40 130 115\np 24100C 000000 FFFFFF Sport\ni sport rpm 200 14 400 400 E7222E 0 5000 4500\ni fan water 16 20 180 160 FFFFFF 40 130 115\ni fan oil 16 210 180 160 FFFFFF 0 150 120\ni fan boost 604 20 180 160 FFFFFF 0 2.5 2.3\ni fan volt 604 210 180 160 FFFFFF 11 15.5 15\ni gears gear 160 420 480 50 E7222E 0 6 -\np 1A0F2E 05070A FFFFFF Neon\ni circle speed 24 60 340 340 FF4F9A 0 250 -\no 1 1 1 B48CFF neon\ni segments rpm 400 60 376 100 2FE0C8 0 5000 4500\no 2 1 1 FF4F9A neon\ni area boost 400 190 376 130 FF4F9A 0 2.5 2.3\ni bar water 400 350 180 80 2FE0C8 40 130 115\no 2 1 1 - neon\ni bar oil 596 350 180 80 B48CFF 0 150 120\no 2 1 1 - neon\np 0C1F1A 000000 D8FFE8 Retro\ni lcd speed 24 24 370 200 7BD65A 0 250 -\ni lcd rpm 406 24 370 200 7BD65A 0 5000 4500\ni segments boost 24 250 752 90 7BD65A 0 2.5 2.3\no 3 1 1 FFD23F blocks\ni lcd water 24 366 240 94 FFB03A 40 130 115\ni lcd oil 280 366 240 94 FFB03A 0 150 120\ni lcd volt 536 366 240 94 FFB03A 11 15.5 15\np 101418 000000 FFFFFF Tape\ni tape speed 24 24 752 170 81C4FF 0 250 -\ni gears gear 160 214 480 70 81C4FF 0 6 -\ni tape rpm 24 304 752 156 FF5A36 0 5000 4500\np 0A1220 000000 FFFFFF Cards\ni tile speed 24 24 244 206 FFFFFF 0 250 -\no 2 1 1 5BA8FF rising\ni tile rpm 278 24 244 206 5BA8FF 0 5000 4500\no 2 1 1 E7222E pieces\ni tile boost 532 24 244 206 4FD8C4 0 2.5 2.3\no 2 1 1 - comet\ni tile oil 24 250 244 206 FFB03A 0 150 120\no 2 1 1 FF5A36 dots\ni tile water 278 250 244 206 4FD8C4 40 130 115\no 2 1 1 - lines\ni tile torque 532 250 244 206 B48CFF 0 500 -\no 2 1 1 - double\np 101418 05070A FFFFFF Workshop\ni thermo oil 24 24 130 432 FFB03A 0 150 120\ni thermo water 166 24 130 432 4FD8C4 40 130 115\ni thermo charge_air 308 24 130 432 5BA8FF 0 100 70\ni columns torque 460 24 316 204 5BA8FF 0 500 -\no 2 1 1 B48CFF\ni area rail 460 252 316 204 FF8A3D 0 2000 -\n"}
   let state = "design 5\npages 4095\norder 6 3 2 10 0 11 7 9 1 5 8 4\nlight 160 40\nshift 4000 2500 5500\nboot 0\nhas 4095\nscale rpm 5000 4500\nscale gear 6 -\nscale boost 2.5 2.3\nscale boost_want 2.5 -\nscale rail 2000 -\nscale rail_want 2000 -\nscale oil 150 120\nscale water 130 115\nscale exhaust 800 650\nscale speed 250 -\nscale fuel 72 -\nscale air 600 -\nscale torque 500 -\nscale power 250 -\nlacks inj5 inj6 lambda air spark stroke_calc radiator intake_air manifold oil_press throttle_a ecu_volt knock air_1 air_2 gbox_temp o2_before o2_after o2_before_2 o2_after_2\ncard 4 5 0 - 0\ncard 5 5 0 - 0\ncard 6 5 0 - 0\ncard 7 10 0 - 0\ncard 8 10 0 - 0\ncard 9 10 0 - 0\nauto 1\nsay SHIFT\nlimit 0 115 90 125 1 Water above\nlimit 1 120 90 150 5 Oil above\nlimit 2 2.3 1 3 0.1 Boost above\nlimit 3 70 40 100 5 Intake above\nlimit 4 12 11 12.6 0.1 Battery below\nlimit 5 15.2 14.4 16 0.1 Battery above\nstyle 0\ntone 0\ncar 6 0\nmine 1\ndesign-name A  Miami\ndesign-name B  Drive\ndesign-name C  Digital\ndesign-name D  M Digital\ndesign-name E  Night\ndesign-name F  My car\npage-name SPEED\npage-name TACH\npage-name TEMP\npage-name BOOST\npage-name DPF\npage-name DASH\npage-name CLUSTER\npage-name VOLT\npage-name PERF\npage-name FAULTS\npage-name ENGINE\npage-name INJECTORS\n", mine = 1
   const night = {}
+  let kept = {}
+  try { kept = JSON.parse(localStorage.getItem('studioDemo')) || {} } catch {}
+  kept = {themes: {}, pics: {}, lines: {}, ...kept}
+  Object.assign(themes, kept.themes)
+  const keep = () => {  // every theme with its pictures, and the settings; without the pictures where there is no room
+    const twice = ([k, url]) => k.startsWith(mine + ' bg') && localStorage.getItem('studioPic' + k.slice(k.indexOf('bg') + 2)) === url
+    for (const pics of [() => Object.fromEntries(Object.entries(kept.pics).filter(e => !twice(e))), () => ({})]) try {
+      const all = {...kept, pics: pics()}; return localStorage.setItem('studioDemo', JSON.stringify(all)) } catch {}
+  }
   try {
     mine = +localStorage.getItem('studioMine') || 1
     const own = localStorage.getItem('studio')
-    if (own) themes[mine] = own
-    for (let n = 1; n <= 5; n++) { const url = localStorage.getItem('studioPic' + n); if (own && url) night[mine + ' bg' + n] = url }
+    if (own) themes[mine] = kept.themes[mine] = own
+    for (let n = 1; n <= 9; n++) { const url = localStorage.getItem('studioPic' + n); if (own && url) night[mine + ' bg' + n] = kept.pics[mine + ' bg' + n] = url }
   } catch {}
-  const pics = {...Object.fromEntries([1, 2, 3, 4].map(n => ['2 bg' + n, `night${n}.jpg?v=${V}`])), ...night}
+  const pics = {...Object.fromEntries([1, 2, 3, 4].map(n => ['2 bg' + n, `night${n}.jpg?v=${V}`])), ...kept.pics, ...night}
   state = state.replace(/^mine \d/m, 'mine ' + mine)
+  for (const l of Object.values(kept.lines)) change(l)
   const design = () => /^design (\d+)/m.exec(state)[1]
   async function shot(n, by) {
     const img = new Image()
@@ -245,9 +248,12 @@ header{flex-wrap:wrap}
   function change(lines) {
     for (const l of lines.split('\n').filter(Boolean)) {
       const [key, k, v] = l.split(' ')
-      if (key === 'limit') state = state.replace(RegExp(`^limit ${k} \\S+`, 'm'), () => `limit ${k} ${v}`)
+      if (key !== 'mine') kept.lines[key === 'limit' ? `limit ${k}` : key] = l
+      if (key === 'shift') state = state.replace(/^shift \S+/m, () => l)  // only the value: its ends stay
+      else if (key === 'limit') state = state.replace(RegExp(`^limit ${k} \\S+`, 'm'), () => `limit ${k} ${v}`)
       else state = state.replace(RegExp(`^${key}( .*)?$`, 'm'), () => l)
     }
+    keep()
     return answer(state)
   }
   window.fetch = async (url, o = {}) => {
@@ -257,11 +263,17 @@ header{flex-wrap:wrap}
     if (path === 'state') return o.method === 'POST' ? change(o.body) : answer(state)
     if (path === 'car') return real(`car/${+q.get('n')}-${+q.get('parts')}.jpg?v=${V}`, o)
     if (path === 'mine') { mine = +q.get('n'); return change('mine ' + mine) }
-    if (path === 'layout' && o.method === 'POST') themes[mine] = o.body
+    if (path === 'layout' && o.method === 'POST') { themes[mine] = kept.themes[mine] = o.body; keep() }
     else if (path === 'layout') return answer(themes[mine])
     const pic = mine + ' ' + path
-    if (/^bg[1-5]$/.test(path) && o.method === 'POST') pics[pic] = o.body
-    else if (/^bg[1-5]$/.test(path)) return !pics[pic] ? answer('', 404) : typeof pics[pic] === 'string' ? real(pics[pic], o) : answer(pics[pic])
+    if (path === 'logs') return answer('No card', 404)
+    if (/^bg[1-9]$/.test(path) && o.method === 'POST') {
+      const f = new FileReader()
+      await new Promise(done => { f.onloadend = done; f.readAsDataURL(o.body) })
+      pics[pic] = kept.pics[pic] = f.result
+      keep()
+    }
+    else if (/^bg[1-9]$/.test(path)) return !pics[pic] ? answer('', 404) : typeof pics[pic] === 'string' ? real(pics[pic], o) : answer(pics[pic])
     return answer('ok')
   }
 }
@@ -1021,7 +1033,7 @@ function backCorner(items) {
 function drawBack(c, p, night, k) {
   const [x, y] = backCorner(onPage(p, night))
   c.save()
-  c.globalAlpha = 0.6; c.fillStyle = night ? '#000' : '#' + p.bg; c.beginPath(); c.roundRect(x, y, 72, 48, 12); c.fill()
+  c.globalAlpha = 0.6; c.fillStyle = night ? '#000' : '#' + p.bg; c.beginPath(); c.roundRect ? c.roundRect(x, y, 72, 48, 12) : c.rect(x, y, 72, 48); c.fill()
   c.globalAlpha = 1; c.strokeStyle = '#' + k.text; c.lineWidth = 3; c.lineCap = c.lineJoin = 'round'
   c.beginPath(); c.moveTo(x + 39, y + 14.5); c.lineTo(x + 30, y + 24); c.lineTo(x + 39, y + 33.5); c.stroke()
   c.restore()
@@ -1033,7 +1045,11 @@ function drawPage(c, p, night, t) {
   else { const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#' + p.bg); g.addColorStop(1, '#' + p.bg2); c.fillStyle = g }
   c.fillRect(0, 0, W, H)
   if (!night) backdrop(c, p)
-  for (const i of onPage(p, night)) draw(c, i, k, reading(i.src, t), HIST[i.type] ? Array.from({length: 60}, (_, n) => reading(i.src, t - (59 - n) * HIST[i.type])) : null)
+  for (const i of onPage(p, night)) {
+    c.save()
+    try { draw(c, i, k, reading(i.src, t), HIST[i.type] ? Array.from({length: 60}, (_, n) => reading(i.src, t - (59 - n) * HIST[i.type])) : null) } catch (e) { console.error(e) }  // one instrument, not the whole page
+    c.restore()
+  }
   drawBack(c, p, night, k)
 }
 function backdrop(c, p) {
@@ -1097,7 +1113,7 @@ let before = {text: '', pics: {}}
 function putBack(pic) {
   for (const n in pic) if (pics[n]?.url !== pic[n].url) { pics[n] = {...pic[n]}; storePic(n, null); sent = '' }
 }
-function changed(redraw = true) {  // after every finished change: one step back is kept
+function changed(redraw = true, more = false) {  // after every finished change: one step back is kept; more: part of the step before
   if (faceDials(pages, false) > FACEDIALS || faceDials(pages, true) > FACEDIALS) {  // however it came about: a step back
     putBack(before.pics)
     load(read(before.text))
@@ -1105,7 +1121,7 @@ function changed(redraw = true) {  // after every finished change: one step back
     return show()
   }
   const now = state()
-  if (!alike(now, before)) { future = []; past.push(before); if (past.length > 60) past.shift(); before = now; keep(); held = null; say(''); soon() }
+  if (!alike(now, before)) { future = []; if (!more) past.push(before); if (past.length > 60) past.shift(); before = now; keep(); held = null; say(''); soon() }
   if (redraw) show()
 }
 function load(list) { pages = list; if (at < GAUGE && at >= pages.length) at = ALL; sel = -1; moving = false }
@@ -1135,14 +1151,13 @@ const post = (path, type, body) => fetch(path, {method: 'POST', headers: {'Conte
 const HOME = () => gauge.names.length
 const nightDesign = () => gauge?.designs[gauge.design] === 'Night'
 function readState(text) {
-  const s = {limits: [], designs: [], names: [], scales: [], lacks: [], has: -1, tones: [], cards: []}
+  const s = {limits: [], designs: [], names: [], scales: [], lacks: [], has: -1, tones: []}
   for (const l of text.split('\n')) {
     const k = l.split(' ', 1)[0], v = l.slice(k.length + 1), n = v.split(' ').map(Number)
     if (k === 'say') s.say = v
     else if (k === 'limit') s.limits.push({v: n[1], lo: n[2], hi: n[3], step: n[4], name: v.split(' ').slice(5).join(' ')})
     else if (k === 'scale') s.scales.push(v.split(' '))
     else if (k === 'lacks') s.lacks = v.split(' ')
-    else if (k === 'card') s.cards.push({slot: n[0], page: n[1], src: n[2], red: v.split(' ')[3] === '-' ? null : n[3], mine: n[4]})
     else if (k === 'tone-name') s.tones.push(v.split(' ', 2).concat(v.slice(14)))
     else if (k === 'design-name') s.designs.push(v.replace(/^\w  /, ''))
     else if (k === 'page-name') s.names.push(v.length > 3 ? v[0] + v.slice(1).toLowerCase() : v)
@@ -1153,11 +1168,12 @@ function readState(text) {
 }
 // What the engine in this car reaches, and what it cannot answer: a new instrument starts with it, and so do the examples.
 function fitCar({scales, lacks}) {
+  minis.clear()
   for (const s of SRC) s.none = lacks.includes(s.key)
   for (const [key, top, red] of scales) {
     const s = src(key), was = s?.hi, hi = +top, warn = red === '-' ? null : +red
     if (!s || !(hi > s.lo)) continue
-    for (const i of EXAMPLES.flatMap(p => p.items)) if (i.src === key && i.hi === was) { i.hi = hi; if (i.warn !== null) i.warn = warn }
+    for (const i of EXAMPLES.flatMap(p => p.items)) if (i.src === key && i.hi === was) { i.hi = hi; if (i.warn !== null && i.type !== 'lamp') i.warn = warn }
     Object.assign(s, {hi, warn})
   }
   for (const p of EXAMPLES) {  // a reading this car lacks makes room for one it has, the same one all over the page
@@ -1262,15 +1278,15 @@ const unkept = new Set()  // pictures this browser had no room for
 function storePic(n, src) {  // src: the photo it was cut from; undefined = the one kept already, null = none
   unkept.delete(n)
   try {
+    if (src !== undefined) localStorage.removeItem('studioFrom' + n)
     localStorage.setItem('studioPic' + n, pics[n].url)
-    if (src) localStorage.setItem('studioFrom' + n, src)
-    else if (src === null) localStorage.removeItem('studioFrom' + n)
     localStorage.setItem('studioHow' + n, JSON.stringify({z: pics[n].z, x: pics[n].x, y: pics[n].y}))
   } catch {  // an older one must not come back in its place
-    for (const k of ['Pic', 'From', 'How']) localStorage.removeItem('studio' + k + n)
+    try { for (const k of ['Pic', 'From', 'How']) localStorage.removeItem('studio' + k + n) } catch {}  // blocked storage throws here too
     unkept.add(n)
-    say('')
+    return say('')
   }
+  if (src) try { localStorage.setItem('studioFrom' + n, src) } catch {}  // no room for the photo: the finished picture stays
 }
 const after = ms => { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal }  // AbortSignal.timeout needs a phone from 2022
 const allItems = (list = pages) => list.flatMap(p => [...p.items, ...p.night || []])
@@ -1302,7 +1318,7 @@ async function cut(n, how, src) {
   x.fillRect(0, 0, W, H)
   x.drawImage(how.from, ...placed(how))
   const url = jpeg(c, PICMAX)
-  await setPic(n, url, {from: how.from, z: how.z, x: how.x, y: how.y, src})
+  await setPic(n, url, {from: how.from, src, get z() { return how.z }, get x() { return how.x }, get y() { return how.y }})  // read after the wait: a move made meanwhile stays
 }
 function refuse(title, why) {
   $('noPicHead').textContent = title
@@ -1403,7 +1419,7 @@ function paint() {
   ctx.lineWidth = px
   for (const g of guides) { ctx.beginPath(); g.x === undefined ? (ctx.moveTo(0, g.y), ctx.lineTo(W, g.y)) : (ctx.moveTo(g.x, 0), ctx.lineTo(g.x, H)); ctx.stroke() }
 }
-(function loop() { paint(); requestAnimationFrame(loop) })()
+(function loop() { requestAnimationFrame(loop); paint() })()  // the next one first: a drawing error stops one picture, not all
 const point = e => { const r = view.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height] }
 function movePhoto(e) {
   const was = [...fingers.values()], [x, y] = point(e), q = pics[spot().pic]
@@ -1490,6 +1506,7 @@ view.onkeydown = e => {
   }
 }
 function removeItem() { onPage().splice(sel, 1); sel = -1; changed(); note('Instrument removed. Undo brings it back.') }
+let nudged = null  // the last move by arrow key
 // The keys of a computer, wherever the focus is: not while something is typed in or a dialog is open.
 addEventListener('keydown', e => {
   if (document.body.inert || e.target.matches?.('select,textarea,input:not([type=checkbox])') || document.querySelector('dialog[open]')) return
@@ -1510,7 +1527,10 @@ addEventListener('keydown', e => {
   if (!d || !i) return
   e.preventDefault()
   i.x = clamp(i.x + d[0], 0, W - i.w); i.y = clamp(i.y + d[1], 0, H - i.h)
-  changed()
+  const same = nudged?.i === i && performance.now() - nudged.t < 1000 && nudged.text === before.text
+  const was = before
+  changed(true, same)
+  if (before !== was) nudged = {i, t: performance.now(), text: before.text}
 })
 
 // ---------- controls ----------
@@ -1562,16 +1582,20 @@ function slide(name, lo, hi, step, value, text, set) {
   const out = el('output', {}, text(value)), s = el('input', {type: 'range', min: lo, max: hi, step, value, 'aria-label': name, oninput: () => { out.textContent = text(+s.value) }, onchange: () => set(+s.value)})
   return group(name, el('div', {className: 'slide'}, s, out))
 }
+const minis = new Map()
 function kinds(now, choose, key = 'boost') {  // drawn with the reading it is for
   const size = {number: [160, 100], highest: [160, 100], lowest: [160, 100], box: [170, 90], warm: [200, 150], fields: [220, 90], status: [220, 80], sign: [200, 90], ladder: [120, 156], range: [220, 110], lcd: [200, 90], tile: [200, 110], gears: [220, 50], arc: [220, 110], fan: [190, 140], lights: [220, 30], thermo: [90, 150], tape: [220, 110], area: [220, 130], columns: [220, 130], car: [230, 120], text: [200, 60], lamp: [200, 70], half: [200, 130], bar: [200, 80], segments: [200, 80], zero: [200, 80], scale: [220, 120], graph: [220, 130], panel: [180, 110], line: [200, 20], stripes: [200, 36]}
   const list = lowOf({src: key, lo: 0, warn: 1}) === null && src(key).unit !== '°C' ? GROUPS : [GROUPS[1], GROUPS[0], ...GROUPS.slice(2)]  // for a temperature those made for it come first
   return el('div', {}, ...list.map(([name, types]) => el('section', {className: 'group'}, el('h3', {}, name), el('div', {className: 'kinds'}, ...types.map(t => {
     const s = src(t === 'gears' ? 'gear' : t === 'zero' && src(key).lo >= 0 && key !== want ? 'boost_off' : key), pic = el('canvas', {width: 360, height: 240}), c = pic.getContext('2d'), [w, h] = size[t] || [152, 152]
     const v = s.key === 'boost_off' ? 0.18 : s.key === 'boost' ? 1.42 : reading(s.key, 1), warn = t === 'lamp' ? v : t === 'gears' ? null : s.warn
+    const made = pic => el('button', {'aria-pressed': t === now, onclick: () => choose(t)}, pic, TYPE_NAME[t])
+    if (minis.has(t + s.key)) return made(minis.get(t + s.key))
     const i = {...PLAIN, type: t, src: s.key, x: int((240 - w) / 2), y: int((160 - h) / 2), w, h, color: GROUPS[1][1].includes(t) && warn !== null ? OKAY : '5BA8FF', lo: s.lo, hi: s.hi, warn, name: t === 'text' ? 'Text' : ''}
     c.scale(1.5, 1.5)
     draw(c, i, {bg: '22272D', text: 'F1F4F7', dim: 'A5AFBA', red: 'FF3B3B'}, v, HIST[t] ? Array.from({length: 60}, (_, n) => s.lo + (v - s.lo) * (0.6 + 0.4 * Math.sin(n / 8))) : null)
-    return el('button', {'aria-pressed': t === now, onclick: () => choose(t)}, pic, TYPE_NAME[t])
+    if (t !== 'car') minis.set(t + s.key, pic)  // the car arrives later, and can be changed
+    return made(pic)
   })))))
 }
 // The same instrument in every style; the colour is that of the instrument.
@@ -1838,7 +1862,7 @@ async function copyPage(p) {
   q.first = false
   delete q.instead
   if ([false, true].some(dark => faceDials([...pages, q], dark) > FACEDIALS)) return note(`${FACEDIALS} dials at most have a picture.`, true)
-  if (n) { const from = localStorage.getItem('studioFrom' + p.pic); await setPic(n, pics[p.pic].url, {...pics[p.pic], src: from}) }
+  if (n) { let from = null; try { from = localStorage.getItem('studioFrom' + p.pic) } catch {} await setPic(n, pics[p.pic].url, {...pics[p.pic], src: from}) }
   q.pic = n || 0
   if (!q.pic) q.dark = 0
   pages.splice(++at, 0, q)
@@ -1872,12 +1896,14 @@ function showPage(p) {
   const move = d => { [pages[at], pages[at + d]] = [pages[at + d], pages[at]]; at += d; changed() }
   if (moving) return [head('Picture'), ...picControls(p)]
   const items = onPage(p)
+  const [bx, by] = backCorner(items), covered = items.some(i => !['panel', 'line', 'stripes'].includes(i.type) && i.x < bx + 72 && i.x + i.w > bx && i.y < by + 48 && i.y + i.h > by)
   return [head(p.name || `Page ${at + 1}`,
       el('button', {disabled: pages.length >= PAGES, onclick: () => copyPage(p)}, 'Copy'),
       el('button', {onclick: () => { pages.splice(at, 1); history.back(); changed(false); setTimeout(() => note('Page removed. Undo brings it back.'), 100) }}, 'Remove')),
     ...(night ? [el('div', {className: 'atnight'}, el('p', {className: 'hint'}, p.night ? 'This is how the page is arranged at night.' : 'At night the page is the same, in amber.'),
       p.night ? el('button', {onclick: () => { delete p.night; sel = -1; changed(); note('Night is like day again. Undo brings your night page back.') }}, 'Same as day')
         : el('button', {onclick: () => { p.night = structuredClone(p.items); sel = -1; part = ''; changed() }}, 'Arrange night differently'))] : []),
+    ...(covered ? [el('p', {className: 'hint over'}, 'The back button lies over an instrument. Leave one corner free.')] : []),
     ...parts([
       ['Add', () => [el('p', {className: 'hint', style: 'margin-bottom:12px'}, items.length >= ITEMS ? `This page is full: ${ITEMS} instruments. Tap one to change it.`
           : items.length ? 'Tap something in the picture to change it, or add more here.' : 'Choose what to show, then tap how it should look.'),
@@ -1938,6 +1964,7 @@ function showAll() {
 async function switchMine(n) {
   if (n === gauge.mine || document.body.inert) return
   if (theirs) return say('')
+  if (sending) return note('Still sending. Tap the theme again in a moment.')
   if ((write(pages) !== sent && (await send(), write(pages) !== sent)) || !await flush()) return
   held = null
   say('Getting them…')
@@ -1945,13 +1972,13 @@ async function switchMine(n) {
   try {
     const r = await turn(() => post('mine?n=' + n, 'text/plain', ''))
     if (!r.ok) throw 0
-    gauge = readState(await r.text())
-    set = gauge.mine
-    const g = await fetchGauge()
+    const next = readState(await r.text()), g = await fetchGauge(), put = g.pics && await g.pics()
+    gauge = next  // only now, with all of it here: before this a send still goes to the theme it came from
+    set = next.mine
     for (const k in pics) delete pics[k]
     there = {}
     waits.clear()
-    if (g.pics) await (await g.pics())()
+    if (put) await put()
     began = tried = g.text
     load(g.pages)
     sent = write(pages)
@@ -1962,7 +1989,10 @@ async function switchMine(n) {
     say(pages.length ? '' : 'Nothing here yet. Make a page, and it is kept as a theme of its own.')
     show()
     shootAll()
-  } catch { say('The gauge did not answer. Is the phone still on its Wi-Fi?', true) }
+  } catch {
+    if (set !== n) await turn(() => post('mine?n=' + set, 'text/plain', '')).catch(() => {})  // or the next change meets "another phone"
+    say('The gauge did not answer. Is the phone still on its Wi-Fi?', true)
+  }
   finally { document.body.inert = false }
 }
 function settings() {
@@ -1974,8 +2004,6 @@ function settings() {
     el('h3', {style: 'margin-top:20px'}, 'Shift light'), slide('Shift at', gauge.shift[1], gauge.shift[2], 100, gauge.shift[0], v => `${v} rpm`, v => { gauge.shift[0] = v; tell('shift', v) }), row('Shift text', text),
     el('h3', {style: 'margin-top:20px'}, 'Warnings'), ...gauge.limits.flatMap((l, k) => l.name ? [slide(l.name, l.lo, l.hi, l.step, l.v, v => `${+v.toFixed(1)} ${['°C', '°C', 'bar', '°C', 'V', 'V'][k] || ''}`, v => { l.v = v; tell('limit ' + k, +v.toFixed(1)) })] : [])]
 }
-// The small cards of a page of the gauge: each can show any reading. One that is no card of the gauge's own has a red of yours.
-const CARD_AT = ['Left, upper', 'Left, lower', 'Right, upper', 'Right, lower', 'Left', 'Middle', 'Right', 'Left', 'Middle', 'Right']
 function showGauge(n) {
   const locked = el('p', {className: 'hint', style: 'margin-bottom:12px'}, 'An original theme cannot be changed, only the car. Make a custom theme to change things.')
   if (n === HOME()) return [head('Home'), locked, el('div', {className: 'acts'}, el('button', {className: 'main', onclick: newPage}, 'Custom theme'))]
@@ -1985,7 +2013,7 @@ function showGauge(n) {
       : el('button', {className: 'main', disabled: pages.length >= PAGES, onclick: () => { if (!like) return newPage(); const p = template(n); delete p.instead; addPage(p) }}, like ? 'Custom theme from this page' : 'Custom theme'),
     ...(mine >= 0 ? [el('button', {onclick: () => { setInstead(pages[mine], null); show() }}, 'Use the original again')] : []))]
 }
-const named = e => e.tagName + (e.getAttribute('aria-label') || e.textContent)
+const named = e => e.tagName + (e.getAttribute('aria-label') || e.textContent || e.closest('label, .row')?.textContent)
 function show() {
   if (at >= GAUGE && !gauge) at = ALL
   const all = at === ALL
@@ -1999,7 +2027,12 @@ function show() {
   const tabs = all && gauge ? [['mine', 'My theme'], ['car', 'Car'], ['its', 'Original'], ['light', 'Settings']].filter(([id]) => $(id)) : []
   if (tabs.length && !tabs.some(([id]) => id === tab)) tab = 'mine'
   for (const [id] of tabs) $(id).hidden = id !== tab
-  $('jump').replaceChildren(...tabs.map(([id, name]) => el('button', {'aria-pressed': id === tab, onclick: () => { tab = id; show(); scrollTo(0, 0) }}, name)))
+  const names = tabs.map(t => t[1]).join()
+  if (names !== $('jump').dataset.names) {  // the same buttons stay, or the keyboard loses its place
+    $('jump').dataset.names = names
+    $('jump').replaceChildren(...tabs.map(([id, name]) => el('button', {onclick: () => { tab = id; show(); scrollTo(0, 0) }}, name)))
+  }
+  tabs.forEach(([id], k) => $('jump').children[k].setAttribute('aria-pressed', id === tab))
   document.body.style.setProperty('--head', `${document.querySelector('header').offsetHeight}px`)
   $('undo').hidden = at >= GAUGE
   $('undo').disabled = !past.length
@@ -2071,6 +2104,7 @@ async function send(over = false) {  // over: also over the pages of another pho
     } else {
       const fresh = [...waits], was = stood ? read(stood) : [], now = read(text)
       waits.clear(); began = text; there = Object.fromEntries(usedPics().map(n => [n, there[n]])); sent = text; keep(); gauge = await askState(); say('')
+      if (now.boot && !was.boot && gauge.boot !== OWNBOOT) { gauge.boot = OWNBOOT; tell('boot', OWNBOOT, false) }  // your own start-up screen is the one shown
       // A page of yours that took or left a place of the gauge's, or changed there: that screen's picture is old.
       const stands = (list, n) => { const p = list.find(q => q.instead === n); return p ? write([p]) : '' }
       const onHome = list => JSON.stringify([list.home, list.map(p => [p.name, p.instead, p.items.map(i => i.src)])])
@@ -2089,10 +2123,12 @@ function leave(done) {  // asked first: Studio closes with it
   $('leaveStay').textContent = done ? 'Close' : 'Keep editing'
   $('leave').showModal()
 }
+let gone = false  // left: when the gauge answers again, start over
+document.addEventListener('visibilitychange', async () => { if (gone && !document.hidden) try { await askState(); location.reload() } catch {} })
 async function done() {
   $('send').disabled = true
   if (!await flush()) { $('send').disabled = false; return }  // the gauge restarts on done: a setting still waiting has to be there first
-  try { await turn(() => post('done', 'text/plain', '')); onGauge = false; say('All of it is saved. The gauge starts again and goes back to the car.'); $('send').disabled = false; leave(true) } catch { say('The gauge did not answer. Press Done on the gauge instead.', true); $('send').disabled = false }
+  try { await turn(() => post('done', 'text/plain', '')); onGauge = false; gone = true; say('All of it is saved. The gauge starts again and goes back to the car.'); $('send').disabled = false; leave(true) } catch { say('The gauge did not answer. Press Done on the gauge instead.', true); $('send').disabled = false }
 }
 async function fetchGauge() {
   const r = await get('layout', 8000)
@@ -2190,6 +2226,7 @@ $('redo').onclick = () => travel(future, past)
   say('')
   show()
   await Promise.all(FONTS.concat([[22, 'Txt']]).map(([px, f]) => document.fonts.load(`${px}px ${f}`).catch(() => {})))
+  minis.clear()  // those drawn before the letters came
   show()
   if (!location.protocol.startsWith('http')) return
   for (;;) try {
