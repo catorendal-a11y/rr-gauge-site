@@ -82,31 +82,57 @@
     pen.drawImage(back, 0, 0);
     const text = $('shift-text').value.toUpperCase().trim();
     if (!text) return;
-    let lines = [text], px = 72;
+    let lines = [text], px = 56;
     font(px);
-    if (pen.measureText(text).width > 700) {
-      font(px = 48);
+    if (pen.measureText(text).width > 540) {
+      font(px = 44);
       lines = text.split(' ').reduce((all, w) => {
         const last = all.at(-1), more = last ? `${last} ${w}` : w;
-        return pen.measureText(more).width <= 700 ? [...all.slice(0, -1), more] : [...all, w];
+        return pen.measureText(more).width <= 540 ? [...all.slice(0, -1), more] : [...all, w];
       }, ['']);
     }
-    const w = Math.max(440, Math.max(...lines.map(l => pen.measureText(l).width)) + 88), h = 116, x = 400 - w / 2, y = 354;
-    pen.fillStyle = '#e0261b';
-    pen.strokeStyle = '#fff';
-    pen.lineWidth = 4;
-    pen.beginPath();
-    pen.roundRect(x + 2, y + 2, w - 4, h - 4, 24);
-    pen.shadowColor = '#000';
-    pen.shadowBlur = 30;
+    // the top bar: a row of shift lights, and the words in a tab hanging from a red line
+    const wide = Math.max(...lines.map(l => pen.measureText(l).width));
+    const h = lines.length > 1 ? 124 : 96, y = 56, half = Math.min(350, Math.max(150, wide / 2 + 62)), l = 400 - half, r = 400 + half;
+    const box = (x, w, colour) => { pen.fillStyle = colour; pen.beginPath(); pen.roundRect(x, 22, w, 18, 4); pen.fill(); };
+    pen.fillStyle = '#000';
+    pen.fillRect(0, 0, 800, y);
+    for (let k = 0; k < 10; k++) box(14 + k * 18, 14, '#6cb0f5');
+    for (let k = 0; k < 3; k++) box(194 + k * 18, 14, '#5c1a1e'), box(553 + k * 18, 14, '#5c1a1e');
+    for (let k = 0; k < 3; k++) box(249 + k * 102, 96, '#ff4545');
+    for (let k = 0; k < 9; k++) box(625 + k * 18, 14, '#34383f');
+    const tab = () => {
+      pen.beginPath();
+      pen.moveTo(6, y);
+      pen.lineTo(l - 46, y);
+      pen.bezierCurveTo(l - 6, y + 6, l - 8, y + h, l + 24, y + h);
+      pen.lineTo(r - 24, y + h);
+      pen.bezierCurveTo(r + 8, y + h, r + 6, y + 6, r + 46, y);
+      pen.lineTo(794, y);
+    };
+    const red = pen.createLinearGradient(0, y, 0, y + h);
+    red.addColorStop(0, '#1c0507');
+    red.addColorStop(1, '#4a0d10');
+    tab();
+    pen.fillStyle = red;
     pen.fill();
-    pen.shadowBlur = 0;
+    tab();
+    pen.strokeStyle = '#ff4545';
+    pen.lineWidth = 3;
     pen.stroke();
+    pen.fillStyle = '#ff4545';
+    for (const x of [l + 30, r - 30]) {
+      pen.beginPath();
+      pen.moveTo(x, y + h / 2 - 11);
+      pen.lineTo(x + 13, y + h / 2 + 11);
+      pen.lineTo(x - 13, y + h / 2 + 11);
+      pen.fill();
+    }
     pen.fillStyle = '#fff';
     pen.textAlign = 'center';
-    lines.forEach((l, i) => {
+    lines.forEach((t, i) => {
       const { actualBoundingBoxAscent: up } = pen.measureText('H');
-      pen.fillText(l, 400, y + h / 2 + up / 2 + (i - (lines.length - 1) / 2) * px);
+      pen.fillText(t, 400, y + h / 2 + up / 2 + (i - (lines.length - 1) / 2) * px);
     });
   }
   $('shift-text').addEventListener('input', banner);

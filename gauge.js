@@ -1,8 +1,8 @@
 'use strict';
 // The gauge on this page plays pictures drawn by the gauge's own code (tools/site_images.py): 48 steps of a pull per design.
-const V = '?v=309b2774';  // which pictures these are: tools/site_version.py keeps it, so no phone lays a new screen on an old, saved photo
+const V = '?v=48c78cca';  // which pictures these are: tools/site_version.py keeps it, so no phone lays a new screen on an old, saved photo
 const $ = id => document.getElementById(id);
-const DESIGNS = [[5, 'My car'], [1, 'Drive'], [0, 'Miami'], [3, 'M Digital'], [2, 'Digital'], [4, 'Night']];
+const DESIGNS = [[5, 'My car'], [1, 'Drive'], [0, 'Miami'], [3, 'M Sport'], [2, 'Digital'], [4, 'Night']];
 const LAST = 47;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ctx = $('screen').getContext('2d');
