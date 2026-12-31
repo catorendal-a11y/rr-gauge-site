@@ -193,6 +193,7 @@ watch();
 ask(0);
 
 // What the scroll turns: the fitting, 72 pictures that end in a photo, and the evening that comes. It follows a little behind, so that it runs evenly.
+// Under reduced motion it still turns, since only the reader's own scroll moves it (Windows with animations off asks for that), but without the lag.
 const TOUR = 72, tour = $('tour').getContext('2d'), frames = [], stops = [0, .38, .7], END = .88;
 const parts = ['.fitting', '.dark'].map(s => ({ box: document.querySelector(s), now: 0 }));
 let turned = -1, turning = 0;
@@ -205,14 +206,13 @@ function follow() {
     still &&= p.now === want;
   }
   turn(parts[0].now);
-  if (!calm) parts[1].box.style.setProperty('--late', smooth((parts[1].now - .12) / .6).toFixed(3));
+  parts[1].box.style.setProperty('--late', smooth((parts[1].now - .12) / .6).toFixed(3));
   if (!still) again();
 }
 const again = () => { turning ||= requestAnimationFrame(follow); };
 function turn(f) {
   const k = stops.findLastIndex(s => f >= s);
   [...$('steps').children].forEach((li, i) => li.classList.toggle('on', i === k));
-  if (calm) f = stops[k];  // reduced motion: stills, one a step
   let i = Math.round(Math.min(1, f / END) * (TOUR - 1));
   while (i > 0 && !(frames[i] && ready(frames[i]))) i--;
   if (i !== turned && frames[i] && ready(frames[i])) { tour.drawImage(frames[i], 0, 0); turned = i; }

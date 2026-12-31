@@ -114,6 +114,7 @@ nav .buy:hover { background: var(--mark); color: var(--night); }
 .pin::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgb(7 9 12 / .92), transparent 46%), linear-gradient(180deg, var(--night), transparent 14%); }
 #steps li { position: absolute; z-index: 1; left: max(1.5rem, (100% - 82rem) / 2); right: 1.5rem; bottom: clamp(2.5rem, 9svh, 6rem); opacity: 0; transition: opacity .3s; }
 #steps .on { opacity: 1; }
+@media (min-width: 64.01rem) { #steps li:first-child { top: 5.5rem; bottom: auto; } }  /* the holder lies low in the first pictures: its words go above it */
 #steps p { margin-top: .9rem; font-size: 1.25rem; line-height: 1.5; color: #d0d7de; }
 
 /* With and without the socket */
@@ -285,4 +286,4 @@ footer img { width: 12rem; margin-bottom: 1.5rem; }
 }
 #wall figure { scroll-margin-top: 6.5rem; }
 .adapters .tried { margin-top: 1rem; color: var(--soft); }
-@media (prefers-reduced-motion: reduce) { .dark { height: 100svh; } html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; } }
